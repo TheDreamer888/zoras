@@ -3,14 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZoraS</title>
-<meta name="description" content="Auditoria de seguranca para aplicacoes feitas com IA e assistentes de WhatsApp. Lisboa, Portugal.">
+<title>ZoraS — Auditoria de segurança para apps feitas com IA e assistentes de WhatsApp</title>
+<meta name="description" content="Auditoria de segurança para aplicações feitas com IA (24,90 €) e assistentes de WhatsApp que marcam serviços (59 € + 14,90 €/mês). Preço fixo, prazo escrito. Lisboa, Portugal.">
+<meta name="theme-color" content="#1A5C7A">
+<link rel="canonical" href="https://zorastech.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZoraS">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="ZoraS — Segurança e automação para quem constrói depressa">
+<meta property="og:description" content="VibeGuard: auditoria de segurança por 24,90 €. ZapAgent: assistente de WhatsApp por 59 € + 14,90 €/mês.">
+<meta property="og:url" content="https://zorastech.com/">
+<meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"ZoraS","url":"https://zorastech.com/","image":"https://zorastech.com/img/og-lancamento.png","email":"c792389@gmail.com","areaServed":"PT","address":{"@type":"PostalAddress","addressLocality":"Lisboa","addressCountry":"PT"},"makesOffer":[{"@type":"Offer","name":"VibeGuard — auditoria de segurança","price":"24.90","priceCurrency":"EUR"},{"@type":"Offer","name":"ZapAgent — instalação","price":"59.00","priceCurrency":"EUR"}]}</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<a class="skip" href="#main" data-pt="Saltar para o conteúdo" data-en="Skip to content">Saltar para o conteúdo</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="#top">
@@ -20,7 +33,7 @@
       </svg>
       ZoraS
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Principal">
       <a href="#servicos" data-pt="Serviços" data-en="Services">Serviços</a>
       <a href="#precos" data-pt="Preços" data-en="Pricing">Preços</a>
       <a href="#trabalho" data-pt="Trabalho" data-en="Work">Trabalho</a>
@@ -33,7 +46,7 @@
   </div>
 </header>
 
-<main id="top">
+<main id="main"><span id="top"></span>
 
   <section class="hero">
     <div class="wrap hero-grid">
@@ -243,7 +256,7 @@
           <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
         <button class="btn" type="submit" id="f-submit" data-pt="Enviar pedido" data-en="Send request">Enviar pedido</button>
-        <p class="status" id="f-status" hidden></p>
+        <p class="status" id="f-status" role="status" aria-live="polite" hidden></p>
 
         <div class="field" id="f-out-wrap" hidden>
           <label for="f-out" data-pt="Mensagem pronta" data-en="Message ready">Mensagem pronta</label>
@@ -259,14 +272,14 @@
     </div>
   </section>
 
-  <footer>
-    <div class="wrap foot-row">
-      <span data-pt="ZoraS · Lisboa, Portugal" data-en="ZoraS · Lisbon, Portugal">ZoraS · Lisboa, Portugal</span>
-      <span data-pt="VibeGuard e ZapAgent são serviços ZoraS." data-en="VibeGuard and ZapAgent are ZoraS services.">VibeGuard e ZapAgent são serviços ZoraS.</span>
-    </div>
-  </footer>
-
 </main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span data-pt="ZoraS · Lisboa, Portugal" data-en="ZoraS · Lisbon, Portugal">ZoraS · Lisboa, Portugal</span>
+    <span data-pt="VibeGuard e ZapAgent são serviços ZoraS." data-en="VibeGuard and ZapAgent are ZoraS services.">VibeGuard e ZapAgent são serviços ZoraS.</span>
+  </div>
+</footer>
 <script src="/app.js" defer></script>
 </body>
 </html>

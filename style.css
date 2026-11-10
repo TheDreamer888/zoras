@@ -360,6 +360,32 @@ footer { padding-block: 30px; color: var(--muted); font-size: 0.85rem; }
   .lp-steps { grid-template-columns: 1fr; }
   .lp-offer { grid-template-columns: 1fr; }
 }
+
+/* ---------- melhorias: acessibilidade, movimento, mobile ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+.skip {
+  position: absolute; left: 12px; top: -60px; z-index: 20;
+  background: var(--accent); color: var(--on-accent);
+  padding: 10px 16px; border-radius: 4px; text-decoration: none; font-weight: 600;
+}
+.skip:focus { top: 12px; }
+.btn, .copy, .svc, .work, .site-nav a { transition: opacity .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s; }
+.btn:active { transform: translateY(1px); }
+.svc:hover { box-shadow: 0 6px 22px rgba(17, 36, 44, .10); transform: translateY(-2px); }
+.work:hover { border-left-color: var(--accent); }
+.lang button, .copy, .site-nav a { min-height: 32px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--accent); }
+@media (max-width: 760px) {
+  .site-nav { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .site-nav a { white-space: nowrap; padding-block: 8px; }
+  .hero-actions .btn { flex: 1 1 100%; text-align: center; }
+  .btn { padding-block: 15px; }
+}
+@media (max-width: 380px) { .brand { font-size: 1.1rem; } }
+@media print {
+  .site-head, .skip, .scan, .hero-actions { display: none !important; }
+  body { background: #fff; color: #000; }
+}
 
-/* campo-isco anti-spam do formulário */
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

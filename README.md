@@ -1,18 +1,41 @@
 # ZoraS
 
-Site da ZoraS — auditoria de segurança (VibeGuard) e assistentes de WhatsApp (ZapAgent).
+Site estático da ZoraS — auditoria de segurança (**VibeGuard**) e assistentes de WhatsApp (**ZapAgent**). Publicado em <https://zorastech.com> nas Cloudflare Pages.
+
+## Características
+
+- HTML/CSS/JS puros, sem build nem dependências.
+- Bilingue (PT/EN) com preferência guardada; modo claro/escuro automático.
+- Responsivo (mobile-first), `prefers-reduced-motion`, skip link, foco visível, landmarks e `aria-live` no formulário.
+- SEO: `title`/`description`, canonical, Open Graph, Twitter Card, JSON-LD, `sitemap.xml`, `robots.txt`.
+- Segurança: CSP estrita, HSTS e restantes cabeçalhos em `_headers`.
+- Desempenho: sem frameworks, CSS/JS pequenos, cache definida por tipo de ficheiro.
 
 ## Estrutura
 
 ```
-index.html        o site (as Pages publicam a raiz do repositório)
-style.css
-app.js
-_headers          cabeçalhos de segurança (HSTS, CSP, Permissions-Policy) e cache
-.well-known/      security.txt
-DNS-SEGURANCA.md  guia de DNS
-termux/           servir a partir do telemóvel, para testes
+index.html            página principal
+vibeguard.html        landing page VibeGuard
+zapagent.html         landing page ZapAgent
+lancamento.html       página de lançamento (lancamento.css)
+5-falhas-apps-ia.html artigo
+style.css, app.js     estilos e comportamento
+favicon.svg, img/     ícone e imagens Open Graph
+functions/api/lead.js função das Pages que recebe os pedidos do formulário
+_headers              cabeçalhos de segurança e cache
+.well-known/          security.txt
+DNS-SEGURANCA.md      guia de DNS
+termux/               servir a partir do telemóvel, para testes
 ```
+
+## Desenvolvimento local
+
+```bash
+python -m http.server 8080
+# abrir http://localhost:8080
+```
+
+Os cabeçalhos de `_headers` e a função `/api/lead` só funcionam nas Pages (ou com `npx wrangler pages dev .`).
 
 ## Publicar
 
@@ -27,4 +50,4 @@ termux/           servir a partir do telemóvel, para testes
 
 ## Cuidado
 
-O `_headers` é o que aplica a segurança nas Pages. Não o apagues.
+O `_headers` é o que aplica a segurança nas Pages. Não o apagues. A CSP bloqueia estilos e scripts inline: usa sempre ficheiros externos.
