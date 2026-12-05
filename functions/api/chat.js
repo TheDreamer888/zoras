@@ -63,7 +63,7 @@ async function call(provider, env, system, messages, uid) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: env.ANTHROPIC_MODEL || "claude-sonnet-4-5", max_tokens: 2048, system, messages, metadata: { user_id: uid } }),
+      body: JSON.stringify({ model: env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: 2048, system, messages, metadata: { user_id: uid } }),
     });
     if (!r.ok) throw new Error("anthropic " + r.status);
     const d = await r.json();
@@ -73,12 +73,12 @@ async function call(provider, env, system, messages, uid) {
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: "Bearer " + env.OPENAI_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-4o", max_completion_tokens: 2048, safety_identifier: uid, messages: [{ role: "system", content: system }, ...messages] }),
+      body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-6.2-sol", max_completion_tokens: 2048, safety_identifier: uid, messages: [{ role: "system", content: system }, ...messages] }),
     });
     if (!r.ok) throw new Error("openai " + r.status);
     return (await r.json()).choices[0].message.content;
   }
-  const model = env.GEMINI_MODEL || "gemini-2.0-flash";
+  const model = env.GEMINI_MODEL || "gemini-4-neon";
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },

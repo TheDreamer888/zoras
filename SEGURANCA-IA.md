@@ -35,7 +35,7 @@ Nota: foram lidas as páginas-índice. Rever as páginas detalhadas de cada risc
 ## Limitações conhecidas
 - Nenhuma defesa elimina prompt injection por completo. O chat não tem ferramentas nem acesso a dados, o que limita o impacto.
 - O detetor de segredos é por padrões e não apanha tudo.
-- Os nomes de modelo por omissão devem ser confirmados antes de produção.
+- Modelos por omissão (consultados nas páginas oficiais de modelos em 2026-12-05): `claude-sonnet-5-5`, `gpt-6.2-sol`, `gemini-4-neon`. Podem ser trocados com `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL`. Falta confirmar com uma chamada real que o endpoint Chat Completions da OpenAI aceita `max_completion_tokens` e `safety_identifier` nestes modelos.
 - Ainda não houve teste com APIs reais nem em navegador real.
 
 ## Reportar problemas
