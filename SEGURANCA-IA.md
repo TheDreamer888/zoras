@@ -39,6 +39,7 @@ Nota: foram lidas as páginas-índice. Rever as páginas detalhadas de cada risc
 - Nenhuma defesa elimina prompt injection por completo. O chat não tem ferramentas nem acesso a dados, o que limita o impacto.
 - O detetor de segredos é por padrões e não apanha tudo.
 - Modelos por omissão (consultados nas páginas oficiais de modelos em 2026-12-05): `claude-sonnet-5-5`, `gpt-6.2-sol`, `gemini-4-neon`. Podem ser trocados com `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL`. Falta confirmar com uma chamada real que o endpoint Chat Completions da OpenAI aceita `max_completion_tokens` e `safety_identifier` nestes modelos.
+- Streaming (opção "Respostas em tempo real (beta)", desligada por omissão): o servidor reenvia o texto em linhas JSON. A moderação corre antes de cada bloco que ultrapassa 800 caracteres e no fim; se sinalizar, corta o fornecedor e substitui a resposta por uma recusa. Texto até 800 caracteres pode ser mostrado antes da primeira verificação. O formato dos eventos dos três fornecedores foi implementado a partir da documentação e testado só com fornecedores simulados.
 - Ainda não houve teste com APIs reais nem em navegador real.
 
 ## Reportar problemas

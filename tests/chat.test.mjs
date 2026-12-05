@@ -3,7 +3,7 @@ const root = "C:/Users/User/.copilot/repos/copilot-worktrees/zoras/thedreamer888
 const { onRequestPost } = await import(pathToFileURL(root + "functions/api/chat.js").href);
 
 const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, m }; };
-let calls, flagWhen, failProviders, replyText;
+let calls, flagWhen, failProviders, replyText, streamChunks = ["Olá ", "mun", "do"];
 globalThis.fetch = async (url, o) => {
   const body = JSON.parse(o.body);
   calls.push({ url: String(url), body });
@@ -11,6 +11,16 @@ globalThis.fetch = async (url, o) => {
   if (u.includes("moderations")) return Response.json({ results: [{ flagged: flagWhen(body.input) }] });
   const name = u.includes("anthropic") ? "anthropic" : u.includes("openai") ? "openai" : "gemini";
   if (failProviders.includes(name)) return new Response("x", { status: 500 });
+  if (body.stream || u.includes("streamGenerateContent")) {
+    const ev = (x) => name === "anthropic" ? `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text: x } })}\n\n`
+      : name === "openai" ? `data: ${JSON.stringify({ choices: [{ delta: { content: x } }] })}\n\n`
+      : `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: x }] } }] })}\r\n\r\n`;
+    const enc = new TextEncoder();
+    // parte um evento ao meio para testar o buffer de linhas
+    const all = streamChunks.map(ev).join("") + (name === "openai" ? "data: [DONE]\n\n" : "");
+    const cut = Math.floor(all.length / 2);
+    return new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode(all.slice(0, cut))); c.enqueue(enc.encode(all.slice(cut))); c.close(); } }), { headers: { "content-type": "text/event-stream" } });
+  }
   if (name === "anthropic") return Response.json({ content: [{ text: replyText }] });
   if (name === "openai") return Response.json({ choices: [{ message: { content: replyText } }] });
   return Response.json({ candidates: [{ content: { parts: [{ text: replyText }] } }] });
@@ -84,6 +94,37 @@ const sent = calls.find((c) => c.url.includes("anthropic")).body.messages;
 t("system role dropped, leading assistant trimmed", sent.every((m) => m.role !== "system") && sent[0].role === "user" && !("extra" in sent[1]), sent);
 r = await run({ messages: [{ role: "user", content: "a" }, { role: "assistant", content: "b" }] });
 t("last must be user -> 422", r.status === 422, r);
+
+// Streaming (NDJSON): um fornecedor por vez, com moderação durante e no fim
+async function runStream(payload, env = {}, ip = "5.5.5.5") {
+  calls = [];
+  const req = new Request("https://zorastech.com/api/chat", { method: "POST", headers: { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": ip }, body: JSON.stringify({ ...payload, stream: true }) });
+  const res = await onRequestPost({ request: req, env: { OPENAI_API_KEY: "k", ANTHROPIC_API_KEY: "k", GEMINI_API_KEY: "k", RATE: kv(), ...env } });
+  const ct = res.headers.get("content-type") || "";
+  if (!ct.includes("ndjson")) return { status: res.status, ct, body: await res.json() };
+  const lines = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  return { status: res.status, ct, lines, text: lines.filter((l) => l.t === "d").map((l) => l.x).join(""), end: lines[lines.length - 1] };
+}
+reset();
+for (const [prov, order] of [["anthropic", []], ["openai", ["anthropic"]], ["gemini", ["anthropic", "openai"]]]) {
+  failProviders = order;
+  r = await runStream({ messages: msg });
+  t("stream via " + prov + " (split events reassembled)", r.status === 200 && r.text === "Olá mundo" && r.end.t === "f" && r.end.provider === prov, r);
+  t("stream request asks provider for streaming", calls.some((c) => c.body.stream === true || c.url.includes("streamGenerateContent")));
+}
+failProviders = ["anthropic", "openai", "gemini"]; r = await runStream({ messages: msg });
+t("stream: all providers fail -> 502 JSON", r.status === 502 && r.body.error === "fornecedor", r);
+reset(); r = await runStream({ messages: [{ role: "user", content: "sk-" + "a".repeat(30) }] });
+t("stream: secret still blocked before any provider call", r.status === 422 && !calls.length, r);
+reset(); flagWhen = (i) => i.includes("MAU"); r = await runStream({ messages: [{ role: "user", content: "MAU" }] });
+t("stream: flagged input -> 422 JSON", r.status === 422 && r.body.error === "moderacao", r);
+reset(); streamChunks = ["texto ", "MAU"]; flagWhen = (i) => i.includes("MAU"); r = await runStream({ messages: msg });
+t("stream: flagged at the end -> replace line", r.end.t === "r" && !r.end.reply.includes("MAU"), r);
+reset(); streamChunks = ["a".repeat(900), "MAU", "b".repeat(900)]; flagWhen = (i) => i.includes("MAU"); r = await runStream({ messages: msg });
+t("stream: flagged mid-stream -> cut early", r.end.t === "r" && !r.text.includes("b"), r.lines.map((l) => l.t + (l.x ? l.x.length : "")));
+reset(); streamChunks = []; r = await runStream({ messages: msg });
+t("stream: empty reply -> error line", r.end.t === "e", r);
+streamChunks = ["Olá ", "mun", "do"];
 
 console.log(fails ? fails + " FAILED" : "ALL PASSED");
 process.exit(fails ? 1 : 0);

@@ -27,7 +27,7 @@
   var busy = false, aborter = null, stopped = false;
 
   var PREFS_KEY = "zoras.chat.prefs";
-  var DEFAULT_PREFS = { theme: "auto", font: "serif", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true };
+  var DEFAULT_PREFS = { theme: "auto", font: "serif", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: false };
   var ALLOWED = {
     theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
     mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"]
@@ -39,6 +39,7 @@
     for (k in ALLOWED) { if (typeof s[k] === "string" && ALLOWED[k].indexOf(s[k]) !== -1) { p[k] = s[k]; } }
     if (typeof s.instructions === "string") { p.instructions = s.instructions.slice(0, 600); }
     if (typeof s.enterSends === "boolean") { p.enterSends = s.enterSends; }
+    if (typeof s.stream === "boolean") { p.stream = s.stream; }
     return p;
   }
   var prefs = loadPrefs();
@@ -356,16 +357,61 @@
     wait.appendChild(dots); log.appendChild(wait); log.scrollTop = log.scrollHeight;
 
     var mode = state.mode;
+
+    function handleJson(d) {
+      wait.remove();
+      if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply, mode: mode }); if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
+      else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); } }
+    }
+
+    // Lê as linhas JSON do servidor ({t:"d"} texto, {t:"f"} fim, {t:"r"} substituída, {t:"e"} erro) e mostra o texto à medida que chega.
+    function readLive(r) {
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", text = "", live = null, liveBody = null, queued = false, finished = false;
+      log.setAttribute("aria-busy", "true");
+      function paint() {
+        queued = false;
+        if (!liveBody) { return; }
+        liveBody.textContent = ""; render(liveBody, text);
+        log.scrollTop = log.scrollHeight;
+      }
+      function end(ok, reply) {
+        finished = true; log.removeAttribute("aria-busy");
+        if (live) { live.remove(); live = null; }
+        handleJson(ok ? { ok: true, reply: reply } : { ok: false, error: "fornecedor" });
+      }
+      function onLine(l) {
+        var m; try { m = JSON.parse(l); } catch (e) { return; }
+        if (m.t === "d" && typeof m.x === "string") {
+          text += m.x;
+          if (!live && c.id === state.current) { wait.remove(); live = addBubble("assistant", "", false, undefined, mode); liveBody = live.querySelector(".body"); }
+          if (!queued) { queued = true; requestAnimationFrame(paint); }
+        } else if (m.t === "r" && typeof m.reply === "string") { end(true, m.reply); }
+        else if (m.t === "f") { end(!!text, text); }
+        else if (m.t === "e") { end(false); }
+      }
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) { if (!finished) { end(false); } return; }
+          buf += dec.decode(x.value, { stream: true });
+          var lines = buf.split("\n"); buf = lines.pop();
+          lines.forEach(function (l) { if (l && !finished) { onLine(l); } });
+          return pump();
+        });
+      }
+      return pump().catch(function (e) {
+        finished = true; log.removeAttribute("aria-busy"); if (live) { live.remove(); }
+        throw e;
+      });
+    }
+
     fetch("/api/chat", {
       method: "POST", signal: aborter.signal,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: mode, messages: c.messages.slice(-30), prefs: { style: prefs.style, instructions: prefs.instructions } })
-    }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
-      .then(function (d) {
-        wait.remove();
-        if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply, mode: mode }); if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
-        else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); } }
-      })
+      body: JSON.stringify({ mode: mode, stream: !!prefs.stream, messages: c.messages.slice(-30), prefs: { style: prefs.style, instructions: prefs.instructions } })
+    }).then(function (r) {
+      if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
+      return r.json().catch(function () { return { ok: false }; }).then(handleJson);
+    })
       .catch(function () {
         wait.remove(); c.messages.pop();
         if (stopped) {
@@ -458,16 +504,16 @@
   var fields = {
     theme: document.getElementById("pref-theme"), font: document.getElementById("pref-font"), size: document.getElementById("pref-size"),
     mode: document.getElementById("pref-mode"), style: document.getElementById("pref-style"), instructions: document.getElementById("pref-instr"),
-    enterSends: document.getElementById("pref-enter")
+    enterSends: document.getElementById("pref-enter"), stream: document.getElementById("pref-stream")
   };
   function fillFields() {
     Object.keys(fields).forEach(function (k) {
-      if (k === "enterSends") { fields[k].checked = !!prefs[k]; } else { fields[k].value = prefs[k]; }
+      if (k === "enterSends" || k === "stream") { fields[k].checked = !!prefs[k]; } else { fields[k].value = prefs[k]; }
     });
   }
   Object.keys(fields).forEach(function (k) {
     fields[k].addEventListener("change", function () {
-      if (k === "enterSends") { prefs[k] = fields[k].checked; }
+      if (k === "enterSends" || k === "stream") { prefs[k] = fields[k].checked; }
       else if (k === "instructions") { prefs[k] = fields[k].value.slice(0, 600); }
       else if (ALLOWED[k].indexOf(fields[k].value) !== -1) { prefs[k] = fields[k].value; }
       savePrefs(); applyPrefs();

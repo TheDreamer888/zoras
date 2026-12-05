@@ -8,7 +8,7 @@
 - **Segurança:** chaves só no servidor (segredos das Pages); verificação de `Origin`; limites de tamanho e de mensagens; rate limit por IP (KV `RATE`, opcional); respostas renderizadas só com `textContent` (sem `innerHTML`, compatível com a CSP); histórico só em `localStorage`.
 - **Configurar** (Pages → Settings → Variables and Secrets): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (basta uma). Opcional: `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL` e um KV chamado `RATE`.
 - **Custos:** sem rate limit e sem teto de gastos no fornecedor, um abuso gera fatura. Define limites mensais em cada fornecedor.
-- **Limitações atuais:** resposta completa (sem *streaming*), sem contas, sem pesquisa web, sem memória entre dispositivos.
+- **Limitações atuais:** *streaming* em beta (opção nas Definições, por validar com chaves reais), sem contas, sem pesquisa web, sem memória entre dispositivos.
 
 ## O que falta para "bombar"
 
