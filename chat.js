@@ -274,4 +274,8 @@
   setMode(state.mode);
   showCurrent();
   renderList();
+
+  // Ligações diretas: chat.html?modo=mercado abre uma conversa nova nesse modo
+  var wanted = new URLSearchParams(location.search).get("modo");
+  if (wanted && SUGGESTIONS[wanted]) { state.current = null; persist(); showCurrent(); renderList(); setMode(wanted); }
 })();
