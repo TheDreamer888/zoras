@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat IA — ZoraS</title>
+<meta name="description" content="Assistente de IA para conversar, programar, analisar mercado e pedir opiniões fundamentadas. Usa os melhores modelos, com as chaves guardadas no servidor.">
+<meta name="theme-color" content="#1A5C7A">
+<link rel="canonical" href="https://zorastech.com/chat.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chat IA — ZoraS">
+<meta property="og:description" content="Conversa, código, mercado e opiniões fundamentadas num só chat.">
+<meta property="og:url" content="https://zorastech.com/chat.html">
+<meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/chat.css">
+</head>
+<body class="chat-page">
+<a class="skip" href="#msg">Saltar para a mensagem</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/">ZoraS <span class="tag">Chat</span></a>
+    <button type="button" class="copy" id="new-chat">Nova conversa</button>
+    <button type="button" class="copy" id="export-chat">Exportar</button>
+  </div>
+</header>
+
+<main id="main" class="chat-main">
+  <div class="wrap">
+    <div class="modes" role="radiogroup" aria-label="Modo">
+      <button type="button" role="radio" aria-checked="true" data-mode="geral">Conversa</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="codigo">Programação</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="mercado">Mercado</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="opiniao">Opinião</button>
+    </div>
+
+    <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversa">
+      <div class="empty" id="empty">
+        <h1>Em que posso ajudar?</h1>
+        <p class="lede">Escolhe um modo e escreve. A conversa fica só neste dispositivo.</p>
+        <div class="suggest" id="suggest"></div>
+      </div>
+    </div>
+
+    <form id="chat-form" class="composer">
+      <label for="msg" class="sr">Mensagem</label>
+      <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem… (Enter envia, Shift+Enter nova linha)" required></textarea>
+      <button class="btn" type="submit" id="send">Enviar</button>
+    </form>
+    <p class="form-note">A IA pode errar. Confirma informação importante. Não partilhes palavras-passe nem chaves.</p>
+  </div>
+</main>
+<script src="/chat.js" defer></script>
+</body>
+</html>
