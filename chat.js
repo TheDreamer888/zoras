@@ -14,6 +14,7 @@
     opiniao: { name: "Atena", role: "Opinião", hello: "Eu sou a Atena.", sub: "Peso os argumentos dos dois lados e dou-te uma conclusão fundamentada." }
   };
   var heroTitle = document.querySelector("#empty h1");
+  var bridge = document.getElementById("bridge");
   var heroSub = document.querySelector("#empty .lede");
   var log = document.getElementById("log");
   var empty = document.getElementById("empty");
@@ -23,7 +24,7 @@
   var suggest = document.getElementById("suggest");
   var modeBtns = document.querySelectorAll(".modes button");
   var state = { mode: "geral", current: null, convs: [] };
-  var busy = false;
+  var busy = false, aborter = null, stopped = false;
 
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -146,6 +147,7 @@
     input.placeholder = "Fala com a " + pr.name + "…";
     input.setAttribute("aria-label", "Mensagem para " + pr.name);
     document.title = pr.name + " — Chat IA — ZoraS";
+    if (bridge) { bridge.hidden = m !== "codigo"; }
     suggest.textContent = "";
     (SUGGESTIONS[m] || []).forEach(function (s) {
       var b = el("button", null, s); b.type = "button";
@@ -316,7 +318,7 @@
   }
 
   function ask(text) {
-    busy = true; send.disabled = true;
+    busy = true; send.textContent = "Parar"; aborter = new AbortController(); stopped = false;
     var c = ensureConv();
     if (!c.messages.length) { c.title = text.slice(0, 40); c.mode = state.mode; }
     c.messages.push({ role: "user", content: text });
@@ -330,7 +332,7 @@
 
     var mode = state.mode;
     fetch("/api/chat", {
-      method: "POST",
+      method: "POST", signal: aborter.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode: mode, messages: c.messages.slice(-30) })
     }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
@@ -339,19 +341,26 @@
         if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply, mode: mode }); if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
         else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); } }
       })
-      .catch(function () { wait.remove(); c.messages.pop(); addBubble("assistant", "Sem ligação ao servidor.", true); })
-      .then(function () { busy = false; send.disabled = false; persist(); input.focus(); });
+      .catch(function () {
+        wait.remove(); c.messages.pop();
+        if (stopped) {
+          if (c.id === state.current) { var us = log.querySelectorAll(".bubble.user"); if (us.length) { us[us.length - 1].remove(); } }
+          input.value = text;
+        } else { addBubble("assistant", "Sem ligação ao servidor.", true); }
+      })
+      .then(function () { busy = false; aborter = null; send.textContent = "Enviar"; persist(); renderList(); input.focus(); });
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (busy) { if (aborter) { stopped = true; aborter.abort(); } return; }
     var t = input.value.trim();
-    if (!t || busy) { return; }
+    if (!t) { return; }
     input.value = ""; input.style.height = "";
     ask(t);
   });
   input.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) { form.requestSubmit(); } }
   });
   input.addEventListener("input", function () { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; });
 

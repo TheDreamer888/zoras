@@ -34,8 +34,8 @@ Fontes: análises de produto (osborne.vc "Why AI works", Leaderonomics), o artig
 | Identidade própria | Um nome, uma voz | Zora, Forja, Bússola e Atena, cada uma com função e prompt próprios |
 | Confiança por transparência | Publicam regras de comportamento (Model Spec, constituição do Claude) | `principios.html`, `SEGURANCA-IA.md`, avisos de privacidade no chat |
 | Segurança como produto | Moderação, recusas explicadas, relatórios públicos de risco | Moderação, bloqueio de segredos, strikes, `safety_identifier`, anti-injeção |
-| Tentativa sem custo | Regenerar, editar, ramificar | Regenerar, ramificar, editar noutro ramo |
-| Posicionamento estreito | O Claude cresceu em código e análise antes de ser generalista | Forja e segurança de código ligadas ao VibeGuard |
+| Tentativa sem custo | Regenerar, editar, ramificar, parar | Regenerar, ramificar, editar noutro ramo, Parar (cancela e devolve o texto) |
+| Posicionamento estreito | O Claude cresceu em código e análise antes de ser generalista | Forja e segurança de código, com ponte no chat para a auditoria VibeGuard |
 | Memória e personalização | Sensação de ser reconhecido | Histórico local; memória entre dispositivos exige contas (ainda não existe) |
 
 Não copiámos a bajulação sistemática ("ótima pergunta!") que essas análises apontam como motor de retenção: as regras da Zora pedem verdade útil em vez de elogio fácil.
