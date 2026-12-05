@@ -45,6 +45,12 @@ python -m http.server 8080
 
 Os cabeçalhos de `_headers` e a função `/api/lead` só funcionam nas Pages (ou com `npx wrangler pages dev .`).
 
+Testes do proxy do chat (moderação, segredos, instruções, fallback entre fornecedores, limites), com fornecedores simulados e sem chaves:
+
+```bash
+node tests/chat.test.mjs
+```
+
 ## Publicar
 
 `git push` na branch `main`. As Cloudflare Pages publicam sozinhas.
