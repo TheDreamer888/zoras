@@ -92,3 +92,7 @@
 .chat-main > .wrap:has(#empty:not([hidden])) .log { flex: 0 0 auto; min-height: 0; overflow: visible; }
 .chat-main > .wrap:has(#empty:not([hidden])) .composer { position: static; }
 @media (max-width: 800px) { .modes button .role { display: none; } .composer { border-radius: 18px; } }
+.chat-page .head-row { max-width: none; padding-inline: 16px; flex-wrap: nowrap; }
+.chat-page .head-row .brand { margin-right: auto; }
+.chat-page #toggle-side { order: 2; }
+@media (max-width: 400px) { .chat-page .head-row { flex-wrap: wrap; } .chat-page .head-row .copy { padding: 6px 8px; } }
