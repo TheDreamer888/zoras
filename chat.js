@@ -318,7 +318,7 @@
   }
 
   function ask(text) {
-    busy = true; send.textContent = "Parar"; aborter = new AbortController(); stopped = false;
+    busy = true; send.textContent = "■"; send.setAttribute("aria-label", "Parar"); aborter = new AbortController(); stopped = false;
     var c = ensureConv();
     if (!c.messages.length) { c.title = text.slice(0, 40); c.mode = state.mode; }
     c.messages.push({ role: "user", content: text });
@@ -345,10 +345,14 @@
         wait.remove(); c.messages.pop();
         if (stopped) {
           if (c.id === state.current) { var us = log.querySelectorAll(".bubble.user"); if (us.length) { us[us.length - 1].remove(); } }
+          if (!c.messages.length) {
+            state.convs.splice(state.convs.indexOf(c), 1);
+            if (state.current === c.id) { state.current = null; empty.hidden = false; }
+          }
           input.value = text;
         } else { addBubble("assistant", "Sem ligação ao servidor.", true); }
       })
-      .then(function () { busy = false; aborter = null; send.textContent = "Enviar"; persist(); renderList(); input.focus(); });
+      .then(function () { busy = false; aborter = null; send.textContent = "↑"; send.setAttribute("aria-label", "Enviar"); persist(); renderList(); input.focus(); });
   }
 
   form.addEventListener("submit", function (e) {

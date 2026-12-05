@@ -44,13 +44,6 @@
 </aside>
 <main id="main" class="chat-main">
   <div class="wrap">
-    <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar">
-      <button type="button" role="radio" aria-checked="true" data-mode="geral">Zora <span class="role">Conversa</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mode="codigo">Forja <span class="role">Programação</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mode="mercado">Bússola <span class="role">Mercado</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mode="opiniao">Atena <span class="role">Opinião</span></button>
-    </div>
-
     <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversa">
       <div class="empty" id="empty">
         <h1>Olá, eu sou a Zora.</h1>
@@ -61,14 +54,24 @@
 
     <form id="chat-form" class="composer" novalidate>
       <label for="msg" class="sr">Mensagem</label>
-      <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint" required></textarea>
-      <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden>🎤</button>
-      <button class="btn" type="submit" id="send">Enviar</button>
+      <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint"></textarea>
+      <div class="composer-bar">
+        <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar">
+          <button type="button" role="radio" aria-checked="true" data-mode="geral">Zora <span class="role">Conversa</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="codigo">Forja <span class="role">Programação</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="mercado">Bússola <span class="role">Mercado</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="opiniao">Atena <span class="role">Opinião</span></button>
+        </div>
+        <div class="composer-actions">
+          <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden>🎤</button>
+          <button class="send" type="submit" id="send" aria-label="Enviar">↑</button>
+        </div>
+      </div>
     </form>
     <p class="form-note" id="mic-note" role="status" hidden></p>
     <p class="form-note" id="bridge" hidden>A Forja ajuda, mas não substitui uma revisão humana. Para uma app feita com IA, a <a href="/vibeguard.html">auditoria VibeGuard</a> (24,90 €) verifica chaves expostas, injeção, XSS, TLS e JWT.</p>
-    <p class="form-note" id="kbd-hint">Enter envia. Shift+Enter muda de linha.</p>
-    <p class="form-note">As assistentes Zora, Forja, Bússola e Atena são IA da ZoraS, a funcionar sobre modelos de terceiros. Podem errar. Confirma informação importante e revê o código antes de o usar. Não partilhes palavras-passe nem chaves. <a href="/principios.html">Princípios das assistentes</a>. <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema">Reportar um problema</a>.</p>
+    <p class="sr" id="kbd-hint">Enter envia. Shift+Enter muda de linha.</p>
+    <p class="form-note fine">As assistentes são IA da ZoraS sobre modelos de terceiros e podem errar. Não partilhes palavras-passe nem chaves. <a href="/principios.html">Princípios</a> · <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema">Reportar um problema</a></p>
   </div>
 </main>
 </div>
