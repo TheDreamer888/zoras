@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt">
 <head>
 <meta charset="utf-8">
@@ -60,9 +60,11 @@
     <form id="chat-form" class="composer">
       <label for="msg" class="sr">Mensagem</label>
       <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem… (Enter envia, Shift+Enter nova linha)" required></textarea>
+      <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden>🎤</button>
       <button class="btn" type="submit" id="send">Enviar</button>
     </form>
-    <p class="form-note">A IA pode errar. Confirma informação importante. Não partilhes palavras-passe nem chaves.</p>
+    <p class="form-note" id="mic-note" hidden></p>
+    <p class="form-note">A IA pode errar. Confirma informação importante e revê o código antes de o usar. Não partilhes palavras-passe nem chaves. <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema">Reportar um problema</a>.</p>
   </div>
 </main>
 </div>

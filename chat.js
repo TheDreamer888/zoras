@@ -134,8 +134,47 @@
   var ERRORS = {
     indisponivel: "O chat ainda não está configurado (faltam chaves de API no servidor).",
     limite: "Muitos pedidos. Espera um minuto e tenta de novo.",
+    bloqueado: "Demasiados pedidos recusados. O acesso ao chat ficou suspenso por uma hora.",
+    moderacao: "Não posso processar esta mensagem porque viola as regras de uso. Reformula o pedido.",
+    segredo: "A mensagem parece conter uma chave ou palavra-passe. Remove-a (e revoga-a se for real) antes de enviar.",
     fornecedor: "Os fornecedores de IA não responderam. Tenta de novo."
   };
+
+  /* ---------- microfone (ditado por voz) ---------- */
+  var mic = document.getElementById("mic");
+  var micNote = document.getElementById("mic-note");
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && mic) {
+    mic.hidden = false;
+    var rec = null, listening = false, base = "";
+    function stopMic() { listening = false; mic.setAttribute("aria-pressed", "false"); mic.setAttribute("aria-label", "Ditar por voz"); if (rec) { try { rec.stop(); } catch (e) { /* já parado */ } } }
+    mic.addEventListener("click", function () {
+      if (listening) { stopMic(); return; }
+      rec = new SR();
+      rec.lang = (document.documentElement.lang || "pt") === "en" ? "en-US" : "pt-PT";
+      rec.interimResults = true; rec.continuous = false;
+      base = input.value ? input.value.replace(/\s*$/, " ") : "";
+      rec.onresult = function (ev) {
+        var t = "";
+        for (var i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript; }
+        input.value = (base + t).slice(0, 8000);
+        input.dispatchEvent(new Event("input"));
+      };
+      rec.onerror = function (ev) {
+        micNote.hidden = false;
+        micNote.textContent = ev.error === "not-allowed" || ev.error === "service-not-allowed"
+          ? "Acesso ao microfone negado. Permite-o nas definições do navegador para ditar."
+          : "Não foi possível usar o microfone (" + ev.error + ").";
+        stopMic();
+      };
+      rec.onend = function () { stopMic(); };
+      micNote.hidden = false;
+      micNote.textContent = "A ouvir… O áudio só é captado enquanto o botão estiver ativo. Alguns navegadores processam a voz no serviço do fabricante.";
+      listening = true; mic.setAttribute("aria-pressed", "true"); mic.setAttribute("aria-label", "Parar ditado");
+      try { rec.start(); } catch (e) { stopMic(); }
+    });
+    form.addEventListener("submit", function () { if (listening) { stopMic(); } micNote.hidden = true; });
+  }
 
   function ask(text) {
     busy = true; send.disabled = true;
