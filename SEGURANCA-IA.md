@@ -1,6 +1,6 @@
 # Segurança da IA no ZoraS
 
-Medidas implementadas no chat (`chat.html`, `chat.js`, `functions/api/chat.js`) e a sua origem.
+As assistentes têm nomes próprios (Zora, Forja, Bússola, Atena) e regras públicas em `principios.html`. Medidas implementadas no chat (`chat.html`, `chat.js`, `functions/api/chat.js`) e a sua origem.
 
 ## Fontes
 - OpenAI, *Safety best practices* (moderação, `safety_identifier`, limitar tokens, humano no ciclo).

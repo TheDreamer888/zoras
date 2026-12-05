@@ -23,3 +23,21 @@
 9. **SEO de conteúdo:** uma página por problema ("como saber se a chave de API está exposta"), com o chat como ferramenta embutida.
 10. **Medição** sem cookies (ex.: Cloudflare Web Analytics) para ver o funil visita → chat → pedido.
 11. **RGPD:** política de privacidade, aviso de que as mensagens são enviadas a fornecedores de IA, e retenção definida.
+
+## Porque o ChatGPT e o Claude são famosos (e o que aplicámos)
+
+Fontes: análises de produto (osborne.vc "Why AI works", Leaderonomics), o artigo da Anthropic sobre Constitutional AI e as páginas de segurança e Model Spec da OpenAI. São leituras, não dados internos das empresas.
+
+| Fator | O que fazem | O que a ZoraS fez |
+|---|---|---|
+| Zero fricção | Caixa de texto vazia, sem conta, resposta em segundos | Chat sem conta, sugestões clicáveis, `?modo=` em ligações diretas |
+| Identidade própria | Um nome, uma voz | Zora, Forja, Bússola e Atena, cada uma com função e prompt próprios |
+| Confiança por transparência | Publicam regras de comportamento (Model Spec, constituição do Claude) | `principios.html`, `SEGURANCA-IA.md`, avisos de privacidade no chat |
+| Segurança como produto | Moderação, recusas explicadas, relatórios públicos de risco | Moderação, bloqueio de segredos, strikes, `safety_identifier`, anti-injeção |
+| Tentativa sem custo | Regenerar, editar, ramificar | Regenerar, ramificar, editar noutro ramo |
+| Posicionamento estreito | O Claude cresceu em código e análise antes de ser generalista | Forja e segurança de código ligadas ao VibeGuard |
+| Memória e personalização | Sensação de ser reconhecido | Histórico local; memória entre dispositivos exige contas (ainda não existe) |
+
+Não copiámos a bajulação sistemática ("ótima pergunta!") que essas análises apontam como motor de retenção: as regras da Zora pedem verdade útil em vez de elogio fácil.
+
+Ainda em falta: *streaming*, contas, pesquisa web com fontes e partilha de conversas (ver lista abaixo).

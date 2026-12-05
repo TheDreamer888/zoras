@@ -7,6 +7,14 @@
     mercado: ["Como valido uma ideia de SaaS em 2 semanas?", "Compara três estratégias de preço para um serviço B2B"],
     opiniao: ["Vale a pena aprender Rust em 2026? Argumentos dos dois lados", "Devo usar IA para escrever todo o meu código?"]
   };
+  var PERSONAS = {
+    geral: { name: "Zora", role: "Conversa", hello: "Olá, eu sou a Zora.", sub: "Pergunta-me o que quiseres. Explico com clareza e digo quando não tenho certeza." },
+    codigo: { name: "Forja", role: "Programação", hello: "Eu sou a Forja.", sub: "Escrevo, reviso e depuro código, com segurança e testes." },
+    mercado: { name: "Bússola", role: "Mercado", hello: "Eu sou a Bússola.", sub: "Analiso ideias, preços e concorrência. Separo factos de opiniões." },
+    opiniao: { name: "Atena", role: "Opinião", hello: "Eu sou a Atena.", sub: "Peso os argumentos dos dois lados e dou-te uma conclusão fundamentada." }
+  };
+  var heroTitle = document.querySelector("#empty h1");
+  var heroSub = document.querySelector("#empty .lede");
   var log = document.getElementById("log");
   var empty = document.getElementById("empty");
   var form = document.getElementById("chat-form");
@@ -92,15 +100,27 @@
     });
   }
 
-  function addBubble(role, text, isError, idx) {
+  function personaOf(mode) { return PERSONAS[mode] || PERSONAS.geral; }
+  function addBubble(role, text, isError, idx, mode) {
     empty.hidden = true;
     var b = el("div", "bubble " + role + (isError ? " error" : ""));
-    if (role === "assistant" && !isError) { render(b, text); } else { b.textContent = text; }
+    var who = role === "user" ? "Tu" : personaOf(mode || state.mode).name;
+    b.appendChild(el("span", "who", who));
+    var body = el("div", "body");
+    if (role === "assistant" && !isError) { render(body, text); } else { body.textContent = text; }
+    b.appendChild(body);
     if (!isError && typeof idx === "number") {
       var act = el("div", "bubble-actions");
       var br = el("button", "copy", role === "user" ? "Editar noutro ramo" : "Ramificar"); br.type = "button";
       br.addEventListener("click", function () { branch(idx, role === "user" ? text : ""); });
-      act.appendChild(br); b.appendChild(act);
+      act.appendChild(br);
+      var cv = conv();
+      if (role === "assistant" && cv && idx === cv.messages.length - 1 && idx > 0) {
+        var rg = el("button", "copy", "Regenerar"); rg.type = "button";
+        rg.addEventListener("click", function () { regenerate(); });
+        act.appendChild(rg);
+      }
+      b.appendChild(act);
     }
     log.appendChild(b);
     log.scrollTop = log.scrollHeight;
@@ -120,7 +140,12 @@
 
   function setMode(m) {
     state.mode = m;
+    var pr = personaOf(m);
     modeBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
+    heroTitle.textContent = pr.hello; heroSub.textContent = pr.sub;
+    input.placeholder = "Fala com a " + pr.name + "…";
+    input.setAttribute("aria-label", "Mensagem para " + pr.name);
+    document.title = pr.name + " — Chat IA — ZoraS";
     suggest.textContent = "";
     (SUGGESTIONS[m] || []).forEach(function (s) {
       var b = el("button", null, s); b.type = "button";
@@ -278,6 +303,18 @@
     });
   }
 
+  // Repete a última pergunta e substitui a resposta (tentativa sem custo, como no ChatGPT/Claude).
+  function regenerate() {
+    var c = conv();
+    if (!c || busy || c.messages.length < 2) { return; }
+    var last = c.messages[c.messages.length - 1];
+    var prev = c.messages[c.messages.length - 2];
+    if (last.role !== "assistant" || prev.role !== "user") { return; }
+    c.messages.splice(c.messages.length - 2, 2);
+    showCurrent();
+    ask(prev.content);
+  }
+
   function ask(text) {
     busy = true; send.disabled = true;
     var c = ensureConv();
@@ -286,18 +323,20 @@
     renderList();
     addBubble("user", text, false, c.messages.length - 1);
     var wait = el("div", "bubble assistant");
+    wait.appendChild(el("span", "who", personaOf(state.mode).name));
     var dots = el("span", "dots"); dots.setAttribute("role", "status"); dots.setAttribute("aria-label", "A pensar");
     dots.appendChild(el("span")); dots.appendChild(el("span")); dots.appendChild(el("span"));
     wait.appendChild(dots); log.appendChild(wait); log.scrollTop = log.scrollHeight;
 
+    var mode = state.mode;
     fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: state.mode, messages: c.messages.slice(-30) })
+      body: JSON.stringify({ mode: mode, messages: c.messages.slice(-30) })
     }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
       .then(function (d) {
         wait.remove();
-        if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply }); if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1); } }
+        if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply, mode: mode }); if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
         else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); } }
       })
       .catch(function () { wait.remove(); c.messages.pop(); addBubble("assistant", "Sem ligação ao servidor.", true); })
@@ -350,7 +389,7 @@
     log.querySelectorAll(".bubble").forEach(function (b) { b.remove(); });
     var c = conv();
     empty.hidden = !!(c && c.messages.length);
-    if (c) { setMode(c.mode || state.mode); c.messages.forEach(function (m, i) { addBubble(m.role, m.content, false, i); }); }
+    if (c) { setMode(c.mode || state.mode); c.messages.forEach(function (m, i) { addBubble(m.role, m.content, false, i, m.mode || c.mode); }); }
   }
   function openConv(id) { state.current = id; persist(); showCurrent(); renderList(); }
   function newConv() { if (busy) { return; } state.current = null; persist(); showCurrent(); renderList(); input.focus(); }
@@ -368,7 +407,7 @@
   document.getElementById("export-chat").addEventListener("click", function () {
     var c = conv();
     if (!c || !c.messages.length) { return; }
-    var txt = c.messages.map(function (m) { return (m.role === "user" ? "## Tu\n" : "## ZoraS\n") + m.content; }).join("\n\n");
+    var txt = c.messages.map(function (m) { return (m.role === "user" ? "## Tu\n" : "## " + personaOf(m.mode || c.mode).name + "\n") + m.content; }).join("\n\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], { type: "text/markdown" }));
     a.download = "conversa-zoras.md"; a.click(); URL.revokeObjectURL(a.href);

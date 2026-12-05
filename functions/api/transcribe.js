@@ -5,7 +5,7 @@ import { json, originOk, userId, limited } from "../_lib/guard.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
 const RATE_LIMIT = 10; // transcrições por utilizador e por minuto
-const BASE_TERMS = ["ZoraS", "VibeGuard", "ZapAgent", "Aegis", "Cloudflare", "Anthropic", "Claude", "OpenAI", "ChatGPT", "Gemini", "WhatsApp", "Lisboa", "JWT", "OWASP"];
+const BASE_TERMS = ["ZoraS", "Zora", "Forja", "Bússola", "Atena", "VibeGuard", "ZapAgent", "Aegis", "Cloudflare", "Anthropic", "Claude", "OpenAI", "ChatGPT", "Gemini", "WhatsApp", "Lisboa", "JWT", "OWASP"];
 const TYPES = /^audio\/(webm|ogg|mp4|mpeg|mpga|wav|x-wav|flac|x-m4a|m4a)(;|$)/i;
 const EXT = { webm: "webm", ogg: "ogg", mp4: "mp4", mpeg: "mp3", mpga: "mp3", wav: "wav", "x-wav": "wav", flac: "flac", "x-m4a": "m4a", m4a: "m4a" };
 

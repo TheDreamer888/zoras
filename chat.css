@@ -59,3 +59,6 @@
 .mic[aria-pressed="true"] { background: var(--ochre); border-color: var(--ochre); animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { opacity: .6 } }
 @media (prefers-reduced-motion: reduce) { .mic[aria-pressed="true"] { animation: none; } }
+.bubble .who { display: block; font: 600 0.72rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; opacity: .75; margin-bottom: 6px; white-space: normal; }
+.modes button .role { opacity: .7; font-weight: 400; margin-left: 4px; }
+.modes button .role::before { content: '· '; }
