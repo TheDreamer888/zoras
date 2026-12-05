@@ -21,7 +21,7 @@ lancamento.html       página de lançamento (lancamento.css)
 5-falhas-apps-ia.html artigo
 style.css, app.js     estilos e comportamento
 favicon.svg, img/     ícone e imagens Open Graph
-chat.html/css/js      chat de IA (ver CRESCIMENTO.md)
+chat.html/css/js      chat de IA com barra lateral de conversas (inspirada no workspace Aegis; ver CRESCIMENTO.md)
 functions/api/chat.js proxy seguro para Anthropic/OpenAI/Gemini
 functions/api/lead.js função das Pages que recebe os pedidos do formulário
 _headers              cabeçalhos de segurança e cache

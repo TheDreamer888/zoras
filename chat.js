@@ -14,14 +14,30 @@
   var send = document.getElementById("send");
   var suggest = document.getElementById("suggest");
   var modeBtns = document.querySelectorAll(".modes button");
-  var state = { mode: "geral", messages: [] };
+  var state = { mode: "geral", current: null, convs: [] };
   var busy = false;
 
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (saved && Array.isArray(saved.messages)) { state = saved; }
+    if (saved && Array.isArray(saved.convs)) { state = saved; }
+    else if (saved && Array.isArray(saved.messages) && saved.messages.length) { // migra o formato v1
+      state.convs.push({ id: "c" + Date.now(), title: saved.messages[0].content.slice(0, 40), mode: saved.mode || "geral", messages: saved.messages });
+      state.current = state.convs[0].id;
+    }
   } catch (e) { /* ignora */ }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* cheio */ } }
+  function conv() {
+    for (var i = 0; i < state.convs.length; i++) { if (state.convs[i].id === state.current) { return state.convs[i]; } }
+    return null;
+  }
+  function ensureConv() {
+    var c = conv();
+    if (!c) {
+      c = { id: "c" + Date.now(), title: "Nova conversa", mode: state.mode, messages: [] };
+      state.convs.unshift(c); state.current = c.id;
+    }
+    return c;
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -106,7 +122,10 @@
 
   function ask(text) {
     busy = true; send.disabled = true;
-    state.messages.push({ role: "user", content: text });
+    var c = ensureConv();
+    if (!c.messages.length) { c.title = text.slice(0, 40); c.mode = state.mode; }
+    c.messages.push({ role: "user", content: text });
+    renderList();
     addBubble("user", text);
     var wait = el("div", "bubble assistant");
     var dots = el("span", "dots"); dots.setAttribute("role", "status"); dots.setAttribute("aria-label", "A pensar");
@@ -116,14 +135,14 @@
     fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: state.mode, messages: state.messages.slice(-30) })
+      body: JSON.stringify({ mode: state.mode, messages: c.messages.slice(-30) })
     }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
       .then(function (d) {
         wait.remove();
-        if (d.ok && d.reply) { state.messages.push({ role: "assistant", content: d.reply }); addBubble("assistant", d.reply); }
-        else { state.messages.pop(); addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); }
+        if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply }); if (c.id === state.current) { addBubble("assistant", d.reply); } }
+        else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); } }
       })
-      .catch(function () { wait.remove(); state.messages.pop(); addBubble("assistant", "Sem ligação ao servidor.", true); })
+      .catch(function () { wait.remove(); c.messages.pop(); addBubble("assistant", "Sem ligação ao servidor.", true); })
       .then(function () { busy = false; send.disabled = false; persist(); input.focus(); });
   }
 
@@ -139,18 +158,54 @@
   });
   input.addEventListener("input", function () { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; });
 
-  document.getElementById("new-chat").addEventListener("click", function () {
-    state.messages = []; persist();
+  var side = document.getElementById("side");
+  var convsNav = document.getElementById("convs");
+
+  function renderList() {
+    convsNav.textContent = "";
+    state.convs.forEach(function (c) {
+      var row = el("div", "conv" + (c.id === state.current ? " active" : ""));
+      var open = el("button", "conv-open", c.title || "Nova conversa"); open.type = "button";
+      if (c.id === state.current) { open.setAttribute("aria-current", "true"); }
+      open.addEventListener("click", function () { if (!busy) { openConv(c.id); side.classList.remove("show"); } });
+      var del = el("button", "conv-del", "×"); del.type = "button"; del.setAttribute("aria-label", "Apagar conversa: " + c.title);
+      del.addEventListener("click", function () {
+        if (busy) { return; }
+        state.convs = state.convs.filter(function (x) { return x.id !== c.id; });
+        if (state.current === c.id) { state.current = null; showCurrent(); }
+        persist(); renderList();
+      });
+      row.appendChild(open); row.appendChild(del); convsNav.appendChild(row);
+    });
+  }
+  function showCurrent() {
     log.querySelectorAll(".bubble").forEach(function (b) { b.remove(); });
-    empty.hidden = false;
+    var c = conv();
+    empty.hidden = !!(c && c.messages.length);
+    if (c) { setMode(c.mode || state.mode); c.messages.forEach(function (m) { addBubble(m.role, m.content); }); }
+  }
+  function openConv(id) { state.current = id; persist(); showCurrent(); renderList(); }
+  function newConv() { if (busy) { return; } state.current = null; persist(); showCurrent(); renderList(); input.focus(); }
+
+  document.getElementById("new-chat2").addEventListener("click", function () { newConv(); side.classList.remove("show"); });
+  var toggle = document.getElementById("toggle-side");
+  toggle.addEventListener("click", function () { toggle.setAttribute("aria-expanded", String(side.classList.toggle("show"))); });
+  document.getElementById("wipe").addEventListener("click", function () {
+    if (busy || !window.confirm("Apagar todas as conversas deste dispositivo?")) { return; }
+    state = { mode: "geral", current: null, convs: [] };
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignora */ }
+    showCurrent(); renderList(); setMode("geral");
   });
   document.getElementById("export-chat").addEventListener("click", function () {
-    var txt = state.messages.map(function (m) { return (m.role === "user" ? "## Tu\n" : "## ZoraS\n") + m.content; }).join("\n\n");
+    var c = conv();
+    if (!c || !c.messages.length) { return; }
+    var txt = c.messages.map(function (m) { return (m.role === "user" ? "## Tu\n" : "## ZoraS\n") + m.content; }).join("\n\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], { type: "text/markdown" }));
     a.download = "conversa-zoras.md"; a.click(); URL.revokeObjectURL(a.href);
   });
 
   setMode(state.mode);
-  state.messages.forEach(function (m) { addBubble(m.role, m.content); });
+  showCurrent();
+  renderList();
 })();

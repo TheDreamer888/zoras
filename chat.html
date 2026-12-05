@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt">
 <head>
 <meta charset="utf-8">
@@ -24,11 +24,22 @@
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="/">ZoraS <span class="tag">Chat</span></a>
-    <button type="button" class="copy" id="new-chat">Nova conversa</button>
+    <button type="button" class="copy" id="toggle-side" aria-controls="side" aria-expanded="false">Conversas</button>
     <button type="button" class="copy" id="export-chat">Exportar</button>
   </div>
 </header>
 
+<div class="shell">
+<aside class="side" id="side" aria-label="Conversas">
+  <button type="button" class="btn" id="new-chat2">+ Nova conversa</button>
+  <div class="nav-label">Conversas</div>
+  <nav id="convs" aria-label="Histórico"></nav>
+  <div class="privacy-note">
+    <strong>Os teus dados ficam aqui</strong>
+    <p>O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta.</p>
+    <button type="button" class="copy" id="wipe">Apagar tudo</button>
+  </div>
+</aside>
 <main id="main" class="chat-main">
   <div class="wrap">
     <div class="modes" role="radiogroup" aria-label="Modo">
@@ -54,6 +65,8 @@
     <p class="form-note">A IA pode errar. Confirma informação importante. Não partilhes palavras-passe nem chaves.</p>
   </div>
 </main>
+</div>
 <script src="/chat.js" defer></script>
 </body>
 </html>
+
