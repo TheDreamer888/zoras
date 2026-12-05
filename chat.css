@@ -3,7 +3,10 @@
 .side { background: var(--surface); border-right: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 56px; height: calc(100dvh - 56px); overflow-y: auto; }
 .nav-label { font: 500 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 #convs { display: grid; gap: 2px; flex: 1; align-content: start; }
-.conv { display: flex; border-radius: 5px; }
+.conv { display: flex; border-radius: 5px; padding-left: calc(var(--depth, 0) * 14px); }
+.bubble-actions { margin-top: 8px; opacity: .75; }
+.bubble.user .copy { color: var(--on-accent); border-color: currentColor; }
+.bubble:hover .bubble-actions, .bubble-actions:focus-within { opacity: 1; }
 .conv.active, .conv:hover { background: var(--accent-soft); }
 .conv-open { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--fg); font: 400 .86rem/1.3 var(--body); padding: 9px 10px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conv-del { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 10px; font-size: 1.1rem; }
