@@ -25,12 +25,14 @@ Nota: foram lidas as páginas-índice. Rever as páginas detalhadas de cada risc
 | CSRF / uso externo | Verificação de `Origin` e `Content-Type`. CSP estrita com `connect-src 'self'`. |
 | Conselhos de risco | O prompt exige avisos em saúde, direito e finanças. |
 | Privacidade | Conversas ficam só no `localStorage`, com botão "Apagar tudo". |
-| Microfone | Só ativa com clique, indicador visível (`aria-pressed`), `Permissions-Policy: microphone=(self)`. Alguns navegadores enviam o áudio ao serviço de voz do fabricante. A página avisa. |
+| Microfone | Só ativa com clique, indicador visível (`aria-pressed`), `Permissions-Policy: microphone=(self)`, máximo 60 s. O áudio é gravado no navegador e enviado a `functions/api/transcribe.js` (origem verificada, máx. 5 MB, só tipos de áudio, 10 pedidos/min, não é guardado). A chave OpenAI fica só no servidor. Os nomes próprios (lista base + campo "Nomes para o microfone") seguem como `keywords`/`prompt` para melhorar a transcrição. Sem servidor de voz, cai para o ditado do navegador, que pode enviar o áudio ao fabricante; a página avisa. |
 
 ## Configuração
 - `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (pelo menos uma). A moderação requer `OPENAI_API_KEY`. Sem ela a moderação é ignorada (falha aberta).
 - `SAFETY_SALT`: valor aleatório longo. Sem ele usa-se um sal por omissão, fraco.
 - Binding KV `RATE`: sem ele não há limite por utilizador nem strikes.
+- `OPENAI_TRANSCRIBE_MODEL` (opcional, por omissão `gpt-transcribe`): modelo de voz. A voz requer `OPENAI_API_KEY`.
+- Código partilhado de origem, identificador anónimo e limites: `functions/_lib/guard.js`.
 
 ## Limitações conhecidas
 - Nenhuma defesa elimina prompt injection por completo. O chat não tem ferramentas nem acesso a dados, o que limita o impacto.

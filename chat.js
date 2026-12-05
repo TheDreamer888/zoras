@@ -139,41 +139,143 @@
     segredo: "A mensagem parece conter uma chave ou palavra-passe. Remove-a (e revoga-a se for real) antes de enviar.",
     fornecedor: "Os fornecedores de IA não responderam. Tenta de novo."
   };
+  var VOICE_ERRORS = {
+    limite: "Demasiadas gravações seguidas. Espera um minuto.",
+    tamanho: "Gravação demasiado longa. Limite de cerca de 1 minuto.",
+    formato: "O navegador gravou num formato não suportado.",
+    audio: "Não recebi áudio.",
+    fornecedor: "O serviço de transcrição não respondeu. Tenta de novo."
+  };
 
-  /* ---------- microfone (ditado por voz) ---------- */
+  /* ---------- microfone: grava, transcreve no servidor (nomes próprios) ---------- */
   var mic = document.getElementById("mic");
   var micNote = document.getElementById("mic-note");
+  var termsInput = document.getElementById("terms");
+  var TERMS_KEY = "zoras.chat.terms";
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR && mic) {
-    mic.hidden = false;
-    var rec = null, listening = false, base = "";
-    function stopMic() { listening = false; mic.setAttribute("aria-pressed", "false"); mic.setAttribute("aria-label", "Ditar por voz"); if (rec) { try { rec.stop(); } catch (e) { /* já parado */ } } }
-    mic.addEventListener("click", function () {
-      if (listening) { stopMic(); return; }
-      rec = new SR();
-      rec.lang = (document.documentElement.lang || "pt") === "en" ? "en-US" : "pt-PT";
-      rec.interimResults = true; rec.continuous = false;
-      base = input.value ? input.value.replace(/\s*$/, " ") : "";
-      rec.onresult = function (ev) {
-        var t = "";
-        for (var i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript; }
-        input.value = (base + t).slice(0, 8000);
-        input.dispatchEvent(new Event("input"));
-      };
-      rec.onerror = function (ev) {
-        micNote.hidden = false;
-        micNote.textContent = ev.error === "not-allowed" || ev.error === "service-not-allowed"
-          ? "Acesso ao microfone negado. Permite-o nas definições do navegador para ditar."
-          : "Não foi possível usar o microfone (" + ev.error + ").";
-        stopMic();
-      };
-      rec.onend = function () { stopMic(); };
-      micNote.hidden = false;
-      micNote.textContent = "A ouvir… O áudio só é captado enquanto o botão estiver ativo. Alguns navegadores processam a voz no serviço do fabricante.";
-      listening = true; mic.setAttribute("aria-pressed", "true"); mic.setAttribute("aria-label", "Parar ditado");
-      try { rec.start(); } catch (e) { stopMic(); }
+  var canRecord = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var MAX_SECONDS = 60;
+  var serverVoice = true;           // passa a false se o servidor não tiver transcrição configurada
+  var recorder = null, stream = null, chunks = [], tick = null, t0 = 0, cancelled = false;
+  var listening = false, transcribing = false, sr = null, srBase = "";
+
+  try { if (termsInput) { termsInput.value = localStorage.getItem(TERMS_KEY) || ""; } } catch (e) { /* ignora */ }
+  if (termsInput) {
+    termsInput.addEventListener("change", function () {
+      try { localStorage.setItem(TERMS_KEY, termsInput.value.slice(0, 400)); } catch (e) { /* cheio */ }
     });
-    form.addEventListener("submit", function () { if (listening) { stopMic(); } micNote.hidden = true; });
+  }
+
+  // Nomes que o utilizador escreveu + palavras com maiúscula das últimas mensagens da conversa.
+  function voiceTerms() {
+    var out = [];
+    function add(t) { t = t.trim(); if (t.length >= 2 && out.indexOf(t) < 0) { out.push(t); } }
+    (termsInput ? termsInput.value : "").split(/[,\n;]/).forEach(add);
+    var c = conv();
+    if (c) {
+      c.messages.slice(-6).forEach(function (m) {
+        (m.content.match(/\b\p{Lu}[\p{L}\p{N}]{2,}\b/gu) || []).forEach(add);
+      });
+    }
+    return out.slice(0, 30);
+  }
+
+  function setMic(state) {
+    mic.setAttribute("aria-pressed", String(state === "rec"));
+    mic.disabled = state === "busy";
+    mic.setAttribute("aria-label", state === "rec" ? "Parar gravação" : "Ditar por voz");
+  }
+  function note(t) { micNote.hidden = !t; micNote.textContent = t || ""; }
+  function releaseStream() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } clearInterval(tick); }
+  function insertText(t) {
+    if (!t) { note("Não percebi nada. Tenta falar mais perto do microfone."); return; }
+    input.value = ((input.value ? input.value.replace(/\s*$/, " ") : "") + t).slice(0, 8000);
+    input.dispatchEvent(new Event("input"));
+    input.focus(); note("");
+  }
+
+  function stopRecording() { if (recorder && recorder.state !== "inactive") { recorder.stop(); } }
+
+  function transcribe(blob) {
+    transcribing = true; setMic("busy"); note("A transcrever…");
+    var fd = new FormData();
+    fd.append("audio", blob, "voz");
+    fd.append("terms", JSON.stringify(voiceTerms()));
+    fetch("/api/transcribe", { method: "POST", body: fd })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "fornecedor" }; }); })
+      .then(function (d) {
+        if (d.ok) { insertText(d.text); return; }
+        if (d.error === "indisponivel") {
+          serverVoice = false;
+          note(SR ? "Transcrição de alta qualidade indisponível. Clica no microfone para usar o ditado do navegador." : "Transcrição de voz indisponível neste momento.");
+          return;
+        }
+        note(VOICE_ERRORS[d.error] || "Não foi possível transcrever. Tenta de novo.");
+      })
+      .catch(function () { note("Sem ligação. Não foi possível transcrever."); })
+      .then(function () { transcribing = false; setMic("idle"); });
+  }
+
+  function startRecording() {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) {
+      stream = s; chunks = []; cancelled = false;
+      var types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      var mime = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+      recorder = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size) { chunks.push(e.data); } };
+      recorder.onstop = function () {
+        listening = false; releaseStream();
+        var blob = new Blob(chunks, { type: recorder.mimeType || mime || "audio/webm" });
+        if (cancelled) { setMic("idle"); note(""); return; }
+        if (blob.size < 1500) { setMic("idle"); note("Gravação demasiado curta."); return; }
+        transcribe(blob);
+      };
+      recorder.start();
+      listening = true; t0 = Date.now(); setMic("rec");
+      tick = setInterval(function () {
+        var s2 = Math.floor((Date.now() - t0) / 1000);
+        note("A gravar… " + Math.floor(s2 / 60) + ":" + ("0" + (s2 % 60)).slice(-2) + ". Clica de novo para parar. O áudio é enviado para transcrição e não fica guardado.");
+        if (s2 >= MAX_SECONDS) { stopRecording(); }
+      }, 500);
+      note("A gravar… 0:00. Clica de novo para parar. O áudio é enviado para transcrição e não fica guardado.");
+    }).catch(function (err) {
+      setMic("idle");
+      note(err && err.name === "NotAllowedError" ? "Acesso ao microfone negado. Permite-o nas definições do navegador." : "Não foi possível aceder ao microfone.");
+    });
+  }
+
+  // Alternativa quando o servidor não tem transcrição: ditado do navegador (pior com nomes próprios).
+  function startBrowserDictation() {
+    sr = new SR();
+    sr.lang = "pt-PT"; sr.interimResults = true; sr.continuous = false;
+    srBase = input.value ? input.value.replace(/\s*$/, " ") : "";
+    sr.onresult = function (ev) {
+      var t = "";
+      for (var i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript; }
+      input.value = (srBase + t).slice(0, 8000);
+      input.dispatchEvent(new Event("input"));
+    };
+    sr.onerror = function (ev) {
+      note(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "Acesso ao microfone negado. Permite-o nas definições do navegador." : "Não foi possível usar o microfone (" + ev.error + ").");
+      listening = false; setMic("idle");
+    };
+    sr.onend = function () { listening = false; setMic("idle"); };
+    listening = true; setMic("rec");
+    note("A ouvir (ditado do navegador, que pode enviar a voz ao fabricante)…");
+    try { sr.start(); } catch (e) { listening = false; setMic("idle"); }
+  }
+
+  if (mic && (canRecord || SR)) {
+    mic.hidden = false;
+    mic.addEventListener("click", function () {
+      if (transcribing) { return; }
+      if (listening) { if (sr) { sr.stop(); } else { stopRecording(); } return; }
+      if (canRecord && serverVoice) { startRecording(); } else if (SR) { startBrowserDictation(); } else { note("Transcrição de voz indisponível neste momento."); }
+    });
+    form.addEventListener("submit", function () {
+      if (listening) { cancelled = true; if (sr) { sr.abort(); } else { stopRecording(); } }
+      note("");
+    });
   }
 
   function ask(text) {
@@ -259,7 +361,8 @@
   document.getElementById("wipe").addEventListener("click", function () {
     if (busy || !window.confirm("Apagar todas as conversas deste dispositivo?")) { return; }
     state = { mode: "geral", current: null, convs: [] };
-    try { localStorage.removeItem(KEY); } catch (e) { /* ignora */ }
+    try { localStorage.removeItem(KEY); localStorage.removeItem(TERMS_KEY); } catch (e) { /* ignora */ }
+    if (termsInput) { termsInput.value = ""; }
     showCurrent(); renderList(); setMode("geral");
   });
   document.getElementById("export-chat").addEventListener("click", function () {

@@ -1,0 +1,70 @@
+// POST /api/transcribe: voz para texto com a API de transcrição da OpenAI (multipart: audio + terms).
+// Usa OPENAI_API_KEY. Modelo por omissão gpt-transcribe (aceita "keywords" para nomes próprios);
+// OPENAI_TRANSCRIBE_MODEL troca-o (os outros modelos recebem os nomes no "prompt"). O áudio não é guardado.
+import { json, originOk, userId, limited } from "../_lib/guard.js";
+
+const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
+const RATE_LIMIT = 10; // transcrições por utilizador e por minuto
+const BASE_TERMS = ["ZoraS", "VibeGuard", "ZapAgent", "Aegis", "Cloudflare", "Anthropic", "Claude", "OpenAI", "ChatGPT", "Gemini", "WhatsApp", "Lisboa", "JWT", "OWASP"];
+const TYPES = /^audio\/(webm|ogg|mp4|mpeg|mpga|wav|x-wav|flac|x-m4a|m4a)(;|$)/i;
+const EXT = { webm: "webm", ogg: "ogg", mp4: "mp4", mpeg: "mp3", mpga: "mp3", wav: "wav", "x-wav": "wav", flac: "flac", "x-m4a": "m4a", m4a: "m4a" };
+
+// Só letras, números, espaço e . ' - para que os termos não sirvam de canal de instruções.
+function cleanTerms(raw) {
+  let list = [];
+  try { list = JSON.parse(raw || "[]"); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const t of list) {
+    if (typeof t !== "string") continue;
+    const s = t.normalize("NFC").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 40);
+    if (s.length >= 2 && !out.includes(s)) out.push(s);
+    if (out.length >= 30) break;
+  }
+  return out;
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!originOk(request)) return json(403, { ok: false, error: "origem" });
+  if (!env.OPENAI_API_KEY) return json(503, { ok: false, error: "indisponivel" });
+  if (!(request.headers.get("Content-Type") || "").startsWith("multipart/form-data")) return json(415, { ok: false, error: "formato" });
+  if (Number(request.headers.get("Content-Length") || 0) > MAX_BYTES + 20000) return json(413, { ok: false, error: "tamanho" });
+
+  const uid = await userId(request, env);
+  if (await limited(env, uid, "voz", RATE_LIMIT)) return json(429, { ok: false, error: "limite" });
+
+  let form;
+  try { form = await request.formData(); } catch { return json(400, { ok: false, error: "formato" }); }
+  const audio = form.get("audio");
+  if (!audio || typeof audio === "string" || !audio.size) return json(422, { ok: false, error: "audio" });
+  if (audio.size > MAX_BYTES) return json(413, { ok: false, error: "tamanho" });
+  const type = audio.type || "";
+  if (!TYPES.test(type)) return json(415, { ok: false, error: "formato" });
+
+  const terms = [...BASE_TERMS, ...cleanTerms(form.get("terms"))].slice(0, 40);
+  const model = env.OPENAI_TRANSCRIBE_MODEL || "gpt-transcribe";
+  const out = new FormData();
+  out.append("file", audio, "voz." + (EXT[type.split(";")[0].split("/")[1].toLowerCase()] || "webm"));
+  out.append("model", model);
+  if (model === "gpt-transcribe") {
+    for (const t of terms) out.append("keywords[]", t);
+    out.append("languages[]", "pt");
+    out.append("languages[]", "en");
+  } else {
+    out.append("prompt", "Transcrição em português de Portugal. Nomes próprios: " + terms.join(", ") + ".");
+  }
+
+  try {
+    const r = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.OPENAI_API_KEY },
+      body: out,
+    });
+    if (!r.ok) return json(502, { ok: false, error: "fornecedor" });
+    const d = await r.json();
+    const text = typeof d.text === "string" ? d.text.trim().slice(0, 8000) : "";
+    return json(200, { ok: true, text });
+  } catch {
+    return json(502, { ok: false, error: "fornecedor" });
+  }
+}

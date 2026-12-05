@@ -24,6 +24,8 @@ favicon.svg, img/     ícone e imagens Open Graph
 chat.html/css/js      chat de IA com barra lateral de conversas (inspirada no workspace Aegis; ver CRESCIMENTO.md)
 functions/api/chat.js proxy seguro para Anthropic/OpenAI/Gemini (moderação, limites, bloqueio de segredos)
 SEGURANCA-IA.md       medidas de segurança da IA, fontes e variáveis de ambiente
+functions/api/transcribe.js transcrição de voz no servidor (OpenAI), com nomes próprios
+functions/_lib/guard.js origem, identificador anónimo e limites partilhados
 functions/api/lead.js função das Pages que recebe os pedidos do formulário
 _headers              cabeçalhos de segurança e cache
 .well-known/          security.txt

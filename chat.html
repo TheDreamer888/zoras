@@ -36,7 +36,9 @@
   <nav id="convs" aria-label="Histórico"></nav>
   <div class="privacy-note">
     <strong>Os teus dados ficam aqui</strong>
-    <p>O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta.</p>
+    <p>O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta. A voz é enviada para transcrição e não é guardada.</p>
+    <label for="terms">Nomes para o microfone</label>
+    <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes">
     <button type="button" class="copy" id="wipe">Apagar tudo</button>
   </div>
 </aside>
@@ -63,7 +65,7 @@
       <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden>🎤</button>
       <button class="btn" type="submit" id="send">Enviar</button>
     </form>
-    <p class="form-note" id="mic-note" hidden></p>
+    <p class="form-note" id="mic-note" role="status" hidden></p>
     <p class="form-note" id="kbd-hint">Enter envia. Shift+Enter muda de linha.</p>
     <p class="form-note">A IA pode errar. Confirma informação importante e revê o código antes de o usar. Não partilhes palavras-passe nem chaves. <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema">Reportar um problema</a>.</p>
   </div>
