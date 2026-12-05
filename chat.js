@@ -26,6 +26,31 @@
   var state = { mode: "geral", current: null, convs: [] };
   var busy = false, aborter = null, stopped = false;
 
+  var PREFS_KEY = "zoras.chat.prefs";
+  var DEFAULT_PREFS = { theme: "auto", font: "serif", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true };
+  var ALLOWED = {
+    theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
+    mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"]
+  };
+  function loadPrefs() {
+    var p = {}, k, s = {};
+    try { s = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (e) { s = {}; }
+    for (k in DEFAULT_PREFS) { p[k] = DEFAULT_PREFS[k]; }
+    for (k in ALLOWED) { if (typeof s[k] === "string" && ALLOWED[k].indexOf(s[k]) !== -1) { p[k] = s[k]; } }
+    if (typeof s.instructions === "string") { p.instructions = s.instructions.slice(0, 600); }
+    if (typeof s.enterSends === "boolean") { p.enterSends = s.enterSends; }
+    return p;
+  }
+  var prefs = loadPrefs();
+  function applyPrefs() {
+    var root = document.documentElement;
+    if (prefs.theme === "auto") { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", prefs.theme); }
+    document.body.dataset.font = prefs.font;
+    document.body.dataset.size = prefs.size;
+  }
+  function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* cheio */ } }
+  applyPrefs();
+
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && Array.isArray(saved.convs)) { state = saved; }
@@ -334,7 +359,7 @@
     fetch("/api/chat", {
       method: "POST", signal: aborter.signal,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: mode, messages: c.messages.slice(-30) })
+      body: JSON.stringify({ mode: mode, messages: c.messages.slice(-30), prefs: { style: prefs.style, instructions: prefs.instructions } })
     }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
       .then(function (d) {
         wait.remove();
@@ -364,7 +389,9 @@
     ask(t);
   });
   input.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) { form.requestSubmit(); } }
+    if (e.key !== "Enter" || e.isComposing) { return; }
+    var send_ = prefs.enterSends ? !e.shiftKey : (e.ctrlKey || e.metaKey);
+    if (send_) { e.preventDefault(); if (!busy) { form.requestSubmit(); } }
   });
   input.addEventListener("input", function () { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; });
 
@@ -426,6 +453,45 @@
     a.download = "conversa-zoras.md"; a.click(); URL.revokeObjectURL(a.href);
   });
 
+  // Definições (ao estilo dos assistentes de conversa): guardadas só neste dispositivo
+  var dlg = document.getElementById("settings");
+  var fields = {
+    theme: document.getElementById("pref-theme"), font: document.getElementById("pref-font"), size: document.getElementById("pref-size"),
+    mode: document.getElementById("pref-mode"), style: document.getElementById("pref-style"), instructions: document.getElementById("pref-instr"),
+    enterSends: document.getElementById("pref-enter")
+  };
+  function fillFields() {
+    Object.keys(fields).forEach(function (k) {
+      if (k === "enterSends") { fields[k].checked = !!prefs[k]; } else { fields[k].value = prefs[k]; }
+    });
+  }
+  Object.keys(fields).forEach(function (k) {
+    fields[k].addEventListener("change", function () {
+      if (k === "enterSends") { prefs[k] = fields[k].checked; }
+      else if (k === "instructions") { prefs[k] = fields[k].value.slice(0, 600); }
+      else if (ALLOWED[k].indexOf(fields[k].value) !== -1) { prefs[k] = fields[k].value; }
+      savePrefs(); applyPrefs();
+    });
+  });
+  var openBtn = document.getElementById("open-settings");
+  openBtn.addEventListener("click", function () {
+    fillFields();
+    if (typeof dlg.showModal === "function") { dlg.showModal(); } else { dlg.setAttribute("open", ""); }
+  });
+  dlg.addEventListener("close", function () { openBtn.focus(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) { dlg.close(); } });
+  document.getElementById("reset-prefs").addEventListener("click", function () {
+    prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; }
+    savePrefs(); applyPrefs(); fillFields();
+  });
+  document.getElementById("export-all").addEventListener("click", function () {
+    var out = { exportadoEm: new Date().toISOString(), definicoes: prefs, conversas: state.convs };
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    a.download = "zoras-dados.json"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  if (!state.current && !state.convs.length) { state.mode = prefs.mode; }
   setMode(state.mode);
   showCurrent();
   renderList();

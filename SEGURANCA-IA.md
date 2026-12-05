@@ -26,6 +26,7 @@ Nota: foram lidas as páginas-índice. Rever as páginas detalhadas de cada risc
 | Conselhos de risco | O prompt exige avisos em saúde, direito e finanças. |
 | Privacidade | Conversas ficam só no `localStorage`, com botão "Apagar tudo". |
 | Microfone | Só ativa com clique, indicador visível (`aria-pressed`), `Permissions-Policy: microphone=(self)`, máximo 60 s. O áudio é gravado no navegador e enviado a `functions/api/transcribe.js` (origem verificada, máx. 5 MB, só tipos de áudio, 10 pedidos/min, não é guardado). A chave OpenAI fica só no servidor. Os nomes próprios (lista base + campo "Nomes para o microfone") seguem como `keywords`/`prompt` para melhorar a transcrição. Sem servidor de voz, cai para o ditado do navegador, que pode enviar o áudio ao fabricante; a página avisa. |
+| Definições e instruções personalizadas | O estilo é validado contra uma lista fixa. As instruções (máx. 600 caracteres, sem caracteres de controlo) passam pelo filtro de segredos e pela moderação, e entram no prompt entre aspas e depois das regras de segurança, com ordem expressa de não as violarem. Ficam só no `localStorage`. |
 
 ## Configuração
 - `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (pelo menos uma). A moderação requer `OPENAI_API_KEY`. Sem ela a moderação é ignorada (falha aberta).

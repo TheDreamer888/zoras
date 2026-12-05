@@ -10,6 +10,7 @@ Site estático da ZoraS — auditoria de segurança (**VibeGuard**) e assistente
 - SEO: `title`/`description`, canonical, Open Graph, Twitter Card, JSON-LD, `sitemap.xml`, `robots.txt`.
 - Segurança: CSP estrita, HSTS e restantes cabeçalhos em `_headers`.
 - Desempenho: sem frameworks, CSS/JS pequenos, cache definida por tipo de ficheiro.
+- Chat IA (`/chat`): quatro assistentes (Zora, Forja, Bússola, Atena), conversas em árvore, voz, Parar/Regenerar e **Definições** (tema, letra, tamanho, assistente por defeito, estilo de resposta, instruções personalizadas, Enter/Ctrl+Enter, exportar e repor), tudo guardado só no dispositivo. Ver `SEGURANCA-IA.md`.
 
 ## Estrutura
 

@@ -25,6 +25,7 @@
   <div class="wrap head-row">
     <a class="brand" href="/">ZoraS <span class="tag">Chat</span></a>
     <button type="button" class="copy" id="toggle-side" aria-controls="side" aria-expanded="false">Conversas</button>
+    <button type="button" class="copy" id="open-settings" aria-haspopup="dialog">Definições</button>
     <button type="button" class="copy" id="export-chat">Exportar</button>
   </div>
 </header>
@@ -75,6 +76,45 @@
   </div>
 </main>
 </div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="settings-form" id="settings-form">
+    <header class="settings-head">
+      <h2 id="settings-title">Definições</h2>
+      <button type="submit" class="copy" id="settings-close" aria-label="Fechar definições">Fechar</button>
+    </header>
+
+    <fieldset>
+      <legend>Aparência</legend>
+      <label for="pref-theme">Tema</label>
+      <select id="pref-theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select>
+      <label for="pref-font">Letra das respostas</label>
+      <select id="pref-font"><option value="serif">Com serifa (leitura)</option><option value="sans">Sem serifa</option></select>
+      <label for="pref-size">Tamanho do texto</label>
+      <select id="pref-size"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muito grande</option></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Assistente</legend>
+      <label for="pref-mode">Assistente por defeito</label>
+      <select id="pref-mode"><option value="geral">Zora · Conversa</option><option value="codigo">Forja · Programação</option><option value="mercado">Bússola · Mercado</option><option value="opiniao">Atena · Opinião</option></select>
+      <label for="pref-style">Estilo de resposta</label>
+      <select id="pref-style"><option value="">Normal</option><option value="conciso">Conciso</option><option value="explicativo">Explicativo</option><option value="formal">Formal</option><option value="casual">Casual</option></select>
+      <label for="pref-instr">Instruções personalizadas</label>
+      <textarea id="pref-instr" maxlength="600" rows="4" placeholder="Ex.: Trata-me por tu. Dá exemplos em Python. Resume no fim."></textarea>
+      <p class="form-note">Seguidas por todas as assistentes, até 600 caracteres. Nunca anulam as regras de segurança, e não coloques aqui palavras-passe nem chaves.</p>
+      <label class="check"><input type="checkbox" id="pref-enter"> Enter envia (desligado: Ctrl+Enter envia e Enter muda de linha)</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Os teus dados</legend>
+      <p class="form-note">O histórico e estas definições ficam só neste dispositivo.</p>
+      <div class="settings-actions">
+        <button type="button" class="copy" id="export-all">Descarregar tudo (JSON)</button>
+        <button type="button" class="copy" id="reset-prefs">Repor definições</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
 <script src="/chat.js" defer></script>
 </body>
 </html>
