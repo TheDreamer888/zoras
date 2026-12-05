@@ -33,6 +33,7 @@ _headers              cabeçalhos de segurança e cache
 .well-known/          security.txt
 DNS-SEGURANCA.md      guia de DNS
 termux/               servir a partir do telemóvel, para testes
+deploy/               Dockerfile, nginx.conf e docker-compose para alojamento próprio (só estático)
 ```
 
 ## Desenvolvimento local
@@ -47,6 +48,17 @@ Os cabeçalhos de `_headers` e a função `/api/lead` só funcionam nas Pages (o
 ## Publicar
 
 `git push` na branch `main`. As Cloudflare Pages publicam sozinhas.
+
+## Alojamento próprio (Docker + Nginx)
+
+Docker corre o site em contentor e o Nginx serve-o com os mesmos cabeçalhos do `_headers`. Vêm do Aegis, adaptados.
+
+```bash
+docker compose -f deploy/docker-compose.yml up --build
+# http://127.0.0.1:8080
+```
+
+Só serve o site estático. O chat e a voz (`/api/*`) são Pages Functions e respondem 503 neste modo. Para tê-los, usa as Cloudflare Pages. Se mudares o `_headers`, atualiza também `deploy/nginx.conf`. Estes ficheiros ainda não foram testados com Docker.
 
 ## Testar no Termux
 
