@@ -20,32 +20,33 @@
 <link rel="stylesheet" href="/chat.css">
 </head>
 <body class="chat-page">
-<a class="skip" href="#msg">Saltar para a mensagem</a>
+<a class="skip" href="#msg" data-i18n="skip">Saltar para a mensagem</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="/">ZoraS <span class="tag">Chat</span></a>
-    <button type="button" class="copy" id="toggle-side" aria-controls="side" aria-expanded="false">Conversas</button>
-    <button type="button" class="copy" id="open-settings" aria-haspopup="dialog">Definições</button>
-    <button type="button" class="copy" id="export-chat">Exportar</button>
+    <button type="button" class="copy" id="toggle-side" aria-controls="side" aria-expanded="false" data-i18n="convs">Conversas</button>
+    <button type="button" class="copy" id="open-settings" aria-haspopup="dialog" data-i18n="settings">Definições</button>
+    <button type="button" class="copy" id="export-chat" data-i18n="export">Exportar</button>
+    <div class="lang"><select id="lang-select" aria-label="Idioma / Language / Idioma"></select></div>
   </div>
 </header>
 
 <div class="shell">
-<aside class="side" id="side" aria-label="Conversas">
-  <button type="button" class="btn" id="new-chat2">+ Nova conversa</button>
-  <div class="nav-label">Conversas</div>
-  <nav id="convs" aria-label="Histórico"></nav>
+<aside class="side" id="side" aria-label="Conversas" data-i18n-aria="convs">
+  <button type="button" class="btn" id="new-chat2" data-i18n="new">+ Nova conversa</button>
+  <div class="nav-label" data-i18n="convs">Conversas</div>
+  <nav id="convs" aria-label="Histórico" data-i18n-aria="history"></nav>
   <div class="privacy-note">
-    <strong>Os teus dados ficam aqui</strong>
-    <p>O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta. A voz é enviada para transcrição e não é guardada.</p>
-    <label for="terms">Nomes para o microfone</label>
-    <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes">
-    <button type="button" class="copy" id="wipe">Apagar tudo</button>
+    <strong data-i18n="priv_t">Os teus dados ficam aqui</strong>
+    <p data-i18n="priv_p">O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta. A voz é enviada para transcrição e não é guardada.</p>
+    <label for="terms" data-i18n="terms_l">Nomes para o microfone</label>
+    <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes" data-i18n-ph="terms_ph">
+    <button type="button" class="copy" id="wipe" data-i18n="wipe">Apagar tudo</button>
   </div>
 </aside>
 <main id="main" class="chat-main">
   <div class="wrap">
-    <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversa">
+    <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversa" data-i18n-aria="convo">
       <div class="empty" id="empty">
         <h1>Olá, eu sou a Zora.</h1>
         <p class="lede">Escolhe um modo e escreve. A conversa fica só neste dispositivo.</p>
@@ -54,14 +55,14 @@
     </div>
 
     <form id="chat-form" class="composer" novalidate>
-      <label for="msg" class="sr">Mensagem</label>
+      <label for="msg" class="sr" data-i18n="msg_l">Mensagem</label>
       <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint"></textarea>
       <div class="composer-bar">
-        <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar">
-          <button type="button" role="radio" aria-checked="true" data-mode="geral">Zora <span class="role">Conversa</span></button>
-          <button type="button" role="radio" aria-checked="false" data-mode="codigo">Forja <span class="role">Programação</span></button>
-          <button type="button" role="radio" aria-checked="false" data-mode="mercado">Bússola <span class="role">Mercado</span></button>
-          <button type="button" role="radio" aria-checked="false" data-mode="opiniao">Atena <span class="role">Opinião</span></button>
+        <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar" data-i18n-aria="modes_l">
+          <button type="button" role="radio" aria-checked="true" data-mode="geral">Zora <span class="role" data-i18n="role_geral">Conversa</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="codigo">Forja <span class="role" data-i18n="role_codigo">Programação</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="mercado">Bússola <span class="role" data-i18n="role_mercado">Mercado</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="opiniao">Atena <span class="role" data-i18n="role_opiniao">Opinião</span></button>
         </div>
         <div class="composer-actions">
           <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden>🎤</button>
@@ -70,53 +71,54 @@
       </div>
     </form>
     <p class="form-note" id="mic-note" role="status" hidden></p>
-    <p class="form-note" id="bridge" hidden>A Forja ajuda, mas não substitui uma revisão humana. Para uma app feita com IA, a <a href="/vibeguard.html">auditoria VibeGuard</a> (24,90 €) verifica chaves expostas, injeção, XSS, TLS e JWT.</p>
-    <p class="sr" id="kbd-hint">Enter envia. Shift+Enter muda de linha.</p>
-    <p class="form-note fine">As assistentes são IA da ZoraS sobre modelos de terceiros e podem errar. Não partilhes palavras-passe nem chaves. <a href="/principios.html">Princípios</a> · <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema">Reportar um problema</a></p>
+    <p class="form-note" id="bridge" hidden><span data-i18n="bridge1">A Forja ajuda, mas não substitui uma revisão humana. Para uma app feita com IA, a</span> <a href="/vibeguard.html" data-i18n="bridge_a">auditoria VibeGuard</a> <span data-i18n="bridge2">(24,90 €) verifica chaves expostas, injeção, XSS, TLS e JWT.</span></p>
+    <p class="sr" id="kbd-hint" data-i18n="kbd">Enter envia. Shift+Enter muda de linha.</p>
+    <p class="form-note fine"><span data-i18n="fine1">As assistentes são IA da ZoraS sobre modelos de terceiros e podem errar. Não partilhes palavras-passe nem chaves.</span> <a href="/principios.html" data-i18n="principles">Princípios</a> · <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema" data-i18n="report">Reportar um problema</a></p>
   </div>
 </main>
 </div>
 <dialog id="settings" aria-labelledby="settings-title">
   <form method="dialog" class="settings-form" id="settings-form">
     <header class="settings-head">
-      <h2 id="settings-title">Definições</h2>
-      <button type="submit" class="copy" id="settings-close" aria-label="Fechar definições">Fechar</button>
+      <h2 id="settings-title" data-i18n="settings">Definições</h2>
+      <button type="submit" class="copy" id="settings-close" aria-label="Fechar definições" data-i18n-aria="set_close_aria" data-i18n="set_close">Fechar</button>
     </header>
 
     <fieldset>
-      <legend>Aparência</legend>
-      <label for="pref-theme">Tema</label>
-      <select id="pref-theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select>
-      <label for="pref-font">Letra das respostas</label>
-      <select id="pref-font"><option value="serif">Com serifa (leitura)</option><option value="sans">Sem serifa</option></select>
-      <label for="pref-size">Tamanho do texto</label>
-      <select id="pref-size"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muito grande</option></select>
+      <legend data-i18n="lg_look">Aparência</legend>
+      <label for="pref-theme" data-i18n="theme">Tema</label>
+      <select id="pref-theme"><option value="auto" data-i18n="th_auto">Automático</option><option value="light" data-i18n="th_light">Claro</option><option value="dark" data-i18n="th_dark">Escuro</option></select>
+      <label for="pref-font" data-i18n="font">Letra das respostas</label>
+      <select id="pref-font"><option value="serif" data-i18n="f_serif">Com serifa (leitura)</option><option value="sans" data-i18n="f_sans">Sem serifa</option></select>
+      <label for="pref-size" data-i18n="size">Tamanho do texto</label>
+      <select id="pref-size"><option value="normal" data-i18n="s_normal">Normal</option><option value="large" data-i18n="s_large">Grande</option><option value="xlarge" data-i18n="s_xl">Muito grande</option></select>
     </fieldset>
 
     <fieldset>
-      <legend>Assistente</legend>
-      <label for="pref-mode">Assistente por defeito</label>
-      <select id="pref-mode"><option value="geral">Zora · Conversa</option><option value="codigo">Forja · Programação</option><option value="mercado">Bússola · Mercado</option><option value="opiniao">Atena · Opinião</option></select>
-      <label for="pref-style">Estilo de resposta</label>
-      <select id="pref-style"><option value="">Normal</option><option value="conciso">Conciso</option><option value="explicativo">Explicativo</option><option value="formal">Formal</option><option value="casual">Casual</option></select>
-      <label for="pref-instr">Instruções personalizadas</label>
-      <textarea id="pref-instr" maxlength="600" rows="4" placeholder="Ex.: Trata-me por tu. Dá exemplos em Python. Resume no fim."></textarea>
-      <p class="form-note">Seguidas por todas as assistentes, até 600 caracteres. Nunca anulam as regras de segurança, e não coloques aqui palavras-passe nem chaves.</p>
-      <label class="check"><input type="checkbox" id="pref-enter"> Enter envia (desligado: Ctrl+Enter envia e Enter muda de linha)</label>
-      <label class="check"><input type="checkbox" id="pref-stream"> Respostas em tempo real (beta)</label>
-      <p class="form-note">Mostra a resposta à medida que é escrita. A moderação continua a correr durante o texto e no fim; se algo for sinalizado, a resposta é cortada e substituída.</p>
+      <legend data-i18n="lg_asst">Assistente</legend>
+      <label for="pref-mode" data-i18n="mode_def">Assistente por defeito</label>
+      <select id="pref-mode"><option value="geral" data-i18n="role_geral" data-i18n-pre="Zora · ">Zora · Conversa</option><option value="codigo" data-i18n="role_codigo" data-i18n-pre="Forja · ">Forja · Programação</option><option value="mercado" data-i18n="role_mercado" data-i18n-pre="Bússola · ">Bússola · Mercado</option><option value="opiniao" data-i18n="role_opiniao" data-i18n-pre="Atena · ">Atena · Opinião</option></select>
+      <label for="pref-style" data-i18n="style">Estilo de resposta</label>
+      <select id="pref-style"><option value="" data-i18n="s_normal">Normal</option><option value="conciso" data-i18n="st_conciso">Conciso</option><option value="explicativo" data-i18n="st_expl">Explicativo</option><option value="formal" data-i18n="st_formal">Formal</option><option value="casual" data-i18n="st_casual">Casual</option></select>
+      <label for="pref-instr" data-i18n="instr">Instruções personalizadas</label>
+      <textarea id="pref-instr" maxlength="600" rows="4" placeholder="Ex.: Trata-me por tu. Dá exemplos em Python. Resume no fim." data-i18n-ph="instr_ph"></textarea>
+      <p class="form-note" data-i18n="instr_note">Seguidas por todas as assistentes, até 600 caracteres. Nunca anulam as regras de segurança, e não coloques aqui palavras-passe nem chaves.</p>
+      <label class="check"><input type="checkbox" id="pref-enter"> <span data-i18n="chk_enter">Enter envia (desligado: Ctrl+Enter envia e Enter muda de linha)</span></label>
+      <label class="check"><input type="checkbox" id="pref-stream"> <span data-i18n="chk_stream">Respostas em tempo real (beta)</span></label>
+      <p class="form-note" data-i18n="stream_note">Mostra a resposta à medida que é escrita. A moderação continua a correr durante o texto e no fim; se algo for sinalizado, a resposta é cortada e substituída.</p>
     </fieldset>
 
     <fieldset>
-      <legend>Os teus dados</legend>
-      <p class="form-note">O histórico e estas definições ficam só neste dispositivo.</p>
+      <legend data-i18n="lg_data">Os teus dados</legend>
+      <p class="form-note" data-i18n="data_note">O histórico e estas definições ficam só neste dispositivo.</p>
       <div class="settings-actions">
-        <button type="button" class="copy" id="export-all">Descarregar tudo (JSON)</button>
-        <button type="button" class="copy" id="reset-prefs">Repor definições</button>
+        <button type="button" class="copy" id="export-all" data-i18n="export_all">Descarregar tudo (JSON)</button>
+        <button type="button" class="copy" id="reset-prefs" data-i18n="reset">Repor definições</button>
       </div>
     </fieldset>
   </form>
 </dialog>
+<script src="/i18n.js" defer></script>
 <script src="/chat.js" defer></script>
 </body>
 </html>

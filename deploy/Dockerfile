@@ -5,6 +5,7 @@ FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY *.html *.css *.js *.xml robots.txt favicon.svg /usr/share/nginx/html/
 COPY img /usr/share/nginx/html/img
+COPY i18n /usr/share/nginx/html/i18n
 COPY .well-known /usr/share/nginx/html/.well-known
 
 EXPOSE 8080

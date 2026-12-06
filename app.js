@@ -1,39 +1,8 @@
 (function () {
   "use strict";
 
-  /* ---------- language ---------- */
-  var LANG_KEY = "zoras.lang";
-  var btnPt = document.getElementById("btn-pt");
-  var btnEn = document.getElementById("btn-en");
-
-  function applyLang(lang) {
-    var isEn = lang === "en";
-    document.querySelectorAll("[data-pt]").forEach(function (el) {
-      var next = isEn ? el.getAttribute("data-en") : el.getAttribute("data-pt");
-      if (next) { el.textContent = next; }
-    });
-    document.querySelectorAll("[data-pt-ph]").forEach(function (el) {
-      var next = isEn ? el.getAttribute("data-en-ph") : el.getAttribute("data-pt-ph");
-      if (next) { el.setAttribute("placeholder", next); }
-    });
-    btnPt.setAttribute("aria-pressed", String(!isEn));
-    btnEn.setAttribute("aria-pressed", String(isEn));
-    document.documentElement.setAttribute("lang", isEn ? "en" : "pt");
-    try { localStorage.setItem(LANG_KEY, isEn ? "en" : "pt"); } catch (e) { /* storage blocked */ }
-  }
-
-  btnPt.addEventListener("click", function () { applyLang("pt"); });
-  btnEn.addEventListener("click", function () { applyLang("en"); });
-
-  var startLang = "pt";
-  try {
-    var saved = localStorage.getItem(LANG_KEY);
-    if (saved === "pt" || saved === "en") { startLang = saved; }
-    else if ((navigator.language || "").slice(0, 2).toLowerCase() !== "pt") { startLang = "en"; }
-  } catch (e) {
-    if ((navigator.language || "").slice(0, 2).toLowerCase() !== "pt") { startLang = "en"; }
-  }
-  applyLang(startLang);
+  /* ---------- language (i18n.js trata do seletor, da deteção, do RTL e das traduções) ---------- */
+  function isEnglish() { return window.ZI18N ? window.ZI18N.lang() !== "pt" : false; }
 
   /* ---------- copy email ---------- */
   var copyBtn = document.getElementById("copy-email");
@@ -41,7 +10,7 @@
   copyBtn.addEventListener("click", function () {
     var text = emailVal.textContent.trim();
     var done = function () {
-      var isEn = btnEn.getAttribute("aria-pressed") === "true";
+      var isEn = isEnglish();
       copyBtn.textContent = isEn ? "Copied" : "Copiado";
       setTimeout(function () {
         copyBtn.textContent = isEn ? "Copy" : "Copiar";
@@ -84,8 +53,6 @@
     ambos: ["Mais do que um serviço", "More than one service"],
     outro: ["Outro assunto", "Something else"]
   };
-
-  function isEnglish() { return btnEn.getAttribute("aria-pressed") === "true"; }
 
   function say(kind, pt, en) {
     statusEl.className = "status" + (kind ? " " + kind : "");

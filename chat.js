@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   var KEY = "zoras.chat.v1";
+  var tr = function (k, pt, v) { return window.ZI18N ? window.ZI18N.t(k, pt, v) : pt; };
+  var curLang = function () { return window.ZI18N ? window.ZI18N.lang() : "pt"; };
   var SUGGESTIONS = {
     geral: ["Explica-me o que é um JWT como se tivesse 12 anos", "Ajuda-me a decidir entre duas ofertas de emprego"],
     codigo: ["Revê este código à procura de falhas de segurança", "Escreve um endpoint REST em Node com validação e testes"],
@@ -68,7 +70,7 @@
   function ensureConv() {
     var c = conv();
     if (!c) {
-      c = { id: "c" + Date.now(), title: "Nova conversa", mode: state.mode, messages: [] };
+      c = { id: "c" + Date.now(), title: "", mode: state.mode, messages: [] };
       state.convs.unshift(c); state.current = c.id;
     }
     return c;
@@ -93,11 +95,11 @@
   function codeBlock(lang, code) {
     var box = el("div", "codeblock");
     var head = el("header");
-    head.appendChild(el("span", null, lang || "código"));
-    var cp = el("button", "copy", "Copiar");
+    head.appendChild(el("span", null, lang || tr("code", "código")));
+    var cp = el("button", "copy", tr("copy", "Copiar"));
     cp.type = "button";
     cp.addEventListener("click", function () {
-      if (navigator.clipboard) { navigator.clipboard.writeText(code).then(function () { cp.textContent = "Copiado"; setTimeout(function () { cp.textContent = "Copiar"; }, 1500); }); }
+      if (navigator.clipboard) { navigator.clipboard.writeText(code).then(function () { cp.textContent = tr("copied", "Copiado"); setTimeout(function () { cp.textContent = tr("copy", "Copiar"); }, 1500); }); }
     });
     head.appendChild(cp);
     var pre = el("pre"); pre.appendChild(el("code", null, code));
@@ -131,19 +133,19 @@
   function addBubble(role, text, isError, idx, mode) {
     empty.hidden = true;
     var b = el("div", "bubble " + role + (isError ? " error" : ""));
-    var who = role === "user" ? "Tu" : personaOf(mode || state.mode).name;
+    var who = role === "user" ? tr("you", "Tu") : personaOf(mode || state.mode).name;
     b.appendChild(el("span", "who", who));
     var body = el("div", "body");
     if (role === "assistant" && !isError) { render(body, text); } else { body.textContent = text; }
     b.appendChild(body);
     if (!isError && typeof idx === "number") {
       var act = el("div", "bubble-actions");
-      var br = el("button", "copy", role === "user" ? "Editar noutro ramo" : "Ramificar"); br.type = "button";
+      var br = el("button", "copy", role === "user" ? tr("edit_branch", "Editar noutro ramo") : tr("branch", "Ramificar")); br.type = "button";
       br.addEventListener("click", function () { branch(idx, role === "user" ? text : ""); });
       act.appendChild(br);
       var cv = conv();
       if (role === "assistant" && cv && idx === cv.messages.length - 1 && idx > 0) {
-        var rg = el("button", "copy", "Regenerar"); rg.type = "button";
+        var rg = el("button", "copy", tr("regen", "Regenerar")); rg.type = "button";
         rg.addEventListener("click", function () { regenerate(); });
         act.appendChild(rg);
       }
@@ -159,7 +161,7 @@
     var c = conv();
     if (!c || busy) { return; }
     var keep = prefill ? idx : idx + 1;
-    var child = { id: "c" + Date.now(), parentId: c.id, title: (prefill ? "Edição: " : "Ramo: ") + (c.title || "").slice(0, 30), mode: c.mode || state.mode, messages: c.messages.slice(0, keep) };
+    var child = { id: "c" + Date.now(), parentId: c.id, title: (c.title || "").slice(0, 30), mode: c.mode || state.mode, messages: c.messages.slice(0, keep) };
     state.convs.splice(state.convs.indexOf(c) + 1, 0, child);
     openConv(child.id);
     if (prefill) { input.value = prefill; input.focus(); }
@@ -169,13 +171,14 @@
     state.mode = m;
     var pr = personaOf(m);
     modeBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
-    heroTitle.textContent = pr.hello; heroSub.textContent = pr.sub;
-    input.placeholder = "Fala com a " + pr.name + "…";
-    input.setAttribute("aria-label", "Mensagem para " + pr.name);
+    heroTitle.textContent = tr("hello_" + m, pr.hello); heroSub.textContent = tr("sub_" + m, pr.sub);
+    input.placeholder = tr("ph_talk", "Fala com a {n}…", { n: pr.name });
+    input.setAttribute("aria-label", tr("aria_msgto", "Mensagem para {n}", { n: pr.name }));
     document.title = pr.name + " — Chat IA — ZoraS";
     if (bridge) { bridge.hidden = m !== "codigo"; }
     suggest.textContent = "";
-    (SUGGESTIONS[m] || []).forEach(function (s) {
+    (SUGGESTIONS[m] || []).forEach(function (s0, i) {
+      var s = tr("sug_" + m + (i + 1), s0);
       var b = el("button", null, s); b.type = "button";
       b.addEventListener("click", function () { input.value = s; input.focus(); });
       suggest.appendChild(b);
@@ -190,15 +193,21 @@
     bloqueado: "Demasiados pedidos recusados. O acesso ao chat ficou suspenso por uma hora.",
     moderacao: "Não posso processar esta mensagem porque viola as regras de uso. Reformula o pedido.",
     segredo: "A mensagem parece conter uma chave ou palavra-passe. Remove-a (e revoga-a se for real) antes de enviar.",
-    fornecedor: "Os fornecedores de IA não responderam. Tenta de novo."
+    fornecedor: "Os fornecedores de IA não responderam. Tenta de novo.",
+    generic: "Algo correu mal. Tenta de novo.",
+    rede: "Sem ligação ao servidor."
   };
   var VOICE_ERRORS = {
     limite: "Demasiadas gravações seguidas. Espera um minuto.",
     tamanho: "Gravação demasiado longa. Limite de cerca de 1 minuto.",
     formato: "O navegador gravou num formato não suportado.",
     audio: "Não recebi áudio.",
-    fornecedor: "O serviço de transcrição não respondeu. Tenta de novo."
+    fornecedor: "O serviço de transcrição não respondeu. Tenta de novo.",
+    generic: "Não foi possível transcrever. Tenta de novo.",
+    rede: "Sem ligação. Não foi possível transcrever."
   };
+  function errText(c) { c = ERRORS[c] ? c : "generic"; return tr("err_" + c, ERRORS[c]); }
+  function voiceErr(c) { c = VOICE_ERRORS[c] ? c : "generic"; return tr("verr_" + c, VOICE_ERRORS[c]); }
 
   /* ---------- microfone: grava, transcreve no servidor (nomes próprios) ---------- */
   var mic = document.getElementById("mic");
@@ -236,12 +245,12 @@
   function setMic(state) {
     mic.setAttribute("aria-pressed", String(state === "rec"));
     mic.disabled = state === "busy";
-    mic.setAttribute("aria-label", state === "rec" ? "Parar gravação" : "Ditar por voz");
+    mic.setAttribute("aria-label", state === "rec" ? tr("mic_stop", "Parar gravação") : tr("mic_dictate", "Ditar por voz"));
   }
   function note(t) { micNote.hidden = !t; micNote.textContent = t || ""; }
   function releaseStream() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } clearInterval(tick); }
   function insertText(t) {
-    if (!t) { note("Não percebi nada. Tenta falar mais perto do microfone."); return; }
+    if (!t) { note(tr("v_none", "Não percebi nada. Tenta falar mais perto do microfone.")); return; }
     input.value = ((input.value ? input.value.replace(/\s*$/, " ") : "") + t).slice(0, 8000);
     input.dispatchEvent(new Event("input"));
     input.focus(); note("");
@@ -250,22 +259,23 @@
   function stopRecording() { if (recorder && recorder.state !== "inactive") { recorder.stop(); } }
 
   function transcribe(blob) {
-    transcribing = true; setMic("busy"); note("A transcrever…");
+    transcribing = true; setMic("busy"); note(tr("v_busy", "A transcrever…"));
     var fd = new FormData();
     fd.append("audio", blob, "voz");
     fd.append("terms", JSON.stringify(voiceTerms()));
+    fd.append("lang", curLang());
     fetch("/api/transcribe", { method: "POST", body: fd })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: "fornecedor" }; }); })
       .then(function (d) {
         if (d.ok) { insertText(d.text); return; }
         if (d.error === "indisponivel") {
           serverVoice = false;
-          note(SR ? "Transcrição de alta qualidade indisponível. Clica no microfone para usar o ditado do navegador." : "Transcrição de voz indisponível neste momento.");
+          note(SR ? tr("v_fallback", "Transcrição de alta qualidade indisponível. Clica no microfone para usar o ditado do navegador.") : tr("v_unavail", "Transcrição de voz indisponível neste momento."));
           return;
         }
-        note(VOICE_ERRORS[d.error] || "Não foi possível transcrever. Tenta de novo.");
+        note(voiceErr(d.error));
       })
-      .catch(function () { note("Sem ligação. Não foi possível transcrever."); })
+      .catch(function () { note(voiceErr("rede")); })
       .then(function () { transcribing = false; setMic("idle"); });
   }
 
@@ -280,27 +290,30 @@
         listening = false; releaseStream();
         var blob = new Blob(chunks, { type: recorder.mimeType || mime || "audio/webm" });
         if (cancelled) { setMic("idle"); note(""); return; }
-        if (blob.size < 1500) { setMic("idle"); note("Gravação demasiado curta."); return; }
+        if (blob.size < 1500) { setMic("idle"); note(tr("v_short", "Gravação demasiado curta.")); return; }
         transcribe(blob);
       };
       recorder.start();
       listening = true; t0 = Date.now(); setMic("rec");
       tick = setInterval(function () {
         var s2 = Math.floor((Date.now() - t0) / 1000);
-        note("A gravar… " + Math.floor(s2 / 60) + ":" + ("0" + (s2 % 60)).slice(-2) + ". Clica de novo para parar. O áudio é enviado para transcrição e não fica guardado.");
+        note(recText(s2));
         if (s2 >= MAX_SECONDS) { stopRecording(); }
       }, 500);
-      note("A gravar… 0:00. Clica de novo para parar. O áudio é enviado para transcrição e não fica guardado.");
+      note(recText(0));
     }).catch(function (err) {
       setMic("idle");
-      note(err && err.name === "NotAllowedError" ? "Acesso ao microfone negado. Permite-o nas definições do navegador." : "Não foi possível aceder ao microfone.");
+      note(err && err.name === "NotAllowedError" ? tr("v_denied", "Acesso ao microfone negado. Permite-o nas definições do navegador.") : tr("v_nomic", "Não foi possível aceder ao microfone."));
     });
+  }
+  function recText(s) {
+    return tr("v_rec", "A gravar… {t}. Clica de novo para parar. O áudio é enviado para transcrição e não fica guardado.", { t: Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) });
   }
 
   // Alternativa quando o servidor não tem transcrição: ditado do navegador (pior com nomes próprios).
   function startBrowserDictation() {
     sr = new SR();
-    sr.lang = "pt-PT"; sr.interimResults = true; sr.continuous = false;
+    sr.lang = window.ZI18N ? window.ZI18N.locale() : "pt-PT"; sr.interimResults = true; sr.continuous = false;
     srBase = input.value ? input.value.replace(/\s*$/, " ") : "";
     sr.onresult = function (ev) {
       var t = "";
@@ -309,12 +322,12 @@
       input.dispatchEvent(new Event("input"));
     };
     sr.onerror = function (ev) {
-      note(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "Acesso ao microfone negado. Permite-o nas definições do navegador." : "Não foi possível usar o microfone (" + ev.error + ").");
+      note(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? tr("v_denied", "Acesso ao microfone negado. Permite-o nas definições do navegador.") : tr("v_err", "Não foi possível usar o microfone ({e}).", { e: ev.error }));
       listening = false; setMic("idle");
     };
     sr.onend = function () { listening = false; setMic("idle"); };
     listening = true; setMic("rec");
-    note("A ouvir (ditado do navegador, que pode enviar a voz ao fabricante)…");
+    note(tr("v_listen", "A ouvir (ditado do navegador, que pode enviar a voz ao fabricante)…"));
     try { sr.start(); } catch (e) { listening = false; setMic("idle"); }
   }
 
@@ -323,7 +336,7 @@
     mic.addEventListener("click", function () {
       if (transcribing) { return; }
       if (listening) { if (sr) { sr.stop(); } else { stopRecording(); } return; }
-      if (canRecord && serverVoice) { startRecording(); } else if (SR) { startBrowserDictation(); } else { note("Transcrição de voz indisponível neste momento."); }
+      if (canRecord && serverVoice) { startRecording(); } else if (SR) { startBrowserDictation(); } else { note(tr("v_unavail", "Transcrição de voz indisponível neste momento.")); }
     });
     form.addEventListener("submit", function () {
       if (listening) { cancelled = true; if (sr) { sr.abort(); } else { stopRecording(); } }
@@ -344,7 +357,7 @@
   }
 
   function ask(text) {
-    busy = true; send.textContent = "■"; send.setAttribute("aria-label", "Parar"); aborter = new AbortController(); stopped = false;
+    busy = true; send.textContent = "■"; send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
     var c = ensureConv();
     if (!c.messages.length) { c.title = text.slice(0, 40); c.mode = state.mode; }
     c.messages.push({ role: "user", content: text });
@@ -352,7 +365,7 @@
     addBubble("user", text, false, c.messages.length - 1);
     var wait = el("div", "bubble assistant");
     wait.appendChild(el("span", "who", personaOf(state.mode).name));
-    var dots = el("span", "dots"); dots.setAttribute("role", "status"); dots.setAttribute("aria-label", "A pensar");
+    var dots = el("span", "dots"); dots.setAttribute("role", "status"); dots.setAttribute("aria-label", tr("thinking", "A pensar"));
     dots.appendChild(el("span")); dots.appendChild(el("span")); dots.appendChild(el("span"));
     wait.appendChild(dots); log.appendChild(wait); log.scrollTop = log.scrollHeight;
 
@@ -361,7 +374,7 @@
     function handleJson(d) {
       wait.remove();
       if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply, mode: mode }); if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
-      else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", ERRORS[d.error] || "Algo correu mal. Tenta de novo.", true); } }
+      else { c.messages.pop(); if (c.id === state.current) { addBubble("assistant", errText(d.error), true); } }
     }
 
     // Lê as linhas JSON do servidor ({t:"d"} texto, {t:"f"} fim, {t:"r"} substituída, {t:"e"} erro) e mostra o texto à medida que chega.
@@ -407,7 +420,7 @@
     fetch("/api/chat", {
       method: "POST", signal: aborter.signal,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: mode, stream: !!prefs.stream, messages: c.messages.slice(-30), prefs: { style: prefs.style, instructions: prefs.instructions } })
+      body: JSON.stringify({ mode: mode, lang: curLang(), stream: !!prefs.stream, messages: c.messages.slice(-30), prefs: { style: prefs.style, instructions: prefs.instructions } })
     }).then(function (r) {
       if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
       return r.json().catch(function () { return { ok: false }; }).then(handleJson);
@@ -421,9 +434,9 @@
             if (state.current === c.id) { state.current = null; empty.hidden = false; }
           }
           input.value = text;
-        } else { addBubble("assistant", "Sem ligação ao servidor.", true); }
+        } else { addBubble("assistant", errText("rede"), true); }
       })
-      .then(function () { busy = false; aborter = null; send.textContent = "↑"; send.setAttribute("aria-label", "Enviar"); persist(); renderList(); input.focus(); });
+      .then(function () { busy = false; aborter = null; send.textContent = "↑"; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
   }
 
   form.addEventListener("submit", function (e) {
@@ -457,10 +470,10 @@
     state.convs.forEach(function (c) {
       var row = el("div", "conv" + (c.id === state.current ? " active" : ""));
       row.style.setProperty("--depth", Math.min(depthOf(c), 4));
-      var open = el("button", "conv-open", (c.parentId ? "↳ " : "") + (c.title || "Nova conversa")); open.type = "button";
+      var open = el("button", "conv-open", (c.parentId ? "↳ " : "") + (c.title || tr("new_conv", "Nova conversa"))); open.type = "button";
       if (c.id === state.current) { open.setAttribute("aria-current", "true"); }
       open.addEventListener("click", function () { if (!busy) { openConv(c.id); side.classList.remove("show"); } });
-      var del = el("button", "conv-del", "×"); del.type = "button"; del.setAttribute("aria-label", "Apagar conversa: " + c.title);
+      var del = el("button", "conv-del", "×"); del.type = "button"; del.setAttribute("aria-label", tr("del_conv", "Apagar conversa: {t}", { t: c.title || tr("new_conv", "Nova conversa") }));
       del.addEventListener("click", function () {
         if (busy) { return; }
         state.convs.forEach(function (x) { if (x.parentId === c.id) { x.parentId = c.parentId || null; } });
@@ -484,7 +497,7 @@
   var toggle = document.getElementById("toggle-side");
   toggle.addEventListener("click", function () { toggle.setAttribute("aria-expanded", String(side.classList.toggle("show"))); });
   document.getElementById("wipe").addEventListener("click", function () {
-    if (busy || !window.confirm("Apagar todas as conversas deste dispositivo?")) { return; }
+    if (busy || !window.confirm(tr("wipe_confirm", "Apagar todas as conversas deste dispositivo?"))) { return; }
     state = { mode: "geral", current: null, convs: [] };
     try { localStorage.removeItem(KEY); localStorage.removeItem(TERMS_KEY); } catch (e) { /* ignora */ }
     if (termsInput) { termsInput.value = ""; }
@@ -493,7 +506,7 @@
   document.getElementById("export-chat").addEventListener("click", function () {
     var c = conv();
     if (!c || !c.messages.length) { return; }
-    var txt = c.messages.map(function (m) { return (m.role === "user" ? "## Tu\n" : "## " + personaOf(m.mode || c.mode).name + "\n") + m.content; }).join("\n\n");
+    var txt = c.messages.map(function (m) { return (m.role === "user" ? "## " + tr("you", "Tu") + "\n" : "## " + personaOf(m.mode || c.mode).name + "\n") + m.content; }).join("\n\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], { type: "text/markdown" }));
     a.download = "conversa-zoras.md"; a.click(); URL.revokeObjectURL(a.href);
@@ -541,6 +554,16 @@
   setMode(state.mode);
   showCurrent();
   renderList();
+
+  // Ao mudar de idioma: volta a desenhar os textos criados por JavaScript (o resto é tratado em i18n.js).
+  if (window.ZI18N) {
+    window.ZI18N.onChange(function () {
+      if (busy) { setMode(state.mode); renderList(); return; }
+      showCurrent(); setMode(state.mode); renderList();
+      if (!listening && !transcribing) { setMic("idle"); }
+      send.setAttribute("aria-label", tr("send", "Enviar"));
+    });
+  }
 
   // Ligações diretas: chat.html?modo=mercado abre uma conversa nova nesse modo
   var wanted = new URLSearchParams(location.search).get("modo");

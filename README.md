@@ -5,7 +5,8 @@ Site estático da ZoraS — auditoria de segurança (**VibeGuard**) e assistente
 ## Características
 
 - HTML/CSS/JS puros, sem build nem dependências.
-- Bilingue (PT/EN) com preferência guardada; modo claro/escuro automático.
+- 11 idiomas: PT, EN, ES, FR, DE, IT, AR (da direita para a esquerda), ZH, JA, HI, RU. Deteção do idioma do browser, seletor no cabeçalho e escolha guardada (ver «Idiomas e APIs» abaixo).
+- Modo claro/escuro automático.
 - Responsivo (mobile-first), `prefers-reduced-motion`, skip link, foco visível, landmarks e `aria-live` no formulário.
 - SEO: `title`/`description`, canonical, Open Graph, Twitter Card, JSON-LD, `sitemap.xml`, `robots.txt`.
 - Segurança: CSP estrita, HSTS e restantes cabeçalhos em `_headers`.
@@ -27,6 +28,9 @@ functions/api/chat.js proxy seguro para Anthropic/OpenAI/Gemini (moderação, li
 SEGURANCA-IA.md       medidas de segurança da IA, fontes e variáveis de ambiente
 principios.html princípios públicos das assistentes (Zora, Forja, Bússola, Atena)
 functions/api/transcribe.js transcrição de voz no servidor (OpenAI), com nomes próprios
+functions/api/translate.js tradução da página inicial (DeepL, Google ou IA), só no servidor
+functions/_lib/langs.js lista de idiomas aceites (partilhada)
+i18n.js, i18n/*.json  idioma, deteção, RTL e dicionários do chat (escritos à mão)
 functions/_lib/guard.js origem, identificador anónimo e limites partilhados
 functions/api/lead.js função das Pages que recebe os pedidos do formulário
 _headers              cabeçalhos de segurança e cache
@@ -49,7 +53,17 @@ Testes do proxy do chat (moderação, segredos, instruções, fallback entre for
 
 ```bash
 node tests/chat.test.mjs
+node tests/translate.test.mjs
 ```
+
+## Idiomas e APIs
+
+- **Interface**: `i18n.js` deteta o idioma (escolha guardada > `navigator.languages` > inglês) e põe `lang` e `dir` (`rtl` em árabe) no `<html>`. O seletor fica no cabeçalho do site e do chat.
+- **Chat**: o texto vem de `i18n/<código>.json` (português é o texto original; os outros 10 foram escritos à mão pela assistente, convém uma revisão por falantes nativos). As assistentes **respondem no idioma em que escreves**, qualquer que seja, e a voz usa o idioma da interface como dica.
+- **Página inicial**: PT e EN são estáticos. Nos outros idiomas o texto passa por `POST /api/translate` e fica guardado no browser. Sem nenhum fornecedor configurado, mostra-se inglês com um aviso.
+- **Páginas de serviço** (VibeGuard, ZapAgent, lançamento, princípios, artigo), `<title>` e metadados continuam só em português.
+- **Chaves, só no servidor** (Cloudflare Pages > Settings > Variables, como segredos): `DEEPL_API_KEY` (as chaves gratuitas acabam em `:fx`; sem hindi), `GOOGLE_TRANSLATE_API_KEY`, e para o chat e o último recurso da tradução `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`. Ordem da tradução: DeepL, Google, modelo de IA. Cada pedido tem validação, verificação de origem e limite por minuto (KV `RATE`).
+- Não há chaves no cliente nem no repositório. Os testes usam fornecedores simulados: o comportamento com chaves reais ainda tem de ser confirmado após configurar as variáveis.
 
 ## Publicar
 

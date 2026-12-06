@@ -40,12 +40,12 @@
       <a href="#contacto" data-pt="Contacto" data-en="Contact">Contacto</a>
       <a href="#assistentes" data-pt="Assistentes IA" data-en="AI assistants">Assistentes IA</a>
     </nav>
-    <div class="lang" role="group" aria-label="Idioma / Language">
-      <button type="button" id="btn-pt" aria-pressed="true">PT</button>
-      <button type="button" id="btn-en" aria-pressed="false">EN</button>
+    <div class="lang">
+      <select id="lang-select" aria-label="Idioma / Language"></select>
     </div>
   </div>
 </header>
+<p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
 
 <main id="main"><span id="top"></span>
 
@@ -296,6 +296,7 @@
     <span><a href="/chat.html" data-pt="Chat IA" data-en="AI chat">Chat IA</a> · <a href="/principios.html" data-pt="Princípios da IA" data-en="AI principles">Princípios da IA</a> · <span data-pt="VibeGuard e ZapAgent são serviços ZoraS." data-en="VibeGuard and ZapAgent are ZoraS services.">VibeGuard e ZapAgent são serviços ZoraS.</span></span>
   </div>
 </footer>
+<script src="/i18n.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>

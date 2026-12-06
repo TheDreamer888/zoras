@@ -34,6 +34,7 @@ Nota: foram lidas as páginas-índice. Rever as páginas detalhadas de cada risc
 - Binding KV `RATE`: sem ele não há limite por utilizador nem strikes.
 - `OPENAI_TRANSCRIBE_MODEL` (opcional, por omissão `gpt-transcribe`): modelo de voz. A voz requer `OPENAI_API_KEY`.
 - Código partilhado de origem, identificador anónimo e limites: `functions/_lib/guard.js`.
+- `DEEPL_API_KEY`, `GOOGLE_TRANSLATE_API_KEY` (opcionais): tradução da página inicial em `functions/api/translate.js`. Sem elas usa-se um modelo de IA das chaves acima; sem nenhum, o site mostra inglês. O idioma é validado contra uma lista fixa (`functions/_lib/langs.js`), o pedido tem limites de tamanho e 8 pedidos/min por utilizador, e o resultado só é inserido na página como texto (nunca HTML).
 
 ## Limitações conhecidas
 - Nenhuma defesa elimina prompt injection por completo. O chat não tem ferramentas nem acesso a dados, o que limita o impacto.

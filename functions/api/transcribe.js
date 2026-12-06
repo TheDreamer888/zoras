@@ -2,6 +2,7 @@
 // Usa OPENAI_API_KEY. Modelo por omissão gpt-transcribe (aceita "keywords" para nomes próprios);
 // OPENAI_TRANSCRIBE_MODEL troca-o (os outros modelos recebem os nomes no "prompt"). O áudio não é guardado.
 import { json, originOk, userId, limited } from "../_lib/guard.js";
+import { LANGS, langOf } from "../_lib/langs.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
 const RATE_LIMIT = 10; // transcrições por utilizador e por minuto
@@ -46,12 +47,12 @@ export async function onRequestPost({ request, env }) {
   const out = new FormData();
   out.append("file", audio, "voz." + (EXT[type.split(";")[0].split("/")[1].toLowerCase()] || "webm"));
   out.append("model", model);
+  const ui = langOf(form.get("lang"));
   if (model === "gpt-transcribe") {
     for (const t of terms) out.append("keywords[]", t);
-    out.append("languages[]", "pt");
-    out.append("languages[]", "en");
+    for (const l of new Set([ui || "pt", "pt", "en"])) out.append("languages[]", l);
   } else {
-    out.append("prompt", "Transcrição em português de Portugal. Nomes próprios: " + terms.join(", ") + ".");
+    out.append("prompt", (ui && ui !== "pt" ? `Transcribe faithfully in the language spoken (expected: ${LANGS[ui]}). Proper names: ` : "Transcrição em português de Portugal. Nomes próprios: ") + terms.join(", ") + ".");
   }
 
   try {
