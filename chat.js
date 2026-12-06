@@ -472,6 +472,9 @@
   document.getElementById("new-chat2").addEventListener("click", function () { newConv(); side.classList.remove("show"); });
   var toggle = document.getElementById("toggle-side");
   toggle.addEventListener("click", function () { toggle.setAttribute("aria-expanded", String(side.classList.toggle("show"))); });
+  function closeSide() { side.classList.remove("show"); toggle.setAttribute("aria-expanded", "false"); }
+  document.addEventListener("click", function (e) { if (side.classList.contains("show") && !side.contains(e.target) && !toggle.contains(e.target)) closeSide(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && side.classList.contains("show")) closeSide(); });
   document.getElementById("wipe").addEventListener("click", function () {
     if (busy || !window.confirm(tr("wipe_confirm", "Apagar todas as conversas deste dispositivo?"))) { return; }
     state = { mode: "geral", current: null, convs: [] };
