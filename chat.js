@@ -29,7 +29,7 @@
   var busy = false, aborter = null, stopped = false;
 
   var PREFS_KEY = "zoras.chat.prefs";
-  var DEFAULT_PREFS = { theme: "auto", font: "serif", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: false };
+  var DEFAULT_PREFS = { theme: "auto", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: false };
   var ALLOWED = {
     theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
     mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"]
@@ -544,4 +544,7 @@
   // Ligações diretas: chat.html?modo=mercado abre uma conversa nova nesse modo
   var wanted = new URLSearchParams(location.search).get("modo");
   if (wanted && SUGGESTIONS[wanted]) { state.current = null; persist(); showCurrent(); renderList(); setMode(wanted); }
+    // chat.html?q=… só preenche a caixa de texto; nunca envia sozinho
+    var prefill = new URLSearchParams(location.search).get("q");
+    if (prefill) { input.value = prefill.slice(0, 2000); input.dispatchEvent(new Event("input")); input.focus(); }
 })();

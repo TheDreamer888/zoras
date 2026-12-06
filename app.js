@@ -4,6 +4,20 @@
   /* ---------- language (i18n.js trata do seletor, da deteção, do RTL e das traduções) ---------- */
   function isEnglish() { return window.ZI18N ? window.ZI18N.lang() !== "pt" : false; }
 
+  /* ---------- caixa da homepage: abre o chat com o texto preenchido (sem enviar) ---------- */
+  var heroForm = document.getElementById("hero-prompt");
+  var heroQ = document.getElementById("hero-q");
+  if (heroForm && heroQ) {
+    var goChat = function () {
+      var q = heroQ.value.trim().slice(0, 2000);
+      location.href = "/chat.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+    };
+    heroForm.addEventListener("submit", function (ev) { ev.preventDefault(); goChat(); });
+    heroQ.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); goChat(); }
+    });
+  }
+
   /* ---------- copy email ---------- */
   var copyBtn = document.getElementById("copy-email");
   var emailVal = document.getElementById("email-val");

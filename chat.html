@@ -15,37 +15,37 @@
 <meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/chat.css">
 </head>
 <body class="chat-page">
 <a class="skip" href="#msg" data-i18n="skip">Saltar para a mensagem</a>
-<header class="site-head">
-  <div class="wrap head-row">
-    <a class="brand" href="/">ZoraS <span class="tag">Chat</span></a>
-    <button type="button" class="copy" id="toggle-side" aria-controls="side" aria-expanded="false" data-i18n="convs">Conversas</button>
-    <button type="button" class="copy" id="open-settings" aria-haspopup="dialog" data-i18n="settings">Definições</button>
-    <button type="button" class="copy" id="export-chat" data-i18n="export">Exportar</button>
-    <div class="lang"><select id="lang-select" aria-label="Idioma / Language / Idioma"></select></div>
-  </div>
-</header>
-
 <div class="shell">
 <aside class="side" id="side" aria-label="Conversas" data-i18n-aria="convs">
-  <button type="button" class="btn" id="new-chat2" data-i18n="new">+ Nova conversa</button>
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+  <button type="button" class="side-item" id="new-chat2"><span data-i18n="new">+ Nova conversa</span></button>
   <div class="nav-label" data-i18n="convs">Conversas</div>
   <nav id="convs" aria-label="Histórico" data-i18n-aria="history"></nav>
-  <div class="privacy-note">
-    <strong data-i18n="priv_t">Os teus dados ficam aqui</strong>
-    <p data-i18n="priv_p">O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta. A voz é enviada para transcrição e não é guardada.</p>
-    <label for="terms" data-i18n="terms_l">Nomes para o microfone</label>
-    <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes" data-i18n-ph="terms_ph">
-    <button type="button" class="copy" id="wipe" data-i18n="wipe">Apagar tudo</button>
+  <div class="side-bottom">
+    <details class="privacy-note">
+      <summary data-i18n="priv_t">Os teus dados ficam aqui</summary>
+      <p data-i18n="priv_p">O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta. A voz é enviada para transcrição e não é guardada.</p>
+      <label for="terms" data-i18n="terms_l">Nomes para o microfone</label>
+      <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes" data-i18n-ph="terms_ph">
+      <button type="button" class="copy" id="wipe" data-i18n="wipe">Apagar tudo</button>
+    </details>
+    <button type="button" class="side-item" id="open-settings" aria-haspopup="dialog"><span class="plus" aria-hidden="true">⚙</span> <span data-i18n="settings">Definições</span></button>
+    <div class="lang"><select id="lang-select" aria-label="Idioma / Language / Idioma"></select></div>
   </div>
 </aside>
 <main id="main" class="chat-main">
-  <div class="wrap">
+  <header class="chat-top">
+    <button type="button" class="icon-btn" id="toggle-side" aria-controls="side" aria-expanded="false" aria-label="Conversas" data-i18n-aria="convs">☰</button>
+    <a class="brand top-brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <button type="button" class="copy" id="export-chat" data-i18n="export">Exportar</button>
+  </header>
+  <div class="chat-col">
     <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversa" data-i18n-aria="convo">
       <div class="empty" id="empty">
         <h1>Olá, eu sou a Zora.</h1>
