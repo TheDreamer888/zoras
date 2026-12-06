@@ -155,8 +155,9 @@ async function streamReply(available, env, system, messages, uid, mode) {
   }
   return null;
 }
-export async function onRequestPost({ request, env }) {
-  if (!originOk(request)) return json(403, { ok: false, error: "origem" });
+// Núcleo partilhado com /api/v1/chat. o: api (pedido autenticado por chave, sem verificação de origem), uid, max (pedidos/min).
+export async function handle(request, env, o = {}) {
+  if (!o.api && !originOk(request)) return json(403, { ok: false, error: "origem" });
   if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return json(415, { ok: false, error: "formato" });
   if (Number(request.headers.get("Content-Length") || 0) > 200000) return json(413, { ok: false, error: "tamanho" });
 
@@ -176,9 +177,9 @@ export async function onRequestPost({ request, env }) {
   if (!available.length) return json(503, { ok: false, error: "indisponivel" });
 
   // Identificador estável e pseudónimo (hash do IP): serve para limites, reincidência e safety_identifier.
-  const uid = await userId(request, env);
+  const uid = o.uid || await userId(request, env);
   if (await blocked(env, uid)) return json(429, { ok: false, error: "bloqueado" });
-  if (await limited(env, uid, "chat", RATE_LIMIT)) return json(429, { ok: false, error: "limite" });
+  if (await limited(env, uid, o.api ? "api" : "chat", o.max || RATE_LIMIT)) return json(429, { ok: false, error: "limite" });
 
   const last = messages[messages.length - 1].content;
   if (SECRET_RE.test(last)) return json(422, { ok: false, error: "segredo" });
@@ -208,3 +209,5 @@ export async function onRequestPost({ request, env }) {
   }
   return json(502, { ok: false, error: "fornecedor" });
 }
+
+export const onRequestPost = ({ request, env }) => handle(request, env);

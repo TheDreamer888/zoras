@@ -17,7 +17,7 @@
 3. **Contas + histórico + quota gratuita** (Cloudflare D1 já está em uso): sem isto não há retenção nem monetização.
 4. **Pesquisa web com fontes citadas** para o modo Mercado; sem dados atuais, análise de mercado é fraca.
 5. **Partilha de conversas** por link público (cada link é uma página indexável e um canal de aquisição).
-6. **Ferramenta gratuita que vende o serviço:** "cola o teu código e vê 3 falhas" → CTA para a auditoria VibeGuard de 24,90 €.
+6. **Funil grátis → pago:** o chat grátis traz o utilizador; a lista de espera Pro/Team e a API por chave convertem. Falta construir contas e pagamentos (ver README).
 7. **Prova social:** testemunhos reais, casos, números verificáveis. Não inventar.
 8. **Distribuição:** Product Hunt, Hacker News (Show HN), Reddit de nicho, comunidades PT de programação, LinkedIn/X com demos curtas em vídeo, artigos técnicos.
 9. **SEO de conteúdo:** uma página por problema ("como saber se a chave de API está exposta"), com o chat como ferramenta embutida.
@@ -35,7 +35,7 @@ Fontes: análises de produto (osborne.vc "Why AI works", Leaderonomics), o artig
 | Confiança por transparência | Publicam regras de comportamento (Model Spec, constituição do Claude) | `SEGURANCA-IA.md`, avisos de privacidade no chat |
 | Segurança como produto | Moderação, recusas explicadas, relatórios públicos de risco | Moderação, bloqueio de segredos, strikes, `safety_identifier`, anti-injeção |
 | Tentativa sem custo | Regenerar, editar, ramificar, parar | Regenerar, ramificar, editar noutro ramo, Parar (cancela e devolve o texto) |
-| Posicionamento estreito | O Claude cresceu em código e análise antes de ser generalista | Forja e segurança de código, com ponte no chat para a auditoria VibeGuard |
+| Posicionamento estreito | O Claude cresceu em código e análise antes de ser generalista | Forja e segurança de código, a servir também a API e as empresas |
 | Memória e personalização | Sensação de ser reconhecido | Histórico local; memória entre dispositivos exige contas (ainda não existe) |
 
 Não copiámos a bajulação sistemática ("ótima pergunta!") que essas análises apontam como motor de retenção: as regras da Zora pedem verdade útil em vez de elogio fácil.

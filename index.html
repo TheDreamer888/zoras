@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZoraS — Chat de IA que conversa, programa e pensa contigo</title>
+<title>ZoraS — IA que conversa, programa e pensa contigo | Chat e API</title>
 <meta name="description" content="Chat de IA em qualquer idioma, sem conta e sem anúncios: conversa, programação, mercado e opiniões. O histórico fica só no teu dispositivo.">
 <meta name="theme-color" content="#1A5C7A">
 <link rel="canonical" href="https://zorastech.com/">
@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://zorastech.com/">
 <meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ZoraS","url":"https://zorastech.com/","image":"https://zorastech.com/img/og-lancamento.png","applicationCategory":"CommunicationApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ZoraS","url":"https://zorastech.com/","image":"https://zorastech.com/img/og-lancamento.png","applicationCategory":"CommunicationApplication","operatingSystem":"Any","offers":{"@type":"Offer","name":"Grátis","price":"0","priceCurrency":"EUR"}}</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -28,10 +28,11 @@
   <div class="wrap head-row">
     <a class="brand" href="#top"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
     <nav class="site-nav" aria-label="Principal">
-      <a href="#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
-      <a href="#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
-      <a href="#trabalho" data-pt="Trabalho" data-en="Work">Trabalho</a>
-      <a href="#contacto" data-pt="Contacto" data-en="Contact">Contacto</a>
+      <a href="/#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
+      <a href="/#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
     </nav>
     <div class="lang">
       <select id="lang-select" aria-label="Idioma / Language"></select>
@@ -97,111 +98,35 @@
       </div>
     </div>
   </section>
-  <section id="trabalho" class="alt">
+  <section id="planos" class="alt">
     <div class="wrap band">
-      <div class="sec-head"><span class="eyebrow" data-pt="Trabalho" data-en="Work">Trabalho</span><h2 class="sec-title" data-pt="Produtos já construídos." data-en="Products already built.">Produtos já construídos.</h2></div>
-      <div class="work-grid">
-
-        <article class="work">
-          <h3>NEXUS GUARDIAN</h3>
-          <p data-pt="Monitorização de segurança com análise de vulnerabilidades assistida por IA e alertas por Telegram. Agendamento adaptado ao CPU, para correr em segundo plano sem pesar na máquina."
-             data-en="Security monitoring with AI-assisted vulnerability analysis and Telegram alerts. CPU-aware scheduling, so it runs in the background without weighing the machine down.">Monitorização de segurança com análise de vulnerabilidades assistida por IA e alertas por Telegram. Agendamento adaptado ao CPU, para correr em segundo plano sem pesar na máquina.</p>
-          <div class="chips"><span class="chip">Python</span><span class="chip">psutil</span><span class="chip">Telegram API</span></div>
-        </article>
-
-        <article class="work">
-          <h3>WebSaveProtect</h3>
-          <p data-pt="Plataforma SaaS de segurança por subscrição, com análise multi-motor e orquestração de IA. Cifragem AES-256-GCM e ChaCha20-Poly1305."
-             data-en="Subscription SaaS security platform with multi-engine scanning and AI orchestration. AES-256-GCM and ChaCha20-Poly1305 encryption.">Plataforma SaaS de segurança por subscrição, com análise multi-motor e orquestração de IA. Cifragem AES-256-GCM e ChaCha20-Poly1305.</p>
-          <div class="chips"><span class="chip">FastAPI</span><span class="chip">Python</span><span class="chip">ARM64</span></div>
-        </article>
-
-        <article class="work">
-          <h3>SaasBase</h3>
-          <p data-pt="Backend SaaS em .NET com proteção contra brute-force, JWT com jti e integridade de dados reforçada por chaves estrangeiras explícitas."
-             data-en="A .NET SaaS backend with brute-force protection, JWT with jti claims and data integrity enforced by explicit foreign keys.">Backend SaaS em .NET com proteção contra brute-force, JWT com jti e integridade de dados reforçada por chaves estrangeiras explícitas.</p>
-          <div class="chips"><span class="chip">C# / .NET</span><span class="chip">EF Core</span><span class="chip">PostgreSQL</span></div>
-        </article>
-
-        <article class="work">
-          <h3>NEXUS EDU</h3>
-          <p data-pt="Plataforma multilingue que junta conteúdo educativo, chatbots de IA por disciplina e funcionalidades de cibersegurança, com .NET como backend principal."
-             data-en="A multilingual platform combining educational content, per-subject AI chatbots and cybersecurity features, with .NET as the main backend.">Plataforma multilingue que junta conteúdo educativo, chatbots de IA por disciplina e funcionalidades de cibersegurança, com .NET como backend principal.</p>
-          <div class="chips"><span class="chip">Rust / Axum</span><span class="chip">.NET</span><span class="chip">PostgreSQL</span></div>
-        </article>
-
+      <div class="sec-head">
+        <span class="eyebrow" data-pt="Planos" data-en="Plans">Planos</span>
+        <h2 class="sec-title" data-pt="Começa de graça. Cresce quando precisares." data-en="Start free. Grow when you need to.">Começa de graça. Cresce quando precisares.</h2>
       </div>
+      <div class="plans">
+        <article class="plan"><h3 data-pt="Grátis" data-en="Free">Grátis</h3><div class="price">0 €</div><p class="sub" data-pt="O chat com os quatro assistentes, sem conta. Disponível agora." data-en="The chat with all four assistants, no account. Available now.">O chat com os quatro assistentes, sem conta. Disponível agora.</p><a class="btn" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a></article>
+        <article class="plan"><h3>Pro</h3><div class="price" data-pt="Em breve" data-en="Coming soon">Em breve</div><p class="sub" data-pt="Mais mensagens por dia e modelos mais potentes. Entra na lista de espera." data-en="More messages per day and more powerful models. Join the waitlist.">Mais mensagens por dia e modelos mais potentes. Entra na lista de espera.</p><a class="btn ghost" href="/contacto.html?s=pro" data-pt="Lista de espera" data-en="Join waitlist">Lista de espera</a></article>
+        <article class="plan feat"><span class="tag" data-pt="Disponível" data-en="Available">Disponível</span><h3>API</h3><div class="price" data-pt="Por chave" data-en="Per key">Por chave</div><p class="sub" data-pt="Os mesmos assistentes por HTTP, com chave e limite de pedidos próprios." data-en="The same assistants over HTTP, with your own key and rate limit.">Os mesmos assistentes por HTTP, com chave e limite de pedidos próprios.</p><a class="btn" href="/api.html" data-pt="Ver a API" data-en="See the API">Ver a API</a></article>
+        <article class="plan"><h3 data-pt="Empresas" data-en="Enterprise">Empresas</h3><div class="price" data-pt="Sob consulta" data-en="Custom">Sob consulta</div><p class="sub" data-pt="Assistentes à medida, limites dedicados e contrato com fatura." data-en="Custom assistants, dedicated limits and a contract with invoicing.">Assistentes à medida, limites dedicados e contrato com fatura.</p><a class="btn ghost" href="/empresas.html" data-pt="Saber mais" data-en="Learn more">Saber mais</a></article>
+      </div>
+      <p class="note"><a href="/precos.html" data-pt="Comparar todos os planos →" data-en="Compare all plans →">Comparar todos os planos →</a></p>
     </div>
   </section>
 
-  <section id="contacto" class="contact">
-    <div class="wrap band contact-grid">
+  <section>
+    <div class="wrap band split">
       <div>
-        <span class="eyebrow" data-pt="Contacto" data-en="Contact">Contacto</span>
-        <h2 class="sec-title"
-            data-pt="Diz o que precisas." data-en="Tell me what you need.">Diz o que precisas.</h2>
-        <p class="lede sec-lede"
-           data-pt="Respondo em 24 horas em dias úteis. Se o teu caso não for para mim, digo-te logo e indico outro caminho."
-           data-en="I reply within 24 hours on business days. If your case isn't for me, I'll say so straight away and point you elsewhere.">Respondo em 24 horas em dias úteis. Se o teu caso não for para mim, digo-te logo e indico outro caminho.</p>
-
-        <div class="direct">
-          <div class="direct-row">
-            <span class="lbl">Email</span>
-            <span class="val" id="email-val">c792389@gmail.com</span>
-            <button type="button" class="copy" id="copy-email" data-pt="Copiar" data-en="Copy">Copiar</button>
-          </div>
-          <div class="direct-row">
-            <span class="lbl" data-pt="Base" data-en="Based in">Base</span>
-            <span class="val">Lisboa, Portugal · UTC+00/+01</span>
-          </div>
-        </div>
+        <span class="eyebrow" data-pt="Para programadores" data-en="For developers">Para programadores</span>
+        <h2 class="sec-title" data-pt="Um endpoint. Os melhores modelos." data-en="One endpoint. The best models.">Um endpoint. Os melhores modelos.</h2>
+        <p class="lede" data-pt="Chama os assistentes da ZoraS a partir do teu servidor. Respostas completas ou em streaming, com recurso automático entre fornecedores." data-en="Call ZoraS assistants from your server. Full or streamed replies, with automatic fallback between providers.">Chama os assistentes da ZoraS a partir do teu servidor. Respostas completas ou em streaming, com recurso automático entre fornecedores.</p>
+        <p class="hero-actions"><a class="btn" href="/api.html" data-pt="Ler a documentação" data-en="Read the docs">Ler a documentação</a></p>
       </div>
-
-      <form id="lead-form" novalidate>
-        <div class="field">
-          <label for="f-name" data-pt="Nome" data-en="Name">Nome</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" required
-                 data-pt-ph="O teu nome" data-en-ph="Your name" placeholder="O teu nome">
-        </div>
-        <div class="field">
-          <label for="f-email" data-pt="Email" data-en="Email">Email</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" required
-                 data-pt-ph="para onde respondo" data-en-ph="where I should reply" placeholder="para onde respondo">
-        </div>
-        <div class="field">
-          <label for="f-service" data-pt="Serviço" data-en="Service">Serviço</label>
-          <select id="f-service" name="service">
-            <option value="vibeguard" data-pt="VibeGuard — auditoria de segurança" data-en="VibeGuard — security audit">VibeGuard — auditoria de segurança</option>
-            <option value="zapagent" data-pt="ZapAgent — assistente de WhatsApp" data-en="ZapAgent — WhatsApp assistant">ZapAgent — assistente de WhatsApp</option>
-            <option value="ambos" data-pt="Mais do que um" data-en="More than one">Mais do que um</option>
-            <option value="outro" data-pt="Outro assunto" data-en="Something else">Outro assunto</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-msg" data-pt="Mensagem" data-en="Message">Mensagem</label>
-          <textarea id="f-msg" name="message" required
-                    data-pt-ph="O que tens construído e onde precisas de ajuda."
-                    data-en-ph="What you have built and where you need help."
-                    placeholder="O que tens construído e onde precisas de ajuda."></textarea>
-        </div>
-        <div class="hp" aria-hidden="true">
-          <label for="f-website">Website</label>
-          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <button class="btn" type="submit" id="f-submit" data-pt="Enviar pedido" data-en="Send request">Enviar pedido</button>
-        <p class="status" id="f-status" role="status" aria-live="polite" hidden></p>
-
-        <div class="field" id="f-out-wrap" hidden>
-          <label for="f-out" data-pt="Mensagem pronta" data-en="Message ready">Mensagem pronta</label>
-          <textarea id="f-out" readonly rows="9"></textarea>
-          <button type="button" class="copy copy-start" id="copy-msg"
-                  data-pt="Copiar mensagem" data-en="Copy message">Copiar mensagem</button>
-        </div>
-
-        <p class="form-note" id="f-note"
-           data-pt="Os teus dados são usados apenas para responder a este pedido."
-           data-en="Your details are used only to answer this request.">Os teus dados são usados apenas para responder a este pedido.</p>
-      </form>
+      <pre class="code" aria-label="Exemplo"><code>curl https://zorastech.com/api/v1/chat \
+  -H "Authorization: Bearer $ZORAS_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"codigo","messages":[
+    {"role":"user","content":"Revê este JWT"}]}'</code></pre>
     </div>
   </section>
 
@@ -212,9 +137,10 @@
     <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
     <nav class="foot-links" aria-label="Rodapé">
       <a href="/chat.html" data-pt="Chat" data-en="Chat">Chat</a>
-      <a href="/vibeguard.html">VibeGuard</a>
-      <a href="/zapagent.html">ZapAgent</a>
-      <a href="#contacto" data-pt="Contacto" data-en="Contact">Contacto</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+      <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
     </nav>
   </div>
 </footer>

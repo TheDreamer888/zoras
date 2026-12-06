@@ -1,6 +1,6 @@
 # ZoraS
 
-Site estático da ZoraS — auditoria de segurança (**VibeGuard**) e assistentes de WhatsApp (**ZapAgent**). Publicado em <https://zorastech.com> nas Cloudflare Pages.
+**ZoraS** — SaaS de inteligência artificial (chat com quatro assistentes, API, planos Grátis/Pro/Team/Empresas). Site estático com funções das Pages. Publicado em <https://zorastech.com> nas Cloudflare Pages.
 
 ## Características
 
@@ -16,9 +16,14 @@ Site estático da ZoraS — auditoria de segurança (**VibeGuard**) e assistente
 ## Estrutura
 
 ```
-index.html            página principal
-vibeguard.html        landing page VibeGuard
-zapagent.html         landing page ZapAgent
+index.html            landing do produto (planos, API)
+precos.html           planos: Grátis, Pro, Team, API, Empresas
+api.html              documentação da API pública
+empresas.html         página para empresas
+contacto.html         formulário (lista de espera, chave de API, empresas)
+functions/api/v1/chat.js API pública autenticada por chave (POST /api/v1/chat)
+tools/new-api-key.mjs  gera uma chave de API e o comando para a registar
+schema.sql           tabela D1 "leads" do formulário
 style.css, app.js     estilos e comportamento
 favicon.svg, img/     ícone e imagens Open Graph
 chat.html/css/js      chat de IA com barra lateral de conversas (inspirada no workspace Aegis; ver CRESCIMENTO.md)
@@ -49,6 +54,7 @@ Testes do proxy do chat (moderação, segredos, instruções, fallback entre for
 ```bash
 node tests/chat.test.mjs
 node tests/translate.test.mjs
+node tests/api.test.mjs
 ```
 
 ## Idiomas e APIs
@@ -56,10 +62,18 @@ node tests/translate.test.mjs
 - **Interface**: `i18n.js` deteta o idioma (escolha guardada > `navigator.languages` > inglês) e põe `lang` e `dir` (`rtl` em árabe) no `<html>`. O seletor fica no cabeçalho do site e do chat.
 - **Chat**: o texto vem de `i18n/<código>.json` (português é o texto original; os outros 10 foram escritos à mão pela assistente, convém uma revisão por falantes nativos). As assistentes **respondem no idioma em que escreves**, qualquer que seja, e a voz usa o idioma da interface como dica.
 - **Página inicial**: PT e EN são estáticos. Nos outros idiomas o texto passa por `POST /api/translate` e fica guardado no browser. Sem nenhum fornecedor configurado, mostra-se inglês com um aviso.
-- **Páginas de serviço** (VibeGuard, ZapAgent), `<title>` e metadados continuam só em português.
+- **Páginas de preços, API, empresas e contacto**: PT e EN estáticos, restantes idiomas pela mesma tradução da página inicial. `<title>` e metadados ficam só em português.
 - **Chaves, só no servidor** (Cloudflare Pages > Settings > Variables, como segredos): `DEEPL_API_KEY` (as chaves gratuitas acabam em `:fx`; sem hindi), `GOOGLE_TRANSLATE_API_KEY`, e para o chat e o último recurso da tradução `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`. Ordem da tradução: DeepL, Google, modelo de IA. Cada pedido tem validação, verificação de origem e limite por minuto (KV `RATE`).
 - Não há chaves no cliente nem no repositório. Os testes usam fornecedores simulados: o comportamento com chaves reais ainda tem de ser confirmado após configurar as variáveis.
 
+## API pública e planos
+
+- `POST /api/v1/chat` (documentada em `/api.html`) usa a mesma lógica do chat (`handle()` em `functions/api/chat.js`), com `Authorization: Bearer zs_…`, sem verificação de origem (só servidor a servidor, sem CORS) e limite por minuto **por chave**.
+- As chaves vivem num namespace KV com o binding `API_KEYS`: a chave é `sha256(chave)` (primeiros 32 hex) e o valor `{"name","rpm","revoked","created"}`. O texto da chave nunca é guardado. Sem o binding, a API responde 503.
+- Emitir: `node tools/new-api-key.mjs "nome-do-cliente" 60` imprime a chave (mostrar uma só vez) e o comando `wrangler kv key put --binding=API_KEYS …`. Revogar: pôr `"revoked": true` no registo.
+- Formulário `/contacto.html` → `POST /api/lead` → D1 (binding `LEADS`, esquema em `schema.sql`; interesses: `pro`, `team`, `api`, `empresas`, `outro`). Sem o binding, o site propõe copiar a mensagem para email.
+- **Ainda não existe**: contas de utilizador, pagamentos e subscrições. Pro e Team são lista de espera e os preços em `precos.html` são previstos; a API em beta tem chaves emitidas à mão.
+- Escolha de modelo por assistente: `ANTHROPIC_MODEL_CODIGO`, `OPENAI_MODEL_MERCADO`, etc. (ver `CRESCIMENTO.md`).
 ## Publicar
 
 `git push` na branch `main`. As Cloudflare Pages publicam sozinhas.

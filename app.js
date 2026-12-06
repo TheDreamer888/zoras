@@ -21,7 +21,7 @@
   /* ---------- copy email ---------- */
   var copyBtn = document.getElementById("copy-email");
   var emailVal = document.getElementById("email-val");
-  copyBtn.addEventListener("click", function () {
+  if (copyBtn && emailVal) copyBtn.addEventListener("click", function () {
     var text = emailVal.textContent.trim();
     var done = function () {
       var isEn = isEnglish();
@@ -51,17 +51,18 @@
   var out = document.getElementById("f-out");
   var copyMsg = document.getElementById("copy-msg");
 
-  /* ?s=vibeguard|zapagent vindo das landing pages pre-seleciona o servico */
+  /* ?s=pro|team|api|empresas vindo das páginas de planos pré-seleciona o interesse */
   var pre = new URLSearchParams(location.search).get("s");
   var svcSel = document.getElementById("f-service");
-  if (pre && svcSel.querySelector('option[value="' + pre.replace(/[^a-z]/g, "") + '"]')) {
+  if (pre && svcSel && svcSel.querySelector('option[value="' + pre.replace(/[^a-z]/g, "") + '"]')) {
     svcSel.value = pre;
   }
 
   var SERVICE_LABEL = {
-    vibeguard: ["VibeGuard — auditoria de segurança", "VibeGuard — security audit"],
-    zapagent: ["ZapAgent — assistente de WhatsApp", "ZapAgent — WhatsApp assistant"],
-    ambos: ["Mais do que um serviço", "More than one service"],
+    pro: ["Pro — lista de espera", "Pro — waitlist"],
+    team: ["Team — lista de espera", "Team — waitlist"],
+    api: ["API — pedir chave", "API — request a key"],
+    empresas: ["Empresas", "Enterprise"],
     outro: ["Outro assunto", "Something else"]
   };
 
@@ -71,7 +72,7 @@
     statusEl.hidden = false;
   }
 
-  form.addEventListener("submit", function (ev) {
+  if (form) form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var name = document.getElementById("f-name").value.trim();
     var email = document.getElementById("f-email").value.trim();
@@ -146,7 +147,7 @@
     }
   }
 
-  copyMsg.addEventListener("click", function () {
+  if (copyMsg) copyMsg.addEventListener("click", function () {
     var en = isEnglish();
     var done = function () {
       copyMsg.textContent = en ? "Copied" : "Copiado";

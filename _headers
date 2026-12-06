@@ -29,10 +29,16 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
 
-/vibeguard.html
+/precos.html
   Cache-Control: no-cache
 
-/zapagent.html
+/api.html
+  Cache-Control: no-cache
+
+/empresas.html
+  Cache-Control: no-cache
+
+/contacto.html
   Cache-Control: no-cache
 
 /api/*

@@ -16,7 +16,6 @@
     opiniao: { name: "Atena", role: "Opinião", hello: "Eu sou a Atena.", sub: "Peso os argumentos dos dois lados e dou-te uma conclusão fundamentada." }
   };
   var heroTitle = document.querySelector("#empty h1");
-  var bridge = document.getElementById("bridge");
   var heroSub = document.querySelector("#empty .lede");
   var log = document.getElementById("log");
   var empty = document.getElementById("empty");
@@ -161,7 +160,6 @@
     input.placeholder = tr("ph_talk", "Fala com a {n}…", { n: pr.name });
     input.setAttribute("aria-label", tr("aria_msgto", "Mensagem para {n}", { n: pr.name }));
     document.title = pr.name + " — Chat IA — ZoraS";
-    if (bridge) { bridge.hidden = m !== "codigo"; }
     suggest.textContent = "";
     (SUGGESTIONS[m] || []).forEach(function (s0, i) {
       var s = tr("sug_" + m + (i + 1), s0);
