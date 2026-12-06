@@ -44,6 +44,12 @@ t("anthropic first for codigo, persona Forja", r.body.provider === "anthropic" &
 r = await run({ messages: msg, mode: "mercado" });
 t("mercado prefers openai", r.body.provider === "openai", r);
 
+const modelOf = (p) => calls.find((c) => c.url.includes(p)).body.model;
+r = await run({ messages: msg, mode: "codigo" }, { ANTHROPIC_MODEL: "base", ANTHROPIC_MODEL_CODIGO: "code-model" });
+t("per-assistant model override", modelOf("anthropic") === "code-model", calls[0]);
+r = await run({ messages: msg, mode: "geral" }, { ANTHROPIC_MODEL: "base", ANTHROPIC_MODEL_CODIGO: "code-model" });
+t("falls back to provider-wide model", modelOf("anthropic") === "base", calls[0]);
+
 r = await run({ messages: msg, mode: "geral", prefs: { style: "formal", instructions: "Trata-me por tu." } });
 let s = sysOf();
 t("style + instructions in system", s.includes("tom profissional") && s.includes('"""Trata-me por tu."""'), s.slice(-300));
