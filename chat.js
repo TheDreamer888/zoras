@@ -140,9 +140,6 @@
     b.appendChild(body);
     if (!isError && typeof idx === "number") {
       var act = el("div", "bubble-actions");
-      var br = el("button", "copy", role === "user" ? tr("edit_branch", "Editar noutro ramo") : tr("branch", "Ramificar")); br.type = "button";
-      br.addEventListener("click", function () { branch(idx, role === "user" ? text : ""); });
-      act.appendChild(br);
       var cv = conv();
       if (role === "assistant" && cv && idx === cv.messages.length - 1 && idx > 0) {
         var rg = el("button", "copy", tr("regen", "Regenerar")); rg.type = "button";
@@ -154,17 +151,6 @@
     log.appendChild(b);
     log.scrollTop = log.scrollHeight;
     return b;
-  }
-
-  // Cria uma nova conversa filha com as mensagens até ao ponto escolhido.
-  function branch(idx, prefill) {
-    var c = conv();
-    if (!c || busy) { return; }
-    var keep = prefill ? idx : idx + 1;
-    var child = { id: "c" + Date.now(), parentId: c.id, title: (c.title || "").slice(0, 30), mode: c.mode || state.mode, messages: c.messages.slice(0, keep) };
-    state.convs.splice(state.convs.indexOf(c) + 1, 0, child);
-    openConv(child.id);
-    if (prefill) { input.value = prefill; input.focus(); }
   }
 
   function setMode(m) {
@@ -457,26 +443,16 @@
   var side = document.getElementById("side");
   var convsNav = document.getElementById("convs");
 
-  function depthOf(c) {
-    var d = 0, seen = {};
-    while (c && c.parentId && !seen[c.id]) {
-      seen[c.id] = 1; d++;
-      c = state.convs.filter(function (x) { return x.id === c.parentId; })[0];
-    }
-    return d;
-  }
   function renderList() {
     convsNav.textContent = "";
     state.convs.forEach(function (c) {
       var row = el("div", "conv" + (c.id === state.current ? " active" : ""));
-      row.style.setProperty("--depth", Math.min(depthOf(c), 4));
-      var open = el("button", "conv-open", (c.parentId ? "↳ " : "") + (c.title || tr("new_conv", "Nova conversa"))); open.type = "button";
+      var open = el("button", "conv-open", c.title || tr("new_conv", "Nova conversa")); open.type = "button";
       if (c.id === state.current) { open.setAttribute("aria-current", "true"); }
       open.addEventListener("click", function () { if (!busy) { openConv(c.id); side.classList.remove("show"); } });
       var del = el("button", "conv-del", "×"); del.type = "button"; del.setAttribute("aria-label", tr("del_conv", "Apagar conversa: {t}", { t: c.title || tr("new_conv", "Nova conversa") }));
       del.addEventListener("click", function () {
         if (busy) { return; }
-        state.convs.forEach(function (x) { if (x.parentId === c.id) { x.parentId = c.parentId || null; } });
         state.convs = state.convs.filter(function (x) { return x.id !== c.id; });
         if (state.current === c.id) { state.current = null; showCurrent(); }
         persist(); renderList();

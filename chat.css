@@ -3,7 +3,7 @@
 .side { background: var(--surface); border-right: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 56px; height: calc(100dvh - 56px); overflow-y: auto; }
 .nav-label { font: 500 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 #convs { display: grid; gap: 2px; flex: 1; align-content: start; }
-.conv { display: flex; border-radius: 5px; padding-left: calc(var(--depth, 0) * 14px); }
+.conv { display: flex; border-radius: 5px; }
 .bubble-actions { margin-top: 6px; opacity: .75; display: flex; gap: 6px; flex-wrap: wrap; }
 .bubble-actions .copy { padding: 4px 9px; font-size: .72rem; border-radius: 999px; background: transparent; }
 .bubble:hover .bubble-actions, .bubble-actions:focus-within { opacity: 1; }
@@ -120,7 +120,6 @@
 
 /* Árabe (da direita para a esquerda) */
 [dir="rtl"] .side { border-right: 0; border-left: 1px solid var(--line); }
-[dir="rtl"] .conv { padding-left: 0; padding-right: calc(var(--depth, 0) * 14px); }
 [dir="rtl"] .conv-open, [dir="rtl"] .suggest button { text-align: right; }
 [dir="rtl"] .bubble ul, [dir="rtl"] .bubble ol { padding-left: 0; padding-right: 22px; }
 [dir="rtl"] .composer-actions { margin-left: 0; margin-right: auto; }

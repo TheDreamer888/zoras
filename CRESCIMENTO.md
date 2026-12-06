@@ -19,7 +19,7 @@
 5. **Partilha de conversas** por link público (cada link é uma página indexável e um canal de aquisição).
 6. **Ferramenta gratuita que vende o serviço:** "cola o teu código e vê 3 falhas" → CTA para a auditoria VibeGuard de 24,90 €.
 7. **Prova social:** testemunhos reais, casos, números verificáveis. Não inventar.
-8. **Distribuição:** Product Hunt, Hacker News (Show HN), Reddit de nicho, comunidades PT de programação, LinkedIn/X com demos curtas em vídeo, artigos técnicos (já existe `5-falhas-apps-ia`).
+8. **Distribuição:** Product Hunt, Hacker News (Show HN), Reddit de nicho, comunidades PT de programação, LinkedIn/X com demos curtas em vídeo, artigos técnicos.
 9. **SEO de conteúdo:** uma página por problema ("como saber se a chave de API está exposta"), com o chat como ferramenta embutida.
 10. **Medição** sem cookies (ex.: Cloudflare Web Analytics) para ver o funil visita → chat → pedido.
 11. **RGPD:** política de privacidade, aviso de que as mensagens são enviadas a fornecedores de IA, e retenção definida.
@@ -32,7 +32,7 @@ Fontes: análises de produto (osborne.vc "Why AI works", Leaderonomics), o artig
 |---|---|---|
 | Zero fricção | Caixa de texto vazia, sem conta, resposta em segundos | Chat sem conta, sugestões clicáveis, `?modo=` em ligações diretas |
 | Identidade própria | Um nome, uma voz | Zora, Forja, Bússola e Atena, cada uma com função e prompt próprios |
-| Confiança por transparência | Publicam regras de comportamento (Model Spec, constituição do Claude) | `principios.html`, `SEGURANCA-IA.md`, avisos de privacidade no chat |
+| Confiança por transparência | Publicam regras de comportamento (Model Spec, constituição do Claude) | `SEGURANCA-IA.md`, avisos de privacidade no chat |
 | Segurança como produto | Moderação, recusas explicadas, relatórios públicos de risco | Moderação, bloqueio de segredos, strikes, `safety_identifier`, anti-injeção |
 | Tentativa sem custo | Regenerar, editar, ramificar, parar | Regenerar, ramificar, editar noutro ramo, Parar (cancela e devolve o texto) |
 | Posicionamento estreito | O Claude cresceu em código e análise antes de ser generalista | Forja e segurança de código, com ponte no chat para a auditoria VibeGuard |
