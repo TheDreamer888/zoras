@@ -1,6 +1,5 @@
-import { pathToFileURL } from "node:url";
-const root = "C:/Users/User/.copilot/repos/copilot-worktrees/zoras/thedreamer888-supreme-winner/";
-const load = (f) => import(pathToFileURL(root + "functions/api/" + f).href);
+const root = new URL("../", import.meta.url).href;
+const load = (f) => import(root + "functions/api/" + f);
 const chat = await load("chat.js"), translate = await load("translate.js"), transcribe = await load("transcribe.js"), lead = await load("lead.js");
 
 const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; };

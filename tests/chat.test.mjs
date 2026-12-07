@@ -1,6 +1,5 @@
-import { pathToFileURL } from "node:url";
-const root = "C:/Users/User/.copilot/repos/copilot-worktrees/zoras/thedreamer888-supreme-winner/";
-const { onRequestPost } = await import(pathToFileURL(root + "functions/api/chat.js").href);
+const root = new URL("../", import.meta.url).href;
+const { onRequestPost } = await import(root + "functions/api/chat.js");
 
 const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, m }; };
 let calls, flagWhen, failProviders, replyText, streamChunks = ["Olá ", "mun", "do"];
