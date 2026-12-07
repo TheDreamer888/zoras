@@ -1,0 +1,11 @@
+# Páginas removidas na reformulação para SaaS de IA (301 permanente)
+/lancamento /chat.html 301
+/lancamento.html /chat.html 301
+/vibeguard / 301
+/vibeguard.html / 301
+/zapagent / 301
+/zapagent.html / 301
+/5-falhas-apps-ia /chat.html?modo=codigo 301
+/5-falhas-apps-ia.html /chat.html?modo=codigo 301
+/termux / 301
+/termux/* / 301

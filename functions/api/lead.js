@@ -1,17 +1,23 @@
 // POST /api/lead: guarda um pedido do formulário de contacto na D1 (binding LEADS).
 // Sem o binding responde 503 e o app.js volta ao método antigo (copiar e enviar por email).
+import { json, originOk, identify, limited, readJson } from "../_lib/guard.js";
+
+const RATE_LIMIT = 5; // pedidos por utilizador e por minuto
 const SERVICES = ["pro", "team", "api", "empresas", "outro"];
 
-function bad(status, error) {
-  return Response.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } });
-}
+const bad = (status, error) => json(status, { ok: false, error });
 
 export async function onRequestPost({ request, env }) {
+  if (!originOk(request)) return bad(403, "origem");
   if (!env.LEADS) return bad(503, "indisponivel");
   if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return bad(415, "formato");
 
-  let d;
-  try { d = await request.json(); } catch { return bad(400, "json"); }
+  const id = await identify(request, env);
+  if (id.fail) return id.fail;
+  if (await limited(env, id.uid, "lead", RATE_LIMIT)) return bad(429, "limite");
+  const body = await readJson(request, 20000);
+  if (body.fail) return body.fail;
+  const d = body.data;
   if (d.website) return Response.json({ ok: true }); // campo-isco: só os robôs o preenchem
 
   const name = String(d.name || "").trim().slice(0, 120);

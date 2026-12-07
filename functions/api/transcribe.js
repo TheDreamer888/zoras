@@ -1,7 +1,7 @@
 // POST /api/transcribe: voz para texto com a API de transcrição da OpenAI (multipart: audio + terms).
 // Usa OPENAI_API_KEY. Modelo por omissão gpt-transcribe (aceita "keywords" para nomes próprios);
 // OPENAI_TRANSCRIBE_MODEL troca-o (os outros modelos recebem os nomes no "prompt"). O áudio não é guardado.
-import { json, originOk, userId, limited } from "../_lib/guard.js";
+import { json, originOk, identify, limited, readBody } from "../_lib/guard.js";
 import { LANGS, langOf } from "../_lib/langs.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
@@ -29,13 +29,15 @@ export async function onRequestPost({ request, env }) {
   if (!originOk(request)) return json(403, { ok: false, error: "origem" });
   if (!env.OPENAI_API_KEY) return json(503, { ok: false, error: "indisponivel" });
   if (!(request.headers.get("Content-Type") || "").startsWith("multipart/form-data")) return json(415, { ok: false, error: "formato" });
-  if (Number(request.headers.get("Content-Length") || 0) > MAX_BYTES + 20000) return json(413, { ok: false, error: "tamanho" });
+  const id = await identify(request, env);
+  if (id.fail) return id.fail;
+  if (await limited(env, id.uid, "voz", RATE_LIMIT)) return json(429, { ok: false, error: "limite" });
 
-  const uid = await userId(request, env);
-  if (await limited(env, uid, "voz", RATE_LIMIT)) return json(429, { ok: false, error: "limite" });
-
+  // Corpo lido com limite real (também sem Content-Length) antes de o interpretar como formulário.
+  const buf = await readBody(request, MAX_BYTES + 20000);
+  if (!buf) return json(413, { ok: false, error: "tamanho" });
   let form;
-  try { form = await request.formData(); } catch { return json(400, { ok: false, error: "formato" }); }
+  try { form = await new Response(buf, { headers: { "Content-Type": request.headers.get("Content-Type") } }).formData(); } catch { return json(400, { ok: false, error: "formato" }); }
   const audio = form.get("audio");
   if (!audio || typeof audio === "string" || !audio.size) return json(422, { ok: false, error: "audio" });
   if (audio.size > MAX_BYTES) return json(413, { ok: false, error: "tamanho" });

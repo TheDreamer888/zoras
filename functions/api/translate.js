@@ -2,7 +2,7 @@
 // Fornecedores, por ordem: DeepL (DEEPL_API_KEY), Google Cloud Translation (GOOGLE_TRANSLATE_API_KEY) e,
 // se nenhum estiver configurado, um modelo de IA já usado no chat (ANTHROPIC/OPENAI/GEMINI). As chaves vivem só no servidor.
 // Sem nenhum fornecedor responde 503 "indisponivel" e o site mostra o inglês.
-import { json, originOk, userId, limited } from "../_lib/guard.js";
+import { json, originOk, identify, limited, readJson } from "../_lib/guard.js";
 import { LANGS, langOf } from "../_lib/langs.js";
 
 const RATE_LIMIT = 8; // pedidos por utilizador e por minuto
@@ -71,10 +71,11 @@ async function llm(env, lang, strings) {
 export async function onRequestPost({ request, env }) {
   if (!originOk(request)) return json(403, { ok: false, error: "origem" });
   if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return json(415, { ok: false, error: "formato" });
-  if (Number(request.headers.get("Content-Length") || 0) > 60000) return json(413, { ok: false, error: "tamanho" });
-
-  let d;
-  try { d = await request.json(); } catch { return json(400, { ok: false, error: "json" }); }
+  const id = await identify(request, env);
+  if (id.fail) return id.fail;
+  const body = await readJson(request, 60000);
+  if (body.fail) return body.fail;
+  const d = body.data;
   const lang = langOf(d.lang);
   if (!lang || lang === "en") return json(422, { ok: false, error: "idioma" });
   if (!Array.isArray(d.strings) || !d.strings.length || d.strings.length > MAX_STRINGS) return json(422, { ok: false, error: "textos" });
@@ -88,7 +89,7 @@ export async function onRequestPost({ request, env }) {
   if (env.ANTHROPIC_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY) providers.push(["ia", llm]);
   if (!providers.length) return json(503, { ok: false, error: "indisponivel" });
 
-  const uid = await userId(request, env);
+  const uid = id.uid;
   if (await limited(env, uid, "trad", RATE_LIMIT)) return json(429, { ok: false, error: "limite" });
 
   for (const [name, fn] of providers) {

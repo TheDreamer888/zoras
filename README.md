@@ -63,7 +63,8 @@ node tests/api.test.mjs
 - **Chat**: o texto vem de `i18n/<código>.json` (português é o texto original; os outros 10 foram escritos à mão pela assistente, convém uma revisão por falantes nativos). As assistentes **respondem no idioma em que escreves**, qualquer que seja, e a voz usa o idioma da interface como dica.
 - **Página inicial**: PT e EN são estáticos. Nos outros idiomas o texto passa por `POST /api/translate` e fica guardado no browser. Sem nenhum fornecedor configurado, mostra-se inglês com um aviso.
 - **Páginas de preços, API, empresas e contacto**: PT e EN estáticos, restantes idiomas pela mesma tradução da página inicial. `<title>` e metadados ficam só em português.
-- **Chaves, só no servidor** (Cloudflare Pages > Settings > Variables, como segredos): `DEEPL_API_KEY` (as chaves gratuitas acabam em `:fx`; sem hindi), `GOOGLE_TRANSLATE_API_KEY`, e para o chat e o último recurso da tradução `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`. Ordem da tradução: DeepL, Google, modelo de IA. Cada pedido tem validação, verificação de origem e limite por minuto (KV `RATE`).
+- **Chaves, só no servidor** (Cloudflare Pages > Settings > Variables, como segredos): `DEEPL_API_KEY` (as chaves gratuitas acabam em `:fx`; sem hindi), `GOOGLE_TRANSLATE_API_KEY`, e para o chat e o último recurso da tradução `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`. Ordem da tradução: DeepL, Google, modelo de IA. Cada pedido tem validação, verificação de origem e limite por minuto.
+- **KV `RATE` obrigatório** (binding no projeto Pages): `/api/chat`, `/api/translate`, `/api/transcribe` e `/api/lead` guardam aí os contadores por minuto. Sem o binding respondem **503** (falham fechadas, nunca sem limite). Pedidos de browser têm de trazer um Origin válido (zorastech.com, ou localhost em desenvolvimento), senão 403; sem CF-Connecting-IP respondem 400 (não há identificador partilhado). O corpo é lido com limite real de tamanho (413 se exceder, mesmo em chunked): 200 KB no chat, 60 KB na tradução, 20 KB no contacto e ~5 MB no áudio.
 - Não há chaves no cliente nem no repositório. Os testes usam fornecedores simulados: o comportamento com chaves reais ainda tem de ser confirmado após configurar as variáveis.
 
 ## API pública e planos
@@ -74,6 +75,8 @@ node tests/api.test.mjs
 - Formulário `/contacto.html` → `POST /api/lead` → D1 (binding `LEADS`, esquema em `schema.sql`; interesses: `pro`, `team`, `api`, `empresas`, `outro`). Sem o binding, o site propõe copiar a mensagem para email.
 - **Ainda não existe**: contas de utilizador, pagamentos e subscrições. Pro e Team são lista de espera e os preços em `precos.html` são previstos; a API em beta tem chaves emitidas à mão.
 - Escolha de modelo por assistente: `ANTHROPIC_MODEL_CODIGO`, `OPENAI_MODEL_MERCADO`, etc. (ver `CRESCIMENTO.md`).
+- **Redirecionamentos**: o ficheiro `_redirects` envia com 301 as páginas antigas (`/lancamento`, `/vibeguard`, `/zapagent`, `/5-falhas-apps-ia`, `/termux/*`) para o chat ou a página inicial.
+
 ## Publicar
 
 `git push` na branch `main`. As Cloudflare Pages publicam sozinhas.
