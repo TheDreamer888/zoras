@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contacto — ZoraS</title>
+<meta name="description" content="Fala com a ZoraS: lista de espera Pro e Team, pedido de chave de API ou proposta para empresas. Respondemos em 24 horas úteis.">
+<meta name="theme-color" content="#1A5C7A">
+<link rel="canonical" href="https://zorastech.com/contacto.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZoraS">
+<meta property="og:title" content="Contacto — ZoraS">
+<meta property="og:description" content="Lista de espera, chave de API ou proposta para empresas.">
+<meta property="og:url" content="https://zorastech.com/contacto.html">
+<meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-pt="Saltar para o conteúdo" data-en="Skip to content">Saltar para o conteúdo</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="/#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
+      <a href="/#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+    </nav>
+    <div class="lang">
+      <select id="lang-select" aria-label="Idioma / Language"></select>
+    </div>
+    <a class="btn sm" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a>
+  </div>
+</header>
+<p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
+
+<main id="main">
+  <section id="contacto" class="contact">
+    <div class="wrap band contact-grid">
+      <div>
+        <span class="eyebrow" data-pt="Contacto" data-en="Contact">Contacto</span>
+        <h1 class="sec-title"
+            data-pt="Diz o que precisas." data-en="Tell us what you need.">Diz o que precisas.</h1>
+        <p class="lede sec-lede"
+           data-pt="Lista de espera Pro ou Team, pedido de chave de API, proposta para empresas ou outra dúvida. Respondemos em 24 horas úteis."
+           data-en="Pro or Team waitlist, API key request, enterprise proposal or any other question. We reply within 24 business hours.">Lista de espera Pro ou Team, pedido de chave de API, proposta para empresas ou outra dúvida. Respondemos em 24 horas úteis.</p>
+
+        <div class="direct">
+          <div class="direct-row">
+            <span class="lbl">Email</span>
+            <span class="val" id="email-val">c792389@gmail.com</span>
+            <button type="button" class="copy" id="copy-email" data-pt="Copiar" data-en="Copy">Copiar</button>
+          </div>
+          <div class="direct-row">
+            <span class="lbl" data-pt="Base" data-en="Based in">Base</span>
+            <span class="val">Lisboa, Portugal · UTC+00/+01</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="lead-form" novalidate>
+        <div class="field">
+          <label for="f-name" data-pt="Nome" data-en="Name">Nome</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required
+                 data-pt-ph="O teu nome" data-en-ph="Your name" placeholder="O teu nome">
+        </div>
+        <div class="field">
+          <label for="f-email" data-pt="Email" data-en="Email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required
+                 data-pt-ph="para onde respondemos" data-en-ph="where we should reply" placeholder="para onde respondemos">
+        </div>
+        <div class="field">
+          <label for="f-service" data-pt="Interesse" data-en="Interest">Interesse</label>
+          <select id="f-service" name="service">
+            <option value="pro" data-pt="Pro — lista de espera" data-en="Pro — waitlist">Pro — lista de espera</option>
+            <option value="team" data-pt="Team — lista de espera" data-en="Team — waitlist">Team — lista de espera</option>
+            <option value="api" data-pt="API — pedir chave" data-en="API — request a key">API — pedir chave</option>
+            <option value="empresas" data-pt="Empresas" data-en="Enterprise">Empresas</option>
+            <option value="outro" data-pt="Outro assunto" data-en="Something else">Outro assunto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg" data-pt="Mensagem" data-en="Message">Mensagem</label>
+          <textarea id="f-msg" name="message" required
+                    data-pt-ph="Conta-nos o que queres fazer e o volume previsto, se for para a API."
+                    data-en-ph="Tell us what you want to do and the expected volume, if it's for the API."
+                    placeholder="Conta-nos o que queres fazer e o volume previsto, se for para a API."></textarea>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="f-website">Website</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="btn" type="submit" id="f-submit" data-pt="Enviar pedido" data-en="Send request">Enviar pedido</button>
+        <p class="status" id="f-status" role="status" aria-live="polite" hidden></p>
+
+        <div class="field" id="f-out-wrap" hidden>
+          <label for="f-out" data-pt="Mensagem pronta" data-en="Message ready">Mensagem pronta</label>
+          <textarea id="f-out" readonly rows="9"></textarea>
+          <button type="button" class="copy copy-start" id="copy-msg"
+                  data-pt="Copiar mensagem" data-en="Copy message">Copiar mensagem</button>
+        </div>
+
+        <p class="form-note" id="f-note"
+           data-pt="Os teus dados são usados apenas para responder a este pedido."
+           data-en="Your details are used only to answer this request.">Os teus dados são usados apenas para responder a este pedido.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
+    <nav class="foot-links" aria-label="Rodapé">
+      <a href="/chat.html" data-pt="Chat" data-en="Chat">Chat</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+      <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+  </div>
+</footer>
+<script src="/i18n.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>API — ZoraS</title>
+<meta name="description" content="API da ZoraS: um endpoint HTTP para os assistentes de IA, com chave própria, streaming e limite de pedidos por chave.">
+<meta name="theme-color" content="#1A5C7A">
+<link rel="canonical" href="https://zorastech.com/api.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZoraS">
+<meta property="og:title" content="API — ZoraS">
+<meta property="og:description" content="Um endpoint HTTP para os assistentes de IA da ZoraS.">
+<meta property="og:url" content="https://zorastech.com/api.html">
+<meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-pt="Saltar para o conteúdo" data-en="Skip to content">Saltar para o conteúdo</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="/#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
+      <a href="/#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html" aria-current="page">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+    </nav>
+    <div class="lang">
+      <select id="lang-select" aria-label="Idioma / Language"></select>
+    </div>
+    <a class="btn sm" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a>
+  </div>
+</header>
+<p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">API · beta</span>
+    <h1 data-pt="Os assistentes da ZoraS, por HTTP." data-en="ZoraS assistants, over HTTP.">Os assistentes da ZoraS, por HTTP.</h1>
+    <p class="lede" data-pt="Um endpoint, uma chave e os mesmos modelos do chat, com recurso automático entre fornecedores. Chama-o a partir do teu servidor: a chave nunca deve ir para o navegador." data-en="One endpoint, one key and the same models as the chat, with automatic fallback between providers. Call it from your server: the key must never go to the browser.">Um endpoint, uma chave e os mesmos modelos do chat, com recurso automático entre fornecedores. Chama-o a partir do teu servidor: a chave nunca deve ir para o navegador.</p>
+    <p class="hero-actions"><a class="btn" href="/contacto.html?s=api" data-pt="Pedir uma chave" data-en="Request a key">Pedir uma chave</a></p>
+  </div>
+
+  <section>
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="Começar" data-en="Get started">Começar</span><h2 class="sec-title" data-pt="Três passos." data-en="Three steps.">Três passos.</h2></div>
+      <ol class="steps">
+        <li><strong data-pt="Pede uma chave" data-en="Request a key">Pede uma chave</strong><p data-pt="Envia o pedido no formulário. A chave começa por zs_ e é-te entregue uma só vez." data-en="Send the request through the form. The key starts with zs_ and is handed to you once.">Envia o pedido no formulário. A chave começa por zs_ e é-te entregue uma só vez.</p></li>
+        <li><strong data-pt="Guarda-a no servidor" data-en="Keep it on your server">Guarda-a no servidor</strong><p data-pt="Usa uma variável de ambiente. Nunca a ponhas em código de navegador ou em repositórios públicos." data-en="Use an environment variable. Never put it in browser code or public repositories.">Usa uma variável de ambiente. Nunca a ponhas em código de navegador ou em repositórios públicos.</p></li>
+        <li><strong data-pt="Faz o pedido" data-en="Make a request">Faz o pedido</strong><p data-pt="POST em JSON para /api/v1/chat com o cabeçalho Authorization." data-en="JSON POST to /api/v1/chat with the Authorization header.">POST em JSON para /api/v1/chat com o cabeçalho Authorization.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="Referência" data-en="Reference">Referência</span><h2 class="sec-title"><code class="inl">POST /api/v1/chat</code></h2></div>
+
+      <span class="code-label">curl</span>
+      <pre class="code"><code>curl https://zorastech.com/api/v1/chat \
+  -H "Authorization: Bearer $ZORAS_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mode": "codigo",
+    "lang": "pt",
+    "messages": [
+      {"role": "user", "content": "Explica o que é um JWT em duas frases."}
+    ]
+  }'</code></pre>
+
+      <span class="code-label">Node.js</span>
+      <pre class="code"><code>const r = await fetch("https://zorastech.com/api/v1/chat", {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${process.env.ZORAS_KEY}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    mode: "geral",
+    messages: [{ role: "user", content: "Olá!" }]
+  })
+});
+const data = await r.json();
+console.log(data.reply);</code></pre>
+
+      <span class="code-label" data-pt="Resposta" data-en="Response">Resposta</span>
+      <pre class="code"><code>{ "ok": true, "reply": "…", "provider": "anthropic" }</code></pre>
+
+      <div class="sec-head mt"><h3 data-pt="Corpo do pedido" data-en="Request body">Corpo do pedido</h3></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th data-pt="Campo" data-en="Field">Campo</th><th data-pt="Tipo" data-en="Type">Tipo</th><th data-pt="Descrição" data-en="Description">Descrição</th></tr></thead>
+        <tbody>
+          <tr><td><code>messages</code></td><td>array</td><td data-pt="Obrigatório. Até 30 mensagens com role user ou assistant e content de texto (máx. 8000 caracteres cada). A última tem de ser do utilizador." data-en="Required. Up to 30 messages with role user or assistant and text content (max 8000 characters each). The last one must be from the user.">Obrigatório. Até 30 mensagens com role user ou assistant e content de texto (máx. 8000 caracteres cada). A última tem de ser do utilizador.</td></tr>
+          <tr><td><code>mode</code></td><td>string</td><td data-pt="Assistente: geral (Zora, por omissão), codigo (Forja), mercado (Bússola) ou opiniao (Atena)." data-en="Assistant: geral (Zora, default), codigo (Forja), mercado (Bússola) or opiniao (Atena).">Assistente: geral (Zora, por omissão), codigo (Forja), mercado (Bússola) ou opiniao (Atena).</td></tr>
+          <tr><td><code>lang</code></td><td>string</td><td data-pt="Opcional. Idioma preferido (pt, en, es, fr, de, it, ar, zh, ja, hi, ru). A IA responde sempre no idioma da última mensagem." data-en="Optional. Preferred language (pt, en, es, fr, de, it, ar, zh, ja, hi, ru). The AI always answers in the language of the last message.">Opcional. Idioma preferido (pt, en, es, fr, de, it, ar, zh, ja, hi, ru). A IA responde sempre no idioma da última mensagem.</td></tr>
+          <tr><td><code>stream</code></td><td>boolean</td><td data-pt="Se true, a resposta chega em NDJSON, por partes." data-en="If true, the reply arrives as NDJSON, in chunks.">Se true, a resposta chega em NDJSON, por partes.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="sec-head mt"><h3 data-pt="Erros" data-en="Errors">Erros</h3></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>HTTP</th><th data-pt="Significado" data-en="Meaning">Significado</th></tr></thead>
+        <tbody>
+          <tr><td><code>401</code></td><td data-pt="Chave em falta, inválida ou revogada." data-en="Key missing, invalid or revoked.">Chave em falta, inválida ou revogada.</td></tr>
+          <tr><td><code>413 · 415</code></td><td data-pt="Pedido demasiado grande ou sem Content-Type: application/json." data-en="Request too large, or missing Content-Type: application/json.">Pedido demasiado grande ou sem Content-Type: application/json.</td></tr>
+          <tr><td><code>422</code></td><td data-pt="Mensagens inválidas, ou conteúdo recusado (segredos colados no texto ou moderação)." data-en="Invalid messages, or content refused (secrets pasted in the text, or moderation).">Mensagens inválidas, ou conteúdo recusado (segredos colados no texto ou moderação).</td></tr>
+          <tr><td><code>429</code></td><td data-pt="Limite de pedidos por minuto da tua chave excedido. Tenta de novo daqui a um minuto." data-en="Your key's per-minute request limit was exceeded. Try again in a minute.">Limite de pedidos por minuto da tua chave excedido. Tenta de novo daqui a um minuto.</td></tr>
+          <tr><td><code>502</code></td><td data-pt="Todos os fornecedores de IA falharam. Repete o pedido." data-en="All AI providers failed. Retry the request.">Todos os fornecedores de IA falharam. Repete o pedido.</td></tr>
+          <tr><td><code>503</code></td><td data-pt="Serviço temporariamente indisponível." data-en="Service temporarily unavailable.">Serviço temporariamente indisponível.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" data-pt="A API não aceita pedidos feitos a partir de navegadores (não há CORS) e as chaves podem ser revogadas a qualquer momento. Em beta: o formato pode evoluir, e avisamos antes de mudar o que já usas." data-en="The API doesn't accept requests from browsers (no CORS) and keys can be revoked at any time. In beta: the format may evolve, and we'll tell you before changing anything you already use.">A API não aceita pedidos feitos a partir de navegadores (não há CORS) e as chaves podem ser revogadas a qualquer momento. Em beta: o formato pode evoluir, e avisamos antes de mudar o que já usas.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
+    <nav class="foot-links" aria-label="Rodapé">
+      <a href="/chat.html" data-pt="Chat" data-en="Chat">Chat</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+      <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+  </div>
+</footer>
+<script src="/i18n.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

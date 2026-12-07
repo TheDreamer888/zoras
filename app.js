@@ -1,47 +1,30 @@
 (function () {
   "use strict";
 
-  /* ---------- language ---------- */
-  var LANG_KEY = "zoras.lang";
-  var btnPt = document.getElementById("btn-pt");
-  var btnEn = document.getElementById("btn-en");
+  /* ---------- language (i18n.js trata do seletor, da deteção, do RTL e das traduções) ---------- */
+  function isEnglish() { return window.ZI18N ? window.ZI18N.lang() !== "pt" : false; }
 
-  function applyLang(lang) {
-    var isEn = lang === "en";
-    document.querySelectorAll("[data-pt]").forEach(function (el) {
-      var next = isEn ? el.getAttribute("data-en") : el.getAttribute("data-pt");
-      if (next) { el.textContent = next; }
+  /* ---------- caixa da homepage: abre o chat com o texto preenchido (sem enviar) ---------- */
+  var heroForm = document.getElementById("hero-prompt");
+  var heroQ = document.getElementById("hero-q");
+  if (heroForm && heroQ) {
+    var goChat = function () {
+      var q = heroQ.value.trim().slice(0, 2000);
+      location.href = "/chat.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+    };
+    heroForm.addEventListener("submit", function (ev) { ev.preventDefault(); goChat(); });
+    heroQ.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); goChat(); }
     });
-    document.querySelectorAll("[data-pt-ph]").forEach(function (el) {
-      var next = isEn ? el.getAttribute("data-en-ph") : el.getAttribute("data-pt-ph");
-      if (next) { el.setAttribute("placeholder", next); }
-    });
-    btnPt.setAttribute("aria-pressed", String(!isEn));
-    btnEn.setAttribute("aria-pressed", String(isEn));
-    document.documentElement.setAttribute("lang", isEn ? "en" : "pt");
-    try { localStorage.setItem(LANG_KEY, isEn ? "en" : "pt"); } catch (e) { /* storage blocked */ }
   }
-
-  btnPt.addEventListener("click", function () { applyLang("pt"); });
-  btnEn.addEventListener("click", function () { applyLang("en"); });
-
-  var startLang = "pt";
-  try {
-    var saved = localStorage.getItem(LANG_KEY);
-    if (saved === "pt" || saved === "en") { startLang = saved; }
-    else if ((navigator.language || "").slice(0, 2).toLowerCase() !== "pt") { startLang = "en"; }
-  } catch (e) {
-    if ((navigator.language || "").slice(0, 2).toLowerCase() !== "pt") { startLang = "en"; }
-  }
-  applyLang(startLang);
 
   /* ---------- copy email ---------- */
   var copyBtn = document.getElementById("copy-email");
   var emailVal = document.getElementById("email-val");
-  copyBtn.addEventListener("click", function () {
+  if (copyBtn && emailVal) copyBtn.addEventListener("click", function () {
     var text = emailVal.textContent.trim();
     var done = function () {
-      var isEn = btnEn.getAttribute("aria-pressed") === "true";
+      var isEn = isEnglish();
       copyBtn.textContent = isEn ? "Copied" : "Copiado";
       setTimeout(function () {
         copyBtn.textContent = isEn ? "Copy" : "Copiar";
@@ -68,24 +51,20 @@
   var out = document.getElementById("f-out");
   var copyMsg = document.getElementById("copy-msg");
 
-  /* ?s=vibeguard|zapagent vindo das landing pages pre-seleciona o servico */
+  /* ?s=pro|team|api|empresas vindo das páginas de planos pré-seleciona o interesse */
   var pre = new URLSearchParams(location.search).get("s");
   var svcSel = document.getElementById("f-service");
-  if (pre && svcSel.querySelector('option[value="' + pre.replace(/[^a-z]/g, "") + '"]')) {
+  if (pre && svcSel && svcSel.querySelector('option[value="' + pre.replace(/[^a-z]/g, "") + '"]')) {
     svcSel.value = pre;
   }
 
   var SERVICE_LABEL = {
-    vibeguard: ["VibeGuard — auditoria de segurança", "VibeGuard — security audit"],
-    zapagent: ["ZapAgent — assistente de WhatsApp", "ZapAgent — WhatsApp assistant"],
-    faturai: ["FaturAI — faturas PDF para Excel", "FaturAI — PDF invoices to Excel"],
-    conformia: ["ConformIA — AI Act e RGPD", "ConformIA — AI Act and GDPR"],
-    tokengate: ["TokenGate — gateway de IA", "TokenGate — AI gateway"],
-    ambos: ["Mais do que um serviço", "More than one service"],
+    pro: ["Pro — lista de espera", "Pro — waitlist"],
+    team: ["Team — lista de espera", "Team — waitlist"],
+    api: ["API — pedir chave", "API — request a key"],
+    empresas: ["Empresas", "Enterprise"],
     outro: ["Outro assunto", "Something else"]
   };
-
-  function isEnglish() { return btnEn.getAttribute("aria-pressed") === "true"; }
 
   function say(kind, pt, en) {
     statusEl.className = "status" + (kind ? " " + kind : "");
@@ -93,7 +72,7 @@
     statusEl.hidden = false;
   }
 
-  form.addEventListener("submit", function (ev) {
+  if (form) form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var name = document.getElementById("f-name").value.trim();
     var email = document.getElementById("f-email").value.trim();
@@ -168,7 +147,7 @@
     }
   }
 
-  copyMsg.addEventListener("click", function () {
+  if (copyMsg) copyMsg.addEventListener("click", function () {
     var en = isEnglish();
     var done = function () {
       copyMsg.textContent = en ? "Copied" : "Copiado";
