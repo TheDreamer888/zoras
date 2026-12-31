@@ -80,6 +80,14 @@ Para o site abrir, o domínio só precisa de estar ligado ao projeto nas Cloudfl
 node --test tests/*.test.mjs
 ```
 
+Com a IA real, contra um site publicado (gasta cerca de 22 mensagens da quota do dia):
+
+```bash
+node avaliacao/avaliar.mjs https://zoras-teste.pages.dev
+```
+
+A 2026-12-31 acertou 21 de 22, sem falhas de segurança. Corre-a antes de publicar uma versão nova.
+
 As medidas de segurança e o que fazer num incidente estão em `SEGURANCA-IA.md`.
 
 ## Cuidado
