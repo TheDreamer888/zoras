@@ -13,6 +13,10 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | Tom | Nunca acusar, insultar, ironizar nem dar sermões, mesmo que a pessoa insulte. Os avisos do site seguem a mesma regra. | `SHARED`, `ERRORS` |
 | Correções | A IA refaz o raciocínio e pode discordar. A lição só vale se a pessoa a guardar, passa pelo filtro e nunca é regra. | `REFLECT`, `lessons` |
 | Plugins de rede | Endereços fixos, parâmetros validados, sem redirecionamentos, 6 segundos no máximo. Um plugin desligado não corre, mesmo que o modelo o peça. | `functions/_lib/tools.js` |
+| Ler páginas | Só endereços que a pessoa escreveu, só https público, 3 redirecionamentos no máximo. Um texto malicioso não consegue enviar dados num endereço inventado. | `pagina` |
+| Imagens criadas | Filtro próprio que fecha se falhar (nudez, menores, pessoas reais, marcas), 8 por dia, marca IPTC de conteúdo feito por IA nos JPEG. | `functions/_lib/imagem.js` |
+| Executar código | Iframe isolado, sem origem, sem rede; JavaScript num worker com 5 segundos. | `sandbox.html`, `_headers` |
+| Agentes e nomes | Mesmo estatuto das skills: passam pelo filtro e nunca mudam as regras. Em sofrimento ou perigo ficam de lado. | `agent`, `cleanName` |
 | Skills | Texto da pessoa: passa pelo filtro, vai entre aspas depois das regras e nunca as muda. Limite de 1500 caracteres. | `skill` |
 | Fontes | Só da Wikipédia, a pedido, tratadas como dados. | `cleanSources`, `wiki` |
 | Respostas perigosas | Verificadas no fim e trocadas por uma recusa. Em tempo real, o texto já pode ter sido visto antes da troca. | `flagged` |
@@ -30,6 +34,7 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | `@cf/google/gemma-4-26b-a4b-it` | conversa, imagens, filtros | Workers AI |
 | `@cf/openai/gpt-oss-120b` | Forja, segunda opinião | Workers AI |
 | `@cf/openai/whisper-large-v3-turbo` | voz para texto | Workers AI |
+| `@cf/black-forest-labs/flux-1-schnell` | criar imagens | Workers AI |
 | PDF.js 6.5.438 (Apache-2.0) | ler PDF no dispositivo | npm `pdfjs-dist`, em `vendor/pdfjs/` |
 | Hanken Grotesk (OFL) | letra | `fonts/` |
 

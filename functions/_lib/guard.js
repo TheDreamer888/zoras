@@ -8,7 +8,8 @@ export function originOk(request) {
   const origin = request.headers.get("Origin");
   if (!origin) return false;
   if (ORIGINS.includes(origin)) return true;
-  const host = new URL(request.url).hostname;
+  const here = new URL(request.url), host = here.hostname;
+  if (here.protocol === "https:" && origin === here.origin) return true; // a própria página (ex.: endereço de teste das Pages)
   return (host === "localhost" || host === "127.0.0.1") && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 
@@ -27,11 +28,11 @@ export async function identify(request, env) {
 }
 
 // Limite por minuto num namespace (ex.: "chat", "voz"). Sem o KV "RATE" nega (nunca desliga o limite).
-export async function limited(env, uid, scope, max) {
+export async function limited(env, uid, scope, max, span = 60000) {
   if (!env.RATE) return true;
-  const key = `r:${scope}:${uid}:${Math.floor(Date.now() / 60000)}`;
+  const key = `r:${scope}:${uid}:${Math.floor(Date.now() / span)}`;
   const n = parseInt((await env.RATE.get(key)) || "0", 10) + 1;
-  await env.RATE.put(key, String(n), { expirationTtl: 120 });
+  await env.RATE.put(key, String(n), { expirationTtl: Math.ceil(span / 1000) + 60 });
   return n > max;
 }
 

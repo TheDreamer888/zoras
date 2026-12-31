@@ -17,7 +17,8 @@ for (const m of /var ERRORS = \{([\s\S]*?)\n  \};/.exec(js)[1].matchAll(/^\s+([a
 for (const m of (pj + gj).matchAll(/\btr\("([a-z0-9_]+)",/gi)) keys.add(m[1]);
 for (const m of /var PLUGINS = \[([\s\S]*?)\n  \];/.exec(pj)[1].matchAll(/^\s+\["([a-z]+)"/gm)) for (const x of ["p", "d", "s"]) keys.add(`pn_${x}_${m[1]}`);
 for (const m of /var SKILLS = \[([\s\S]*?)\n  \];/.exec(pj)[1].matchAll(/^\s+\["([a-z]+)"/gm)) for (const x of ["k", "kd"]) keys.add(`pn_${x}_${m[1]}`);
-const PANEL = /^(pn|ch|tl)_|^st_(fx|wx|dns)$/; // painel: português e inglês; as outras línguas mostram o inglês
+for (const m of /var READY = \[([\s\S]*?)\n  \];/.exec(pj)[1].matchAll(/^\s+\["([a-z]+)"/gm)) for (const x of ["n", "d"]) keys.add(`ag_${x}_${m[1]}`);
+const PANEL = /^(pn|ch|tl|ag|im|run)_|^st_(fx|wx|dns|page|img)$|^hello_n$/; // painel: português e inglês; as outras línguas mostram o inglês
 for (const l of ["en", "es", "fr", "de", "it"]) { const d = JSON.parse(read(`i18n/${l}.json`)); const no = [...keys].filter((k) => !d[k] && (l === "en" || !PANEL.test(k))); t(`tradução completa: ${l}`, !no.length, no); }
 const pv = read("privacidade.html"), pvMiss = [...pv.matchAll(/(?:href|src)="\/([^"?#]+)/g)].map((m) => m[1]).filter((f) => !fs.existsSync(at(f)));
 t("página de privacidade: ligações certas e sem código inline", !pvMiss.length && !/ style="|<style|<script/.test(pv), pvMiss);

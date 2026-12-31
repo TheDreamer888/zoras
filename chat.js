@@ -25,14 +25,15 @@
   var input = document.getElementById("msg");
   var send = document.getElementById("send");
   var suggest = document.getElementById("suggest");
-  var modeBtns = document.querySelectorAll(".modes button");
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".modes button"));
   var state = { mode: "geral", current: null, convs: [] };
   var temp = false; // conversa temporária: nunca é guardada
   var picked = false; // a pessoa escolheu a assistente nesta conversa: não se muda sozinha
   var busy = false, aborter = null, stopped = false;
 
   var PREFS_KEY = "zoras.chat.prefs";
-  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true, auto: true, lessons: [], off: [], skills: [], length: "", warmth: "", emojis: null };
+  var COLORS = ["rosa", "verde", "azul", "ambar", "coral", "lilas"];
+  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true, auto: true, lessons: [], off: [], skills: [], length: "", warmth: "", emojis: null, names: {}, agents: [], agent: "", me: "", about: "" };
   var ALLOWED = {
     theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
     mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"],
@@ -50,6 +51,12 @@
     if (typeof s.emojis === "boolean") { p.emojis = s.emojis; }
     p.off = (Array.isArray(s.off) ? s.off : []).filter(function (x) { return typeof x === "string"; }).slice(0, 20);
     p.skills = (Array.isArray(s.skills) ? s.skills : []).filter(function (x) { return x && typeof x.name === "string" && typeof x.text === "string"; }).slice(0, 20).map(function (x) { return { name: x.name.slice(0, 60), text: x.text.slice(0, 1500) }; });
+    p.me = typeof s.me === "string" ? s.me.slice(0, 30) : ""; p.about = typeof s.about === "string" ? s.about.slice(0, 500) : ""; p.names = {};
+    ["all", "geral", "codigo", "mercado", "opiniao"].forEach(function (k) { if (s.names && typeof s.names[k] === "string" && s.names[k].trim()) { p.names[k] = s.names[k].trim().slice(0, 30); } });
+    p.agents = (Array.isArray(s.agents) ? s.agents : []).filter(function (a) { return a && /^[a-z0-9]{1,20}$/.test(a.id) && typeof a.name === "string" && typeof a.text === "string"; }).slice(0, 20).map(function (a) {
+      return { id: a.id, name: a.name.slice(0, 30), about: String(a.about || "").slice(0, 120), text: a.text.slice(0, 2000), color: COLORS.indexOf(a.color) >= 0 ? a.color : "rosa", base: ["geral", "codigo", "mercado", "opiniao"].indexOf(a.base) >= 0 ? a.base : "geral", starters: (Array.isArray(a.starters) ? a.starters : []).filter(function (x) { return typeof x === "string" && x; }).slice(0, 3).map(function (x) { return x.slice(0, 120); }), off: (Array.isArray(a.off) ? a.off : []).filter(function (x) { return typeof x === "string"; }) };
+    });
+    p.agent = p.agents.some(function (a) { return a.id === s.agent; }) ? s.agent : "";
     p.lessons = (Array.isArray(s.lessons) ? s.lessons : []).filter(function (x) { return typeof x === "string"; }).slice(-12);
     return p;
   }
@@ -117,6 +124,8 @@
     cp.addEventListener("click", function () {
       if (navigator.clipboard) { navigator.clipboard.writeText(code).then(function () { cp.textContent = tr("copied", "Copiado"); setTimeout(function () { cp.textContent = tr("copy", "Copiar"); }, 1500); }); }
     });
+    var kind = /^(js|javascript|mjs)$/i.test(lang) ? "js" : /^(html|svg)$/i.test(lang) ? "html" : "";
+    if (kind && prefs.off.indexOf("executar") < 0) { var rn = el("button", "copy", kind === "html" ? tr("run_see", "Pré-visualizar") : tr("run_go", "Executar")); rn.type = "button"; rn.addEventListener("click", function () { runCode(box, kind, code, rn); }); head.appendChild(rn); }
     head.appendChild(cp);
     var pre = el("pre"); pre.appendChild(el("code", null, code));
     box.appendChild(head); box.appendChild(pre);
@@ -187,7 +196,14 @@
     flush();
   }
 
-  function personaOf(mode) { return PERSONAS[mode] || PERSONAS.geral; }
+  // Uma assistente da casa (com o nome que a pessoa lhe deu) ou um agente criado por ela ("ag:<id>")
+  function agentOf(mode) { return /^ag:/.test(mode || "") ? prefs.agents.filter(function (a) { return "ag:" + a.id === mode; })[0] : null; }
+  function known(mode) { return !!(PERSONAS[mode] || agentOf(mode)); }
+  function personaOf(mode) {
+    var a = agentOf(mode), p = PERSONAS[mode] || PERSONAS.geral, k = PERSONAS[mode] ? mode : "geral", own = prefs.names[k] || prefs.names.all;
+    if (a) { return { name: a.name, hello: tr("hello_n", "Olá, eu sou {n}.", { n: a.name }), sub: a.about || tr("ag_sub", "Agente criado por ti."), own: true }; }
+    return own ? { name: own, hello: tr("hello_n", "Olá, eu sou {n}.", { n: own }), sub: p.sub, own: true } : p;
+  }
   // Desce com o texto só se o utilizador já estiver no fundo: não o arranca do que está a ler.
   function nearEnd() { return log.scrollHeight - log.scrollTop - log.clientHeight < 90; }
   // Só a última resposta se pode regenerar, comparar ou corrigir
@@ -197,6 +213,29 @@
     action(box, tr("copy", "Copiar"), function (b) {
       if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { b.textContent = tr("copied", "Copiado"); setTimeout(function () { b.textContent = tr("copy", "Copiar"); }, 1500); }); }
     });
+  }
+  // Imagens criadas pela IA: ficam só em memória, por isso há um botão para as guardar
+  var media = new WeakMap();
+  function picture(m) {
+    var f = el("figure", "made"), src = media.get(m);
+    if (!src) { f.appendChild(el("p", "form-note", tr("im_gone", "A imagem criada aqui não fica no histórico. Pede-a outra vez se precisares."))); return f; }
+    var im = el("img"); im.src = src; im.alt = tr("im_alt", "Imagem criada por IA"); f.appendChild(im);
+    var c = el("figcaption", null, tr("im_note", "Criada por IA. Não fica no histórico.")), a = el("a", "copy", tr("im_save", "Guardar imagem")); a.href = src; a.download = "zoras-ia." + (/^data:image\/png/.test(src) ? "png" : "jpg"); c.appendChild(a); f.appendChild(c);
+    return f;
+  }
+  // Correr código: num iframe isolado, sem rede e sem acesso ao chat
+  function runCode(box, kind, code, btn) {
+    var old = box.querySelector(".run"); if (old) { old.remove(); btn.textContent = kind === "html" ? tr("run_see", "Pré-visualizar") : tr("run_go", "Executar"); return; }
+    btn.textContent = tr("run_close", "Fechar");
+    var r = el("div", "run"), fr = el("iframe"), out = el("pre", "out"); fr.setAttribute("sandbox", "allow-scripts"); fr.title = tr("run_t", "Resultado do código"); fr.src = "/sandbox"; r.appendChild(fr);
+    if (kind !== "html") { fr.className = "hid"; out.setAttribute("role", "status"); r.appendChild(out); }
+    function got(e) {
+      if (e.source !== fr.contentWindow || !e.data || e.data.sandbox !== 1) { return; }
+      if (e.data.t === "ready") { fr.contentWindow.postMessage({ kind: kind, code: code }, "*"); if (kind === "html") { window.removeEventListener("message", got); } return; }
+      if (e.data.t === "end") { if (e.data.x === "tempo") { out.appendChild(el("span", "bad", tr("run_time", "Parei ao fim de 5 segundos."))); } else if (!out.textContent) { out.textContent = tr("run_none", "Terminou sem mostrar nada."); } window.removeEventListener("message", got); fr.remove(); return; }
+      out.appendChild(el("span", e.data.t === "error" ? "bad" : null, String(e.data.x).slice(0, 4000) + "\n"));
+    }
+    window.addEventListener("message", got); box.appendChild(r);
   }
   // Apoio em dois níveis. "apoio": a conversa vem primeiro e as linhas ficam num botão discreto. "perigo": ficam à vista.
   function helpCard(level) {
@@ -214,7 +253,7 @@
   }
   // De onde veio cada dado que não é do modelo
   function toolNames(list) {
-    var N = { calcular: tr("tl_calc", "calculadora"), datas: tr("tl_dates", "calendário"), contar: tr("tl_count", "contador"), cambio: tr("tl_fx", "câmbio: Frankfurter"), tempo: tr("tl_wx", "tempo: MET Norway"), dns: tr("tl_dns", "DNS: Cloudflare") };
+    var N = { calcular: tr("tl_calc", "calculadora"), datas: tr("tl_dates", "calendário"), contar: tr("tl_count", "contador"), cambio: tr("tl_fx", "câmbio: Frankfurter"), tempo: tr("tl_wx", "tempo: MET Norway"), dns: tr("tl_dns", "DNS: Cloudflare"), pagina: tr("tl_page", "página lida"), imagem: tr("tl_img", "imagem criada") };
     return list.map(function (x) { return N[x] || ""; }).filter(Boolean).join(", ");
   }
   var speaking = null;
@@ -257,6 +296,7 @@
       pair.appendChild(left); pair.appendChild(right); b.appendChild(pair);
     } else { b.appendChild(body); }
     if (m && m.sources && m.sources.length) { b.appendChild(sourceList(m.sources)); }
+    if (m && role === "assistant" && (media.has(m) || m.media)) { b.appendChild(picture(m)); }
     if (m && m.support) { b.appendChild(helpCard(m.support)); }
     if (m && m.lesson) { b.appendChild(lessonCard(m)); }
     if (!isError && m) {
@@ -337,6 +377,8 @@
     var hist = c.messages.slice(0, c.messages.indexOf(m));
     post({ mode: m.mode || c.mode, alt: true, messages: hist }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "rede" }; }).then(function (d) {
       setBusy(false);
+      if (d.media && d.media.length && !made) { made = d.media[0]; }
+      if (d.ok && !d.reply && made) { d.reply = tr("im_done", "Aqui está a imagem."); }
       if (d.ok && d.reply) { m.alt = { content: d.reply, model: d.model || "" }; persist(); if (c.id === state.current) { showCurrent(); } return; }
       btn.disabled = false; btn.textContent = tr("compare", "Comparar com outro modelo");
       if (c.id === state.current) { addBubble("assistant", errText(d.error), true); }
@@ -440,41 +482,55 @@
   document.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) { addFiles(e.dataTransfer.files); } });
 
   function post(p, signal) {
+    var ag = agentOf(p.mode);
     var wire = p.messages.slice(-30).map(function (m) { return { role: m.role, content: m.content }; });
     return fetch("/api/chat", {
       method: "POST", signal: signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons, off: prefs.off, length: prefs.length, warmth: prefs.warmth, emojis: prefs.emojis === null ? undefined : prefs.emojis }, skill: p.skill })
+      body: JSON.stringify({ mode: ag ? ag.base : p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons, off: ag ? prefs.off.concat(ag.off) : prefs.off, length: prefs.length, warmth: prefs.warmth, emojis: prefs.emojis === null ? undefined : prefs.emojis, names: prefs.names, me: prefs.me, about: prefs.about }, skill: p.skill, agent: ag ? { name: ag.name, text: ag.text } : undefined })
     });
   }
 
   function setMode(m) {
     state.mode = m;
-    document.documentElement.setAttribute("data-mode", PERSONAS[m] ? m : "geral"); // a cor da luz
+    document.documentElement.setAttribute("data-mode", agentOf(m) ? agentOf(m).color : PERSONAS[m] ? m : "geral"); // a cor da luz
     var pr = personaOf(m);
     modeBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === m)); b.tabIndex = b.dataset.mode === m ? 0 : -1; });
-    heroTitle.textContent = tr("hello_" + m, pr.hello); heroSub.textContent = tr("sub_" + m, pr.sub);
-    input.placeholder = tr("ph_talk", "Fala com a {n}…", { n: pr.name });
+    heroTitle.textContent = pr.own ? pr.hello : tr("hello_" + m, pr.hello); heroSub.textContent = agentOf(m) ? pr.sub : tr("sub_" + m, pr.sub);
+    input.placeholder = pr.own ? tr("ag_ph", "Escreve a {n}…", { n: pr.name }) : tr("ph_talk", "Fala com a {n}…", { n: pr.name });
     input.setAttribute("aria-label", tr("aria_msgto", "Mensagem para {n}", { n: pr.name }));
     document.title = pr.name + " — ZoraS";
     suggest.textContent = "";
-    (SUGGESTIONS[m] || []).forEach(function (s0, i) {
-      var s = tr("sug_" + m + (i + 1), s0);
+    (agentOf(m) ? agentOf(m).starters : SUGGESTIONS[m] || []).forEach(function (s0, i) {
+      var s = agentOf(m) ? s0 : tr("sug_" + m + (i + 1), s0);
       var b = el("button", null, s); b.type = "button";
       b.addEventListener("click", function () { input.value = s; input.focus(); });
       suggest.appendChild(b);
     });
     persist();
   }
-  modeBtns.forEach(function (b, i) {
+  function bindMode(b) {
     b.addEventListener("click", function () { picked = true; setMode(b.dataset.mode); });
     b.addEventListener("keydown", function (e) { // setas, como em qualquer grupo de opções
       var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!d) { return; }
       e.preventDefault();
       if (document.documentElement.dir === "rtl" && /Left|Right/.test(e.key)) { d = -d; }
-      var n = modeBtns[(i + d + modeBtns.length) % modeBtns.length]; picked = true; setMode(n.dataset.mode); n.focus();
+      var i = modeBtns.indexOf(b), n = modeBtns[(i + d + modeBtns.length) % modeBtns.length]; picked = true; setMode(n.dataset.mode); n.focus();
     });
-  });
+  }
+  modeBtns.forEach(bindMode);
+  // Quinta bolinha: o agente da pessoa que está a uso
+  function drawAgent() {
+    var box = document.querySelector(".modes"), old = box.querySelector(".mine"), a = prefs.agents.filter(function (x) { return x.id === prefs.agent; })[0];
+    if (old) { modeBtns.splice(modeBtns.indexOf(old), 1); old.remove(); }
+    if (a) {
+      var b = el("button", "mine"), o = el("i", "orb c-" + a.color); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.mode = "ag:" + a.id; o.setAttribute("aria-hidden", "true"); b.appendChild(o); b.appendChild(el("span", null, a.name));
+      box.appendChild(b); modeBtns.push(b); bindMode(b);
+    }
+    modeBtns.forEach(function (b) { if (PERSONAS[b.dataset.mode]) { var n = personaOf(b.dataset.mode).name, twin = ["geral", "codigo", "mercado", "opiniao"].filter(function (k) { return personaOf(k).name === n; }).length > 1;
+        b.querySelector("span").textContent = twin ? tr("role_" + b.dataset.mode, PERSONAS[b.dataset.mode].role) : n; b.toggleAttribute("data-twin", twin); } // nomes iguais: mostra a especialidade
+       b.setAttribute("aria-checked", String(b.dataset.mode === state.mode)); b.tabIndex = b.dataset.mode === state.mode ? 0 : -1; });
+  }
 
   var ERRORS = {
     indisponivel: "O chat ainda não está configurado (faltam chaves de API no servidor).",
@@ -704,21 +760,21 @@
     var mode = state.mode;
     var doing = el("span", "doing"); wait.appendChild(doing); // o que está a acontecer, em palavras
     function status(t) { doing.textContent = t; }
-    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…"), cambio: tr("st_fx", "A ver o câmbio…"), tempo: tr("st_wx", "A ver a previsão…"), dns: tr("st_dns", "A consultar o DNS…") };
+    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…"), cambio: tr("st_fx", "A ver o câmbio…"), tempo: tr("st_wx", "A ver a previsão…"), dns: tr("st_dns", "A consultar o DNS…"), pagina: tr("st_page", "A ler a página…"), imagem: tr("st_img", "A criar a imagem…") };
     // A bolinha certa acende sozinha conforme o objetivo da mensagem
     function takeOver(m) {
-      if (!PERSONAS[m] || m === mode) { return; }
+      if (!PERSONAS[m] || m === mode || agentOf(mode)) { return; }
       mode = m; c.mode = m;
       wait.querySelector(".who").textContent = personaOf(m).name;
       if (c.id === state.current) { setMode(m); modeBtns.forEach(function (b) { b.classList.toggle("lit", b.dataset.mode === m); }); }
     }
-    var found = [];
+    var found = [], made = "";
 
     function handleJson(d) {
       wait.remove();
       if (d.mode) { takeOver(d.mode); }
       if (d.ok && d.reply) {
-        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (found.length) { got.sources = found.map(function (x) { return { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
+        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (found.length) { got.sources = found.map(function (x) { return { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
       else { c.messages.pop(); if (c.id === state.current) { var eb = addBubble("assistant", errText(d.error), true); if (d.support) { eb.appendChild(helpCard(d.support)); } } }
     }
 
@@ -741,14 +797,15 @@
       function onLine(l) {
         var m; try { m = JSON.parse(l); } catch (e) { return; }
         if (m.t === "s") { support = m.level || "perigo"; }
+        else if (m.t === "i") { made = String(m.src || ""); if (!/^data:image\/(jpeg|png);base64,/.test(made)) { made = ""; } }
         else if (m.t === "m") { takeOver(m.mode); }
-        else if (m.t === "w") { if (!live) { status(STEPS[m.x] || ""); } }
+        else if (m.t === "w") { if (live && m.x === "imagem") { var bz = live.querySelector(".who"); if (!bz.querySelector(".doing")) { bz.appendChild(el("span", "doing", STEPS.imagem)); } } if (!live) { status(STEPS[m.x] || ""); } }
         else if (m.t === "d" && typeof m.x === "string") {
           text += m.x;
           if (!live && c.id === state.current) { wait.remove(); live = addBubble("assistant", "", false, undefined, mode); liveBody = live.querySelector(".body"); if (support) { live.appendChild(helpCard(support)); } }
           if (!queued) { queued = true; requestAnimationFrame(paint); }
         } else if (m.t === "r" && typeof m.reply === "string") { end(true, m.reply); }
-        else if (m.t === "f") { end(!!text, text, m.model, m.tools); }
+        else if (m.t === "f") { end(!!text || !!made, text, m.model, m.tools); }
         else if (m.t === "e") { end(false); }
       }
       function pump() {
@@ -773,7 +830,7 @@
     if (cite && !opts.reflect) { status(tr("st_wiki", "A procurar na Wikipédia…")); first = findSources(c, aborter.signal); }
     first.then(function (src) {
       found = src; status(cite && !opts.reflect && !src.length ? tr("st_nowiki", "Não encontrei fontes. Respondo com o que sei…") : "");
-      return post({ mode: mode, auto: prefs.auto && !picked, skill: sent.skill, think: opts.think, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
+      return post({ mode: mode, auto: prefs.auto && !picked && !agentOf(mode), skill: sent.skill, think: opts.think, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
     }).then(function (r) {
       if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
       return r.json().catch(function () { return { ok: false }; }).then(handleJson);
@@ -858,7 +915,8 @@
     log.querySelectorAll(".bubble").forEach(function (b) { b.remove(); });
     var c = conv();
     setView(!!(c && c.messages.length));
-    if (c) { setMode(c.mode || state.mode); c.messages.forEach(function (m, i) { addBubble(m.role, m.content, false, i, m.mode || c.mode); }); }
+    if (c && agentOf(c.mode) && prefs.agent !== c.mode.slice(3)) { prefs.agent = c.mode.slice(3); savePrefs(); drawAgent(); }
+    if (c) { setMode(known(c.mode) ? c.mode : "geral"); c.messages.forEach(function (m, i) { addBubble(m.role, m.content, false, i, m.mode || c.mode); }); }
   }
   var tempBtn = document.getElementById("temp");
   function setTemp(on) {
@@ -881,7 +939,7 @@
     setTemp(false);
     state = { mode: "geral", current: null, convs: [] };
     try { localStorage.removeItem(KEY); localStorage.removeItem(TERMS_KEY); } catch (e) { /* ignora */ }
-    prefs.lessons = []; prefs.skills = []; savePrefs(); // as lições e as skills também são dados da pessoa
+    prefs.lessons = []; prefs.skills = []; prefs.agents = []; prefs.names = {}; prefs.agent = prefs.me = prefs.about = ""; drawAgent(); savePrefs(); // as lições e as skills também são dados da pessoa
     if (termsInput) { termsInput.value = ""; }
     showCurrent(); renderList(); setMode("geral");
   });
@@ -934,7 +992,7 @@
   dlg.addEventListener("close", function () { openBtn.focus(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) { dlg.close(); } });
   document.getElementById("reset-prefs").addEventListener("click", function () {
-    var kept = prefs.lessons, own = prefs.skills; prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; } prefs.lessons = kept; prefs.skills = own; prefs.off = [];
+    var kept = prefs.lessons, own = prefs.skills, kept2 = prefs.agents; prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; } prefs.lessons = kept; prefs.skills = own; prefs.off = []; prefs.names = {}; prefs.agents = kept2; drawAgent();
     savePrefs(); applyPrefs(); fillFields(); resetHooks.forEach(function (f) { f(); });
   });
   document.getElementById("export-all").addEventListener("click", function () {
@@ -948,9 +1006,15 @@
   window.ZChat = {
     el: el, tr: tr, prefs: function () { return prefs; }, save: savePrefs, openSettings: openSettings,
     convs: function () { return state.convs.filter(function (c) { return !c.temp; }); },
+    names: function (k) { return personaOf(k).name; }, colors: COLORS,
+    refresh: function () { drawAgent(); if (!known(state.mode)) { state.mode = "geral"; } setMode(state.mode); if (!busy) { showCurrent(); } },
+    useAgent: function (id) { if (busy) { return; } prefs.agent = id; savePrefs(); newConv(); drawAgent(); picked = true; setMode("ag:" + id); },
+    useMode: function (m) { if (busy) { return; } newConv(); picked = true; setMode(m); },
     setSkill: function (s) { skill = s; }, onNew: function (f) { newHooks.push(f); }, onSettings: function (f) { setHooks.push(f); }, onReset: function (f) { resetHooks.push(f); },
     ask: function (t) { if (busy) { return; } newConv(); ask({ role: "user", content: t }); }
   };
+  if (!known(state.mode)) { state.mode = "geral"; }
+  drawAgent();
   if (!state.current && !state.convs.length) { state.mode = prefs.mode; }
   setMode(state.mode);
   showCurrent();
@@ -959,6 +1023,7 @@
   // Ao mudar de idioma: volta a desenhar os textos criados por JavaScript (o resto é tratado em i18n.js).
   if (window.ZI18N) {
     window.ZI18N.onChange(function () {
+      drawAgent();
       if (busy) { setMode(state.mode); renderList(); return; }
       showCurrent(); setMode(state.mode); renderList();
       if (!listening && !transcribing) { setMic("idle"); }

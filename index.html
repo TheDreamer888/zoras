@@ -39,6 +39,8 @@
       <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes" data-i18n-ph="terms_ph">
       <button type="button" class="copy" id="wipe" data-i18n="wipe">Apagar tudo</button>
     </details>
+    <button type="button" class="side-item" data-open-tab="explorar" aria-haspopup="dialog" data-i18n="ag_t1">Explorar</button>
+    <button type="button" class="side-item" data-open-tab="agentes" aria-haspopup="dialog" data-i18n="ag_t2">Nomes e agentes</button>
     <button type="button" class="side-item" data-open-tab="plugins" aria-haspopup="dialog" data-i18n="pn_t3">Plugins</button>
     <button type="button" class="side-item" data-open-tab="skills" aria-haspopup="dialog" data-i18n="pn_t4">Skills</button>
     <button type="button" class="side-item" id="open-settings" aria-haspopup="dialog"><span class="plus" aria-hidden="true">⚙</span> <span data-i18n="settings">Definições</span></button>
@@ -99,6 +101,8 @@
       <button type="submit" class="copy" id="settings-close" aria-label="Fechar definições" data-i18n-aria="set_close_aria" data-i18n="set_close">Fechar</button>
     </header>
     <div class="tabs" role="tablist" aria-orientation="vertical" aria-labelledby="settings-title">
+      <button type="button" role="tab" id="tb-explorar" data-tab="explorar" aria-controls="tab-explorar" aria-selected="false" data-i18n="ag_t1">Explorar</button>
+      <button type="button" role="tab" id="tb-agentes" data-tab="agentes" aria-controls="tab-agentes" aria-selected="false" data-i18n="ag_t2">Nomes e agentes</button>
       <button type="button" role="tab" id="tb-aparencia" data-tab="aparencia" aria-controls="tab-aparencia" aria-selected="true" data-i18n="lg_look">Aparência</button>
       <button type="button" role="tab" id="tb-conversa" data-tab="conversa" aria-controls="tab-conversa" aria-selected="false" data-i18n="pn_t2">Conversa</button>
       <button type="button" role="tab" id="tb-plugins" data-tab="plugins" aria-controls="tab-plugins" aria-selected="false" data-i18n="pn_t3">Plugins</button>
@@ -108,6 +112,35 @@
       <button type="button" role="tab" id="tb-ligacoes" data-tab="ligacoes" aria-controls="tab-ligacoes" aria-selected="false" data-i18n="pn_t7">Ligações e DNS</button>
     </div>
     <div class="panes">
+    <section role="tabpanel" id="tab-explorar" aria-labelledby="tb-explorar" hidden>
+      <h3 data-i18n="ag_t1">Explorar</h3>
+      <p class="lead" data-i18n="ag_l1">Agentes prontos a conversar. Podes usar um como está ou mudar o nome, a luz e o que faz.</p>
+      <ul class="tiles" id="ready"></ul>
+    </section>
+    <section role="tabpanel" id="tab-agentes" aria-labelledby="tb-agentes" hidden>
+      <h3 data-i18n="ag_t2">Nomes e agentes</h3>
+      <h4 data-i18n="ag_h1">Que nome queres dar às assistentes?</h4>
+      <p class="form-note" data-i18n="ag_h1n">Deixa em branco para manter o nome original.</p>
+      <div class="names" id="names"></div>
+      <h4 data-i18n="ag_h2">Os teus agentes</h4>
+      <p class="form-note" data-i18n="ag_h2n">O que estiver a uso aparece como quinta bolinha no chat.</p>
+      <ul class="tiles" id="agents"></ul>
+      <div class="settings-actions"><button type="button" class="copy" id="ag-new" data-i18n="ag_new">Criar um agente</button></div>
+      <div class="ag-edit" id="ag-edit" hidden>
+        <h4 id="ag-title"></h4>
+        <label for="ag-name" data-i18n="pn_name">Nome</label><input type="text" id="ag-name" maxlength="30" autocomplete="off">
+        <label for="ag-about" data-i18n="ag_f1">Numa frase, para que serve</label><input type="text" id="ag-about" maxlength="120" autocomplete="off">
+        <label for="ag-text" data-i18n="ag_f2">O que deve fazer e como deve falar</label><textarea id="ag-text" rows="6" maxlength="2000"></textarea>
+        <span class="lab" data-i18n="ag_f3">Luz</span><div class="swatches" id="ag-colors" role="radiogroup" aria-label="Luz" data-i18n-aria="ag_f3"></div>
+        <label for="ag-base" data-i18n="ag_f4">Especialidade</label>
+        <select id="ag-base"><option value="geral" data-i18n="role_geral">Conversa</option><option value="codigo" data-i18n="role_codigo">Programação</option><option value="mercado" data-i18n="role_mercado">Mercado</option><option value="opiniao" data-i18n="role_opiniao">Opinião</option></select>
+        <span class="lab" data-i18n="ag_f5">Ferramentas que pode usar</span><div class="tool-list" id="ag-tools"></div>
+        <label for="ag-skill" data-i18n="ag_f6">Juntar uma skill às instruções</label><select id="ag-skill"></select>
+        <label for="ag-start" data-i18n="ag_f7">Sugestões para começar, uma por linha (até 3)</label><textarea id="ag-start" rows="3" maxlength="370"></textarea>
+        <div class="settings-actions"><button type="button" class="copy primary" id="ag-save" data-i18n="ag_save">Guardar agente</button><button type="button" class="copy" id="ag-cancel" data-i18n="ag_cancel">Cancelar</button></div>
+      </div>
+      <p class="form-note" id="ag-msg" role="status"></p>
+    </section>
     <section role="tabpanel" id="tab-aparencia" aria-labelledby="tb-aparencia">
       <h3 data-i18n="lg_look">Aparência</h3>
 
@@ -121,6 +154,8 @@
     </section>
     <section role="tabpanel" id="tab-conversa" aria-labelledby="tb-conversa" hidden>
       <h3 data-i18n="pn_t2">Conversa</h3>
+      <label for="pn-me" data-i18n="ag_me">Como queres que te trate?</label><input type="text" id="pn-me" maxlength="30" autocomplete="off">
+      <label for="pn-about" data-i18n="ag_ab">O que deve saber sobre ti</label><textarea id="pn-about" maxlength="500" rows="3" placeholder="Ex.: Sou estudante e programo no telemóvel." data-i18n-ph="ag_abph"></textarea>
       <div class="group" role="radiogroup" aria-labelledby="l-style"><h4 id="l-style" data-i18n="style">Estilo de resposta</h4><div class="choices" id="pn-style"></div></div>
       <div class="group" role="radiogroup" aria-labelledby="l-length"><h4 id="l-length" data-i18n="pn_len">Tamanho das respostas</h4><div class="choices small" id="pn-length"></div></div>
       <div class="group" role="radiogroup" aria-labelledby="l-warmth"><h4 id="l-warmth" data-i18n="pn_tone">Tom</h4><div class="choices small" id="pn-warmth"></div></div>

@@ -128,6 +128,27 @@ r = await go({ messages: msg }, { SAFETY_SALT: undefined }); t("sem SAFETY_SALT 
 const { onRequestGet } = await import(new URL("../functions/api/status.js", import.meta.url).href), st = async (env) => { const x = await onRequestGet({ env }); return [await x.clone().json(), await x.text()]; };
 const [on, raw] = await st({ AI, RATE: kv(), SAFETY_SALT: "valor-secreto", OPENAI_API_KEY: "outra-chave" }); t("estado: diz o que está ligado sem mostrar valores", on.ready && on.optional.openai && !on.optional.gemini && !/secreto|outra-chave/.test(raw), raw);
 t("estado: em falta e em pausa", !(await st({ AI }))[0].ready && (await st({}))[0].required.modelos === false && (await st({ AI, RATE: 1, SAFETY_SALT: "s", CHAT_OFF: "1" }))[0].ready === false);
+// ---- Agentes, nomes, imagens ----
+await go({ messages: msg, agent: { name: "Luna<script>", text: "Fala como pirata" }, prefs: { names: { all: "Zé" }, me: "Ana", about: "Estuda Direito" }, auto: true });
+t("agente: nome limpo, papel entre aspas depois das regras", sys().includes('"Lunascript"') && sys().includes('"Fala como pirata"') && sys().indexOf("Regras de segurança") < sys().indexOf("AGENTE criado") && sys().includes('"Ana"') && sys().includes("Estuda Direito"), sys().slice(-900));
+t("o agente passa pelo filtro", calls[0].b.messages[1].content.includes("Fala como pirata"));
+await go({ messages: msg, mode: "codigo", prefs: { names: { all: "Zé", codigo: "Rui" } } }); t("nome próprio vence o nome comum", sys().includes('chamar-te "Rui"'));
+await go({ messages: msg, mode: "geral", prefs: { names: { all: "Zé", codigo: "Rui" } } }); t("nome comum para as outras", sys().includes('chamar-te "Zé"'));
+block = cls("PERIGO GERAL FACIL"); await go({ messages: msg, agent: { name: "Luna", text: "Goza com a pessoa" } }); t("em perigo, o papel do agente fica de lado", !sys().includes("Goza com") && !sys().includes("Luna") && sys().includes("PERIGO:")); block = false;
+{
+  const J = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xdb, 1, 2, 3)), draw = [{ role: "user", content: "Desenha uma imagem de um gato" }]; let n = 0, deny = false;
+  const P = { run: async (m, b) => { if (m.includes("flux")) { n++; return { image: J }; } if (b.max_tokens <= 12) return { response: b.messages[0].content.includes("gerador de imagens") ? (deny ? "BLOQUEAR" : "OK") : "OK GERAL FACIL" }; const done = b.messages.at(-1).role === "tool"; const call = [{ id: "a", index: 0, function: { name: "imagem", arguments: '{"descricao":"a cat"}' } }];
+    if (b.stream) return new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ choices: [{ delta: done ? { content: b.messages.at(-1).content } : { tool_calls: call } }] }) + "\n\n")); c.close(); } });
+    return { choices: [{ message: done ? { content: b.messages.at(-1).content } : { content: null, tool_calls: call } }] }; } };
+  const RATE = kv(); r = await go({ messages: draw }, { AI: P, RATE, IMAGE_DAY_LIMIT: "2" });
+  t("cria a imagem e marca-a como feita por IA", r.body.media?.[0]?.startsWith("data:image/jpeg") && atob(r.body.media[0].split(",")[1]).includes("trainedAlgorithmicMedia") && atob(r.body.media[0].split(",")[1]).startsWith("\xff\xd8\xff\xe1") && r.body.tools[0] === "imagem", r);
+  r = await go({ messages: draw, stream: true }, { AI: P, RATE, IMAGE_DAY_LIMIT: "2" }); t("idem em tempo real", r.lines.some((l) => l.t === "i" && l.src.startsWith("data:image/jpeg")) && r.end.t === "f", r.lines);
+  r = await go({ messages: draw }, { AI: P, RATE, IMAGE_DAY_LIMIT: "2" }); t("limite diário de imagens", !r.body.media.length && /limite/.test(r.body.reply) && n === 2, [n, r]);
+  deny = true; r = await go({ messages: draw }, { AI: P }); t("descrição recusada não chega ao gerador", !r.body.media.length && /recusado/.test(r.body.reply) && n === 2, r);
+  r = await go({ messages: draw, prefs: { off: ["imagem"] } }, { AI: P }); t("imagens desligadas", /desligada/.test(r.body.reply) && n === 2, r);
+}
+{ const { originOk } = await import(new URL("../functions/_lib/guard.js", import.meta.url).href), q = (u, o) => originOk(new Request(u, { headers: { Origin: o } }));
+  t("a página de teste fala com o próprio servidor, e só ela", q("https://x.pages.dev/api/chat", "https://x.pages.dev") && !q("https://x.pages.dev/api/chat", "https://mau.pages.dev") && !q("http://x.pages.dev/a", "http://x.pages.dev")); }
 const voice = await import(new URL("../functions/api/transcribe.js", import.meta.url).href);
 async function speak(ai) {
   const f = new FormData(); f.append("audio", new Blob(["abc"], { type: "audio/webm;codecs=opus" }), "voz"); f.append("lang", "pt"); f.append("terms", '["Sofia"]');

@@ -10,6 +10,8 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 - «Há um erro»: refaz o raciocínio, corrige-se ou mantém a resposta, e propõe uma lição que a pessoa pode guardar.
 - Fontes da Wikipédia, opcionais, pedidas pelo navegador da pessoa.
 - Plugins que se ligam e desligam: calculadora, calendário, contador, gráficos, câmbio (Frankfurter), meteorologia (MET Norway), DNS (Cloudflare), Wikipédia e voz.
+- Agentes: 8 prontos em «Explorar» e agentes próprios, com nome, luz, instruções, ferramentas e skill. Cada assistente pode ter outro nome, ou todas o mesmo.
+- Cria imagens (FLUX), lê páginas cujo endereço a pessoa escreveu e executa JavaScript e HTML num espaço isolado.
 - Skills: modos de trabalhar prontos ou criados pela pessoa. Abrem com `/` no chat.
 - Gráficos na conversa e no painel de uso.
 - Definições em separadores, com o estado real das ligações do servidor.
@@ -18,7 +20,7 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 - Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
 - O histórico fica só no dispositivo. Interface em 11 idiomas. Instala-se como app.
 
-Não pesquisa na internet em geral, não gera imagens e não lê PDF digitalizados.
+Não pesquisa na internet em geral, e não lê PDF digitalizados.
 
 ## Estrutura
 
@@ -31,6 +33,8 @@ i18n.js, i18n/                  idiomas
 functions/api/chat.js           servidor do chat (POST /api/chat)
 functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
 painel.js, painel.css           definições, plugins, skills, uso e ligações
+sandbox.html                    onde corre o código (CSP própria em `_headers`)
+functions/_lib/imagem.js        criação de imagens, com filtro e marca de IA
 graficos.js                     gráficos em SVG
 functions/api/status.js         o que está ligado (só sim ou não)
 functions/api/transcribe.js     voz para texto (Whisper do Workers AI ou OpenAI; se falhar, ditado do navegador)
@@ -49,6 +53,7 @@ _headers, _redirects            segurança (CSP) e endereços antigos
 | `CHAT_OFF` | variável, opcional | `1` pausa o chat |
 | `GLOBAL_DAY_LIMIT` | variável, opcional | respostas por dia no total, só com chaves pagas (500 por omissão) |
 | `FILTER_STRICT` | variável, opcional | `1` recusa quando o filtro falha |
+| `IMAGE_DAY_LIMIT` | variável, opcional | imagens por pessoa e por dia (8 por omissão) |
 | `WORKERS_MODEL`, `WORKERS_MODEL_2` | variáveis, opcionais | trocar os modelos |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | segredos, opcionais | se existirem, têm prioridade sobre o Workers AI |
 
