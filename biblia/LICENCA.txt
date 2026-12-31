@@ -1,0 +1,11 @@
+Textos bíblicos usados pela ZoraS
+
+pt/  Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles.
+     https://sites.google.com/site/biblialivre/
+     Licença Creative Commons Atribuição 3.0 Brasil: https://creativecommons.org/licenses/by/3.0/br/
+     Alterações: convertida de USFX para JSON, sem notas nem títulos de secção. O texto dos versículos não foi mudado.
+
+en/  World English Bible, domínio público. https://worldenglish.bible/
+     Aqui só estão os 66 livros comuns às duas traduções.
+
+Origem dos ficheiros: https://github.com/seven1m/open-bibles

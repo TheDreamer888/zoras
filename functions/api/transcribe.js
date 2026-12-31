@@ -7,7 +7,7 @@ import { LANGS, langOf } from "../_lib/langs.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
 const RATE_LIMIT = 10; // transcrições por utilizador e por minuto
-const BASE_TERMS = ["ZoraS", "Zora", "Forja", "Bússola", "Atena", "Aegis", "Cloudflare", "Anthropic", "Claude", "OpenAI", "ChatGPT", "Gemini", "WhatsApp", "Lisboa", "JWT", "OWASP"];
+const BASE_TERMS = ["ZoraS", "Zora", "Forja", "Bússola", "Atena", "Aegis", "Cloudflare", "Anthropic", "Claude", "OpenAI", "ChatGPT", "Gemini", "WhatsApp", "Lisboa", "JWT", "OWASP", "Evangelho", "Mateus", "Coríntios", "Aristóteles", "Platão", "Kierkegaard"];
 const TYPES = /^audio\/(webm|ogg|mp4|mpeg|mpga|wav|x-wav|flac|x-m4a|m4a)(;|$)/i;
 const EXT = { webm: "webm", ogg: "ogg", mp4: "mp4", mpeg: "mp3", mpga: "mp3", wav: "wav", "x-wav": "wav", flac: "flac", "x-m4a": "m4a", m4a: "m4a" };
 
@@ -24,6 +24,13 @@ function cleanTerms(raw) {
     if (out.length >= 30) break;
   }
   return out;
+}
+
+// Com silêncio, o Whisper inventa frases de legendas ou repete a lista de nomes que lhe demos
+export function ghost(text, terms) {
+  const f = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim(), x = f(text);
+  if (!x || /^(?:obrigad[oa] (?:por (?:assistir|ver)\w*|pela atencao)|legendas? .*|subtitulos? .*|subtitles by .*|thanks? (?:you )?for watching|amara org|ate (?:a proxima|ao proximo video)|e ai)$/.test(x)) return true;
+  const list = f(terms.join(" ")); return x.split(" ").length > 3 && list.includes(x);
 }
 
 export async function onRequestPost({ request, env }) {
@@ -53,7 +60,8 @@ export async function onRequestPost({ request, env }) {
       for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
       const lang = langOf(form.get("lang"));
       const d = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin), initial_prompt: terms.join(", "), ...(lang ? { language: lang } : {}) });
-      return json(200, { ok: true, text: String(d.text || "").trim().slice(0, 8000) });
+      const text = String(d.text || "").trim().slice(0, 8000);
+      return json(200, { ok: true, text: ghost(text, terms) ? "" : text });
     } catch { return json(503, { ok: false, error: "indisponivel" }); }
   }
   const model = env.OPENAI_TRANSCRIBE_MODEL || "gpt-transcribe";

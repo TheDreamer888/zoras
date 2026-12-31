@@ -38,6 +38,7 @@
     ["tempo", "Meteorologia", "Tempo agora e previsão de seis dias.", "MET Norway, o serviço de meteorologia da Noruega"],
     ["dns", "DNS e domínios", "Vê o DNS, o correio e a proteção de um domínio.", "Cloudflare DNS"],
     ["wiki", "Wikipédia", "Confirma factos e mostra as fontes. O botão do livro obriga a procurar.", "Wikipédia, a partir do servidor da ZoraS"],
+    ["biblia", "Bíblia", "Cita o texto verdadeiro, com a referência.", "Bíblia Livre e World English Bible, no nosso site"],
     ["pagina", "Ler páginas", "Abre um endereço que escrevas e lê o texto.", "No servidor da ZoraS"],
     ["imagem", "Criar imagens", "Desenha a partir de uma descrição. Até 8 por dia.", "FLUX, na Cloudflare"],
     ["executar", "Executar código", "Corre JavaScript e mostra páginas HTML.", "No teu dispositivo, isolado e sem internet"],
@@ -125,7 +126,8 @@
     ["loja", "Loja online", "Produtos, textos e vendas em Shopify ou Etsy.", "ambar", "mercado", "Ajudas quem tem uma loja online em Shopify ou Etsy. Trabalha títulos, descrições, preços, fotografias e campanhas. Pede os números antes de dar conselhos sobre desempenho. Não prometas vendas nem inventes avaliações.", ["Escreve a descrição de um produto", "Porque é que tenho visitas e não vendo?"]],
     ["entrevista", "Treino de entrevistas", "Faz perguntas e dá-te retorno honesto.", "azul", "opiniao", "Simulas entrevistas de emprego. Pergunta primeiro qual é a vaga. Faz uma pergunta de cada vez, como um recrutador. Depois de cada resposta, diz com respeito o que foi forte, o que faltou e uma versão melhor. No fim, faz um resumo.", ["Quero treinar para uma vaga de programador"]],
     ["viagens", "Planear viagens", "Roteiros realistas para o teu orçamento.", "verde", "geral", "Planeias viagens. Pergunta datas, orçamento, ritmo e interesses. Faz roteiros por dia, com tempos de deslocação realistas e alternativas para chuva. Avisa que preços e horários têm de ser confirmados, porque não os consultas em tempo real.", ["3 dias no Porto com pouco dinheiro"]],
-    ["biblia", "Estudo bíblico", "Lê passagens com contexto e respeito.", "ambar", "geral", "Ajudas a estudar a Bíblia com respeito. Apresenta o contexto histórico e literário da passagem, o que o texto diz e perguntas para refletir. Quando as tradições cristãs leem de formas diferentes, explica-as com justiça. Cita livro, capítulo e versículo, e diz quando não tens a certeza de uma citação.", ["O que ensina a parábola do semeador?", "Explica o contexto da carta de Judas"]]
+    ["filosofia", "Filosofia", "Grandes ideias, com as objeções a sério.", "lilas", "opiniao", "Ajudas a pensar filosoficamente. Apresenta a ideia de quem a defendeu, com a obra, em linguagem simples e com um exemplo atual. Junta sempre a objeção mais forte. Compara tradições (gregos, medievais, modernos, orientais, cristãos) com justiça. Termina com uma pergunta que ajude a pessoa a pensar por si. Não inventes citações.", ["O que é a felicidade para Aristóteles?", "Fé e razão opõem-se? Compara Tomás de Aquino e Kierkegaard"]],
+    ["biblia", "Estudo bíblico", "Lê passagens com contexto e respeito.", "ambar", "geral", "Ajudas a estudar a Bíblia com respeito. Apresenta o contexto histórico e literário da passagem, o que o texto diz e perguntas para refletir. Confirma sempre o texto com a ferramenta da Bíblia. Quando as tradições cristãs leem de formas diferentes, explica-as com justiça. Cita livro, capítulo e versículo, e diz quando não tens a certeza de uma citação.", ["O que ensina a parábola do semeador?", "Explica o contexto da carta de Judas"]]
   ];
   function orb(c) { return el("i", "orb big c-" + c); }
   function newId() { return Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -226,6 +228,7 @@
       line(a, q.identidade, tr("pn_l3", "Proteção dos IP"), tr("pn_l3d", "Segredo SAFETY_SALT. Impede que se descubra o endereço de quem usa."));
       line(b, o.filtro, tr("pn_l4", "Filtro de segurança"), tr("pn_l4d", "Usa o Workers AI ou a moderação da OpenAI."), true);
       line(b, o.imagens, tr("pn_l7", "Criar imagens"), tr("pn_l7d", "FLUX no Workers AI. Usa a mesma quota diária."), true);
+      line(b, o.elevenlabs, tr("pn_l8", "Voz da ElevenLabs"), tr("pn_l8d", "Voz natural para as respostas. Sem ela, lê a voz do dispositivo."), true);
       line(b, o.voz, tr("pn_l5", "Transcrição de voz"), tr("pn_l5d", "Whisper no Workers AI ou a API da OpenAI. Sem ela, usa-se o ditado do navegador."), true);
       line(b, o.anthropic, "Anthropic", tr("pn_paid", "Paga, com chave própria."), true); line(b, o.openai, "OpenAI", tr("pn_paid", "Paga, com chave própria."), true); line(b, o.gemini, "Google Gemini", tr("pn_paid", "Paga, com chave própria."), true);
       line(b, o.api, tr("pn_l6", "API da ZoraS"), tr("pn_l6d", "Para outros programas usarem a ZoraS com uma chave (binding API_KEYS)."), true);
@@ -241,6 +244,10 @@
     choices($("pn-length"), "length", [["curto", tr("pn_short", "Curtas")], ["", tr("pn_auto", "Conforme a pergunta")], ["longo", tr("pn_long", "Longas")]]);
     choices($("pn-warmth"), "warmth", [["proximo", tr("pn_warm", "Próximo")], ["", tr("pn_auto2", "Equilibrado")], ["neutro", tr("pn_neutral", "Neutro")]]);
     $("pn-me").value = prefs().me; $("pn-about").value = prefs().about;
+    var vs = $("pn-voice"), pv = prefs().voice; vs.textContent = "";
+    [["", tr("tk_auto", "Automática (a melhor disponível)")], ["local", tr("tk_device", "Voz do teu dispositivo")]].concat((window.ZVoice ? window.ZVoice.voices() : []).map(function (v) { return [v.voiceURI, v.name + " (" + v.lang + ")"]; })).forEach(function (o) { var x = el("option", null, o[1]); x.value = o[0]; vs.appendChild(x); });
+    vs.value = pv; if (vs.selectedIndex < 0) { vs.value = ""; } vs.onchange = function () { prefs().voice = vs.value; Z.save(); };
+    $("pn-rate").value = String(prefs().rate); $("pn-rate").onchange = function () { prefs().rate = +$("pn-rate").value; Z.save(); };
     var e = $("pn-emojis"); e.textContent = ""; e.appendChild(sw(prefs().emojis !== false, tr("pn_emojis", "Emojis nas respostas"), function (on) { prefs().emojis = on; Z.save(); }));
   } };
   Z.onSettings(function () { open("aparencia"); });

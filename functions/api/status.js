@@ -8,6 +8,6 @@ export const onRequestGet = ({ env }) => {
   return json(200, {
     ok: true, ready: ready && env.CHAT_OFF !== "1", paused: env.CHAT_OFF === "1",
     required: { modelos: model, limites: has("RATE"), identidade: has("SAFETY_SALT") },
-    optional: { workers: has("AI"), imagens: has("AI"), voz: has("AI") || paid.openai, filtro: has("AI") || paid.openai, api: has("API_KEYS"), ...paid },
+    optional: { workers: has("AI"), imagens: has("AI"), elevenlabs: has("ELEVENLABS_API_KEY"), voz: has("AI") || paid.openai, filtro: has("AI") || paid.openai, api: has("API_KEYS"), ...paid },
   });
 };

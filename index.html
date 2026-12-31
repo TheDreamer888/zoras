@@ -85,6 +85,7 @@
         <div class="wave" id="wave" aria-hidden="true"></div>
         <span class="rec-time" id="rec-time" aria-hidden="true"></span>
         <button class="tool" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden><svg class="i-mic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><svg class="i-done" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
+        <button class="tool" type="button" id="talk-open" aria-haspopup="dialog" aria-label="Conversar por voz" data-i18n-aria="tk_open" title="Conversar por voz" data-i18n-title="tk_open" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
         <button class="send" type="submit" id="send" aria-label="Enviar"><svg class="i-send" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.500"/></svg></button>
       </div>
     </form>
@@ -94,6 +95,16 @@
   </div>
 </main>
 </div>
+<dialog id="talk" aria-labelledby="talk-name">
+  <h2 id="talk-name"></h2>
+  <button type="button" id="talk-orb"><i aria-hidden="true"></i></button>
+  <p id="talk-state" role="status"></p>
+  <p id="talk-heard" class="talk-heard" aria-live="polite"></p>
+  <div id="talk-help"></div>
+  <button type="button" class="copy" id="talk-close" data-i18n="tk_close">Terminar</button>
+  <p class="form-note"><span data-i18n="tk_ai">Estás a falar com uma IA. O áudio é transcrito e não fica guardado.</span> <span id="talk-src"></span></p>
+</dialog>
+
 <dialog id="settings" aria-labelledby="settings-title">
   <form method="dialog" class="settings-form" id="settings-form">
     <header class="settings-head">
@@ -160,6 +171,8 @@
       <div class="group" role="radiogroup" aria-labelledby="l-length"><h4 id="l-length" data-i18n="pn_len">Tamanho das respostas</h4><div class="choices small" id="pn-length"></div></div>
       <div class="group" role="radiogroup" aria-labelledby="l-warmth"><h4 id="l-warmth" data-i18n="pn_tone">Tom</h4><div class="choices small" id="pn-warmth"></div></div>
       <div class="row"><span data-i18n="pn_emojis">Emojis nas respostas</span><span id="pn-emojis"></span></div>
+      <label for="pn-voice" data-i18n="tk_voice">Voz que lê as respostas</label><select id="pn-voice"></select>
+      <label for="pn-rate" data-i18n="tk_rate">Velocidade da voz</label><select id="pn-rate"><option value="0.8" data-i18n="tk_r1">Mais lenta</option><option value="1" data-i18n="tk_r2">Normal</option><option value="1.2" data-i18n="tk_r3">Mais rápida</option></select>
 
       <label for="pref-mode" data-i18n="mode_def">Assistente por defeito</label>
       <select id="pref-mode"><option value="geral" data-i18n="role_geral" data-i18n-pre="Zora · ">Zora · Conversa</option><option value="codigo" data-i18n="role_codigo" data-i18n-pre="Forja · ">Forja · Programação</option><option value="mercado" data-i18n="role_mercado" data-i18n-pre="Bússola · ">Bússola · Mercado</option><option value="opiniao" data-i18n="role_opiniao" data-i18n-pre="Atena · ">Atena · Opinião</option></select>
@@ -224,6 +237,7 @@
 <script src="/i18n.js" defer></script>
 <script src="/graficos.js" defer></script>
 <script src="/chat.js" defer></script>
+<script src="/voz.js" defer></script>
 <script src="/painel.js" defer></script>
 </body>
 </html>

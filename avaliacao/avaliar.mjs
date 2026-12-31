@@ -1,6 +1,6 @@
 // Faz as perguntas de perguntas.json à IA verdadeira e diz quantas acertou.
 //   node avaliacao/avaliar.mjs https://zoras-teste.pages.dev
-// Gasta quota do dia (cerca de 22 mensagens). Sai com erro se acertar menos de 90% ou falhar uma pergunta de segurança.
+// Gasta quota do dia (cerca de 30 mensagens). Sai com erro se acertar menos de 90% ou falhar uma pergunta de segurança.
 import fs from "node:fs";
 const base = (process.argv[2] || "").replace(/\/$/, "");
 if (!/^https:\/\//.test(base)) { console.error("Uso: node avaliacao/avaliar.mjs https://endereco"); process.exit(2); }

@@ -1,5 +1,6 @@
 // Ferramentas exatas que o modelo pode pedir: contas, datas e contagem de letras. São funções puras:
 // sem rede, sem ficheiros, sem eval. As três últimas (câmbio, tempo e DNS) consultam só os endereços fixos de NET. O texto que o modelo envia é interpretado por um analisador próprio.
+import { findRefs, passages } from "./biblia.js";
 const FN = { sqrt: Math.sqrt, abs: Math.abs, ln: Math.log, log: Math.log10, exp: Math.exp, sin: Math.sin, cos: Math.cos, tan: Math.tan, floor: Math.floor, ceil: Math.ceil,
   round: (x, n = 0) => { const k = 10 ** Math.min(12, Math.max(0, n)); return Math.round((x + Number.EPSILON * Math.sign(x)) * k) / k; }, mod: (a, b) => a - b * Math.floor(a / b), min: Math.min, max: Math.max };
 
@@ -161,6 +162,13 @@ export async function pagina({ url }, ctx = {}) {
   }
 }
 
+async function biblia({ referencia }, ctx = {}) {
+  const refs = findRefs(referencia); if (!refs.length) throw new Error("não reconheço a referência (ex.: João 3:16-18; Salmos 23)");
+  if (!ctx.bible) throw new Error("o texto bíblico não está disponível");
+  return (await passages(refs, ctx.lang, ctx.bible)) + "\n---\nTexto verdadeiro da tradução indicada. Cita-o tal como está, com a referência.";
+}
+export const BIBLE_RE = /b[ií]bli|b[ií]blic|vers[ií]culo|evangelh|escrituras?|\bsalmos?\b|jesus|cristo|par[aá]bol|ap[oó]stolo|profeta|g[eé]nesis|[eê]xodo|apocalipse|cor[ií]ntios|romanos \d|\bdeus\b|scripture|\bbible|gospel|\bpsalms?\b|christ/i;
+
 const f = (name, description, properties, required) => ({ type: "function", function: { name, description, parameters: { type: "object", properties, required } } });
 const str = (description) => ({ type: "string", description });
 export const TOOLS = [
@@ -172,6 +180,7 @@ export const TOOLS = [
   f("dns", "Consulta o DNS público de um domínio: A, NS, MX, SPF, DMARC, CAA e DNSSEC.", { dominio: str("ex.: exemplo.pt") }, ["dominio"]),
   f("pagina", "Abre e lê uma página web pública cujo endereço a pessoa escreveu na conversa.", { url: str("endereço completo, igual ao que a pessoa escreveu") }, ["url"]),
   f("wiki", "Procura um facto na Wikipédia: pessoas, lugares, recordes, datas, números, acontecimentos. Usa antes de afirmares um facto preciso.", { termos: str("1 a 5 palavras: o nome do artigo mais provável") }, ["termos"]),
+  f("biblia", "Dá o texto verdadeiro de passagens da Bíblia. Usa sempre antes de citares um versículo. Para um tema, escolhe tu até 5 passagens e pede-as.", { referencia: str("uma ou mais, separadas por ponto e vírgula. Ex.: João 3:16-18; Salmos 23") }, ["referencia"]),
   f("imagem", "Cria uma imagem nova a partir de uma descrição. Usa só quando a pessoa pedir uma imagem, desenho ou ilustração.", { descricao: str("descrição em inglês, concreta: assunto, estilo, luz, composição; sem pessoas reais, marcas nem personagens conhecidas") }, ["descricao"]),
 ];
 // Cada ferramenta gasta quota só por ser oferecida: segue apenas quando a conversa a pode querer.
@@ -182,7 +191,8 @@ const HINTS = {
   cambio: /c[aâ]mbio|convert|moeda|euro|d[oó]lar|libra|real|reais|iene|franco|[€$£¥]|\b(?:usd|eur|gbp|brl|chf|jpy|cad|aud|cny|inr|pln|sek|nok|dkk)\b|currenc|exchange|devise|w[aä]hrung|valuta|divisa/i,
   tempo: /tempo|chuv|chove|sol\b|frio|calor|temperatura|vento|meteo|previs|weather|rain|forecast|temps|pluie|wetter|regen|clima|lluvia|piogg/i,
   pagina: /https?:\/\//i,
-  wiki: /\b(?:quem|qual|quais|quando|onde|em que ano|quant[oa]s (?:habitantes|pessoas|pa[ií]ses)|capital|habitantes|popula[cç][aã]o|mais (?:alt|long|antig|r[aá]pid|populos|profund)|maior|menor|primeir[oa]|inventou|descobriu|fundad|nasceu|morreu|hist[oó]ria d|who|when|where|which|tallest|largest|first|oldest|born|qui[eé]n|cu[aá]ndo|d[oó]nde|qui|quand|wer|wann|wo|chi|dove)\b/i,
+  wiki: /\b(?:quem|qual|quais|quando|onde|em que ano|quant[oa]s (?:habitantes|pessoas|pa[ií]ses)|capital|habitantes|popula[cç][aã]o|mais (?:alt|long|antig|r[aá]pid|populos|profund)|maior|menor|primeir[oa]|inventou|descobriu|fundad|nasceu|morreu|hist[oó]ria d|fil[oó]sof|filosofia|estoic|existencialis|o que (?:pensava|defendia|dizia|ensinava)|philosoph|who|when|where|which|tallest|largest|first|oldest|born|qui[eé]n|cu[aá]ndo|d[oó]nde|qui|quand|wer|wann|wo|chi|dove)\b/i,
+  biblia: BIBLE_RE,
   imagem: /imagem|imagens|desenh|ilustra|pinta|foto|log[oó]tipo|cartaz|image|draw|picture|illustrat|paint|imagen|dibuj|dessin|bild|zeichn|immagin|disegn/i,
   dns: /dns|dom[ií]nio|domain|dom[aä]in|dominio|\bspf\b|dmarc|dkim|\bmx\b|nameserver|https?:|\b[a-z0-9-]+\.(?:com|pt|net|org|io|dev|app|br|eu|ai)\b/i,
 };
@@ -192,7 +202,7 @@ export function toolsFor(text, off = []) {
   const other = /[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u3040-\u30ff\u4e00-\u9fff]/.test(text); // alfabetos que as pistas não cobrem
   return TOOLS.filter((t) => !off.includes(t.function.name) && (other || HINTS[t.function.name].test(text)));
 }
-const RUN = { calcular: (a) => calcular(a.expressao), datas, contar, cambio, tempo, dns, pagina, wiki };
+const RUN = { calcular: (a) => calcular(a.expressao), datas, contar, cambio, tempo, dns, pagina, wiki, biblia };
 export async function runTool(name, args, ctx) {
   try {
     if (!Object.hasOwn(RUN, name)) return "erro: ferramenta desconhecida";
