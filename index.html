@@ -44,7 +44,7 @@
     <button type="button" class="side-item" data-open-tab="plugins" aria-haspopup="dialog" data-i18n="pn_t3">Plugins</button>
     <button type="button" class="side-item" data-open-tab="skills" aria-haspopup="dialog" data-i18n="pn_t4">Skills</button>
     <button type="button" class="side-item" id="open-settings" aria-haspopup="dialog"><span class="plus" aria-hidden="true">⚙</span> <span data-i18n="settings">Definições</span></button>
-    <div class="lang"><select id="lang-select" aria-label="Idioma / Language / Idioma"></select></div>
+    <div class="lang"><select id="lang-select" aria-label="Idioma / Language"></select></div>
   </div>
 </aside>
 <main id="main" class="chat-main">
@@ -154,7 +154,10 @@
     </section>
     <section role="tabpanel" id="tab-aparencia" aria-labelledby="tb-aparencia">
       <h3 data-i18n="lg_look">Aparência</h3>
-
+      <label for="pref-lang" data-i18n="lang_l">Idioma</label>
+      <select id="pref-lang" class="lang-pick"></select>
+      <p class="form-note" data-i18n="lang_note">O site, a conversa, a voz, o microfone e a Bíblia seguem este idioma. Também podes escrever noutro idioma a qualquer momento.</p>
+      <p class="form-note" id="lang-part" data-i18n="lang_part" hidden>Alguns textos do site ainda estão em inglês neste idioma.</p>
       <label for="pref-theme" data-i18n="theme">Tema</label>
       <select id="pref-theme"><option value="auto" data-i18n="th_auto">Automático</option><option value="light" data-i18n="th_light">Claro</option><option value="dark" data-i18n="th_dark">Escuro</option></select>
       <label for="pref-font" data-i18n="font">Letra das respostas</label>

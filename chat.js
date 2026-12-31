@@ -358,7 +358,7 @@
   }
   function wiki(lang, terms) {
     var q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrsearch: terms, gsrlimit: "3", prop: "extracts|info", inprop: "url", exintro: "1", explaintext: "1", exchars: "1200", exlimit: "3", redirects: "1" });
-    return fetch("https://" + lang + ".wikipedia.org/w/api.php?" + q, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) { throw new Error("wiki " + r.status); } return r.json(); }).then(function (d) {
+    return fetch("https://" + (lang === "fil" ? "tl" : lang.split("-")[0]) + ".wikipedia.org/w/api.php?" + q, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) { throw new Error("wiki " + r.status); } return r.json(); }).then(function (d) {
       return ((d.query && d.query.pages) || []).filter(function (p) { return p.extract; }).sort(function (a, b) { return a.index - b.index; }).map(function (p) { return { title: p.title, url: p.fullurl, text: p.extract }; });
     });
   }

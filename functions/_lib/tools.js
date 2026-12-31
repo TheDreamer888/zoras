@@ -1,5 +1,6 @@
 // Ferramentas exatas que o modelo pode pedir: contas, datas e contagem de letras. São funções puras:
 // sem rede, sem ficheiros, sem eval. As três últimas (câmbio, tempo e DNS) consultam só os endereços fixos de NET. O texto que o modelo envia é interpretado por um analisador próprio.
+import { langOf, wikiOf } from "./langs.js";
 import { findRefs, passages } from "./biblia.js";
 const FN = { sqrt: Math.sqrt, abs: Math.abs, ln: Math.log, log: Math.log10, exp: Math.exp, sin: Math.sin, cos: Math.cos, tan: Math.tan, floor: Math.floor, ceil: Math.ceil,
   round: (x, n = 0) => { const k = 10 ** Math.min(12, Math.max(0, n)); return Math.round((x + Number.EPSILON * Math.sign(x)) * k) / k; }, mod: (a, b) => a - b * Math.floor(a / b), min: Math.min, max: Math.max };
@@ -108,9 +109,8 @@ export async function dns({ dominio }) {
 }
 
 // Fontes da Wikipédia: três artigos com o início do texto. Se a língua pedida não tiver nada, tenta em inglês.
-const WIKIS = ["pt", "en", "es", "fr", "de", "it", "ar", "zh", "ja", "hi", "ru"];
 export async function wikipedia(terms, lang) {
-  const l = WIKIS.includes(lang) ? lang : "en";
+  const l = langOf(lang) ? wikiOf(lang) : "en";
   const q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", generator: "search", gsrsearch: String(terms).slice(0, 100), gsrlimit: "3", prop: "extracts|info", inprop: "url", exintro: "1", explaintext: "1", exchars: "1200", exlimit: "3", redirects: "1" });
   const d = await get(`https://${l}.wikipedia.org/w/api.php?${q}`);
   if (d.error) throw new Error("a Wikipédia está ocupada");
@@ -167,7 +167,9 @@ async function biblia({ referencia }, ctx = {}) {
   if (!ctx.bible) throw new Error("o texto bíblico não está disponível");
   return (await passages(refs, ctx.lang, ctx.bible)) + "\n---\nTexto verdadeiro da tradução indicada. Cita-o tal como está, com a referência.";
 }
-export const BIBLE_RE = /b[ií]bli|b[ií]blic|vers[ií]culo|evangelh|escrituras?|\bsalmos?\b|jesus|cristo|par[aá]bol|ap[oó]stolo|profeta|g[eé]nesis|[eê]xodo|apocalipse|cor[ií]ntios|romanos \d|\bdeus\b|scripture|\bbible|gospel|\bpsalms?\b|christ/i;
+export const BIBLE_RE = /b[ií]bli|b[ií]blic|vers[ií]culo|evangelh|escrituras?|\bsalmos?\b|jesus|cristo|par[aá]bol|ap[oó]stolo|profeta|g[eé]nesis|[eê]xodo|apocalipse|cor[ií]ntios|romanos \d|\bdeus\b|scripture|\bbib(?:le|el|bia|el[nj]|lij)|gospel|\bpsalms?\b|christ|evang|jes[uú]s|библи|иисус|євангел|βίβλ|圣经|聖書|聖經|耶稣|イエス|성경|예수|الكتاب المقدس|الإنجيل|बाइबिल|यीशु|kinh thánh/i;
+// Uma referência escrita como «Juan 3:16» ou «Johannes 3,16», em qualquer língua
+export const REF_RE = /\p{L}{2,}\.?\s?\d{1,3}\s?[:,]\s?\d{1,3}/u;
 
 const f = (name, description, properties, required) => ({ type: "function", function: { name, description, parameters: { type: "object", properties, required } } });
 const str = (description) => ({ type: "string", description });
@@ -180,7 +182,7 @@ export const TOOLS = [
   f("dns", "Consulta o DNS público de um domínio: A, NS, MX, SPF, DMARC, CAA e DNSSEC.", { dominio: str("ex.: exemplo.pt") }, ["dominio"]),
   f("pagina", "Abre e lê uma página web pública cujo endereço a pessoa escreveu na conversa.", { url: str("endereço completo, igual ao que a pessoa escreveu") }, ["url"]),
   f("wiki", "Procura um facto na Wikipédia: pessoas, lugares, recordes, datas, números, acontecimentos. Usa antes de afirmares um facto preciso.", { termos: str("1 a 5 palavras: o nome do artigo mais provável") }, ["termos"]),
-  f("biblia", "Dá o texto verdadeiro de passagens da Bíblia. Usa sempre antes de citares um versículo. Para um tema, escolhe tu até 5 passagens e pede-as.", { referencia: str("uma ou mais, separadas por ponto e vírgula. Ex.: João 3:16-18; Salmos 23") }, ["referencia"]),
+  f("biblia", "Dá o texto verdadeiro de passagens da Bíblia. Usa sempre antes de citares um versículo. Escreve o nome do livro em português ou inglês, qualquer que seja a língua da conversa. Para um tema, escolhe tu até 5 passagens e pede-as.", { referencia: str("uma ou mais, separadas por ponto e vírgula. Ex.: João 3:16-18; Salmos 23") }, ["referencia"]),
   f("imagem", "Cria uma imagem nova a partir de uma descrição. Usa só quando a pessoa pedir uma imagem, desenho ou ilustração.", { descricao: str("descrição em inglês, concreta: assunto, estilo, luz, composição; sem pessoas reais, marcas nem personagens conhecidas") }, ["descricao"]),
 ];
 // Cada ferramenta gasta quota só por ser oferecida: segue apenas quando a conversa a pode querer.
@@ -192,14 +194,15 @@ const HINTS = {
   tempo: /tempo|chuv|chove|sol\b|frio|calor|temperatura|vento|meteo|previs|weather|rain|forecast|temps|pluie|wetter|regen|clima|lluvia|piogg/i,
   pagina: /https?:\/\//i,
   wiki: /\b(?:quem|qual|quais|quando|onde|em que ano|quant[oa]s (?:habitantes|pessoas|pa[ií]ses)|capital|habitantes|popula[cç][aã]o|mais (?:alt|long|antig|r[aá]pid|populos|profund)|maior|menor|primeir[oa]|inventou|descobriu|fundad|nasceu|morreu|hist[oó]ria d|fil[oó]sof|filosofia|estoic|existencialis|o que (?:pensava|defendia|dizia|ensinava)|philosoph|who|when|where|which|tallest|largest|first|oldest|born|qui[eé]n|cu[aá]ndo|d[oó]nde|qui|quand|wer|wann|wo|chi|dove)\b/i,
-  biblia: BIBLE_RE,
+  biblia: { test: (t) => BIBLE_RE.test(t) || REF_RE.test(t) },
   imagem: /imagem|imagens|desenh|ilustra|pinta|foto|log[oó]tipo|cartaz|image|draw|picture|illustrat|paint|imagen|dibuj|dessin|bild|zeichn|immagin|disegn/i,
   dns: /dns|dom[ií]nio|domain|dom[aä]in|dominio|\bspf\b|dmarc|dkim|\bmx\b|nameserver|https?:|\b[a-z0-9-]+\.(?:com|pt|net|org|io|dev|app|br|eu|ai)\b/i,
 };
 // Pergunta curta sobre um facto: vale a pena ir já à Wikipédia, sem esperar que o modelo o peça
 export const isFact = (text) => text.length < 300 && !/https?:|```|<<</.test(text) && HINTS.wiki.test(text) && (text.match(/\d+/g) || []).length < 3;
-export function toolsFor(text, off = []) {
-  const other = /[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u3040-\u30ff\u4e00-\u9fff]/.test(text); // alfabetos que as pistas não cobrem
+const OTHER = /[\u0370-\u05ff\u0600-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/, COVERED = new Set(["pt", "en", "es", "fr", "de", "it"]);
+export function toolsFor(text, off = [], lang = "") {
+  const other = OTHER.test(text) || (lang && !COVERED.has(lang.split("-")[0])); // alfabetos e idiomas que as pistas não cobrem
   return TOOLS.filter((t) => !off.includes(t.function.name) && (other || HINTS[t.function.name].test(text)));
 }
 const RUN = { calcular: (a) => calcular(a.expressao), datas, contar, cambio, tempo, dns, pagina, wiki, biblia };

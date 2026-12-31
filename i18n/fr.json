@@ -164,5 +164,8 @@
   "st_nowiki": "Aucune source trouvée. Je réponds avec ce que je sais…",
   "chk_auto": "Choisir la bonne assistante selon la conversation",
   "lg_lessons": "Ce que vous m’avez appris",
-  "lessons_none": "Rien pour l’instant. Appuyez sur « Il y a une erreur » sous une réponse pour me corriger."
+  "lessons_none": "Rien pour l’instant. Appuyez sur « Il y a une erreur » sous une réponse pour me corriger.",
+  "lang_l": "Langue",
+  "lang_note": "Le site, la conversation, la voix, le micro et la Bible suivent cette langue. Tu peux aussi écrire dans une autre langue à tout moment.",
+  "lang_part": "Certains textes du site sont encore en anglais dans cette langue."
 }

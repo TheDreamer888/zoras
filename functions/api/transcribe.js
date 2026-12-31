@@ -3,7 +3,7 @@
 // Com OPENAI_API_KEY: Modelo por omissão gpt-transcribe (aceita "keywords" para nomes próprios);
 // OPENAI_TRANSCRIBE_MODEL troca-o (os outros modelos recebem os nomes no "prompt"). O áudio não é guardado.
 import { json, originOk, identify, limited, readBody } from "../_lib/guard.js";
-import { LANGS, langOf } from "../_lib/langs.js";
+import { LANGS, langOf, whisperOf } from "../_lib/langs.js";
 import { brake, spentToday, limits } from "../_lib/gasto.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
       let bin = "";
       for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
       const lang = langOf(form.get("lang"));
-      const d = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin), initial_prompt: terms.join(", "), ...(lang ? { language: lang } : {}) });
+      const d = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin), initial_prompt: terms.join(", "), ...(lang ? { language: whisperOf(lang) } : {}) });
       const text = String(d.text || "").trim().slice(0, 8000);
       return json(200, { ok: true, text: ghost(text, terms) ? "" : text });
     } catch { return json(503, { ok: false, error: "indisponivel" }); }
@@ -74,9 +74,9 @@ export async function onRequestPost({ request, env }) {
   const ui = langOf(form.get("lang"));
   if (model === "gpt-transcribe") {
     for (const t of terms) out.append("keywords[]", t);
-    for (const l of new Set([ui || "pt", "pt", "en"])) out.append("languages[]", l);
+    for (const l of new Set([ui ? whisperOf(ui) : "pt", "pt", "en"])) out.append("languages[]", l);
   } else {
-    out.append("prompt", (ui && ui !== "pt" ? `Transcribe faithfully in the language spoken (expected: ${LANGS[ui]}). Proper names: ` : "Transcrição em português de Portugal. Nomes próprios: ") + terms.join(", ") + ".");
+    out.append("prompt", (ui && !ui.startsWith("pt") ? `Transcribe faithfully in the language spoken (expected: ${LANGS[ui]}). Proper names: ` : "Transcrição em português de Portugal. Nomes próprios: ") + terms.join(", ") + ".");
   }
 
   try {

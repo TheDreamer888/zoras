@@ -5,15 +5,23 @@ const BOOKS = `GEN|Génesis|Genesis|gn gen genesis;EXO|Êxodo|Exodus|ex exo;LEV|
 const flat = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const KEYS = new Map(); // nome sem acentos nem espaço depois do número -> livro
 for (const b of BOOKS) for (const k of [b.pt, b.en, ...b.ab.filter((a) => a !== "jo\u0301")]) { const f = flat(k).replace(/^([123]) /, "$1"); if (!KEYS.has(f)) KEYS.set(f, b); }
+// Nomes em espanhol, francês, alemão e italiano, pela mesma ordem ("_" é espaço). Nas outras línguas é o modelo que traduz o nome ao pedir a passagem.
+const MORE = `es=Génesis Éxodo Levítico Números Deuteronomio Josué Jueces Rut 1_Samuel 2_Samuel 1_Reyes 2_Reyes 1_Crónicas 2_Crónicas Esdras Nehemías Ester Job Salmos,Salmo Proverbios Eclesiastés Cantares Isaías Jeremías Lamentaciones Ezequiel Daniel Oseas Joel Amós Abdías Jonás Miqueas Nahúm Habacuc Sofonías Hageo Zacarías Malaquías Mateo Marcos Lucas Juan Hechos Romanos 1_Corintios 2_Corintios Gálatas Efesios Filipenses Colosenses 1_Tesalonicenses 2_Tesalonicenses 1_Timoteo 2_Timoteo Tito Filemón Hebreos Santiago 1_Pedro 2_Pedro 1_Juan 2_Juan 3_Juan Judas Apocalipsis
+fr=Genèse Exode Lévitique Nombres Deutéronome Josué Juges Ruth 1_Samuel 2_Samuel 1_Rois 2_Rois 1_Chroniques 2_Chroniques Esdras Néhémie Esther Job Psaumes,Psaume Proverbes Ecclésiaste Cantique Ésaïe Jérémie Lamentations Ézéchiel Daniel Osée Joël Amos Abdias Jonas Michée Nahum Habacuc Sophonie Aggée Zacharie Malachie Matthieu Marc Luc Jean Actes Romains 1_Corinthiens 2_Corinthiens Galates Éphésiens Philippiens Colossiens 1_Thessaloniciens 2_Thessaloniciens 1_Timothée 2_Timothée Tite Philémon Hébreux Jacques 1_Pierre 2_Pierre 1_Jean 2_Jean 3_Jean Jude Apocalypse
+de=1_Mose 2_Mose 3_Mose 4_Mose 5_Mose Josua Richter Ruth 1_Samuel 2_Samuel 1_Könige 2_Könige 1_Chronik 2_Chronik Esra Nehemia Ester Hiob Psalmen,Psalm Sprüche Prediger Hoheslied Jesaja Jeremia Klagelieder Hesekiel Daniel Hosea Joel Amos Obadja Jona Micha Nahum Habakuk Zefanja Haggai Sacharja Maleachi Matthäus Markus Lukas Johannes Apostelgeschichte Römer 1_Korinther 2_Korinther Galater Epheser Philipper Kolosser 1_Thessalonicher 2_Thessalonicher 1_Timotheus 2_Timotheus Titus Philemon Hebräer Jakobus 1_Petrus 2_Petrus 1_Johannes 2_Johannes 3_Johannes Judas Offenbarung
+it=Genesi Esodo Levitico Numeri Deuteronomio Giosuè Giudici Rut 1_Samuele 2_Samuele 1_Re 2_Re 1_Cronache 2_Cronache Esdra Neemia Ester Giobbe Salmi,Salmo Proverbi Ecclesiaste Cantico Isaia Geremia Lamentazioni Ezechiele Daniele Osea Gioele Amos Abdia Giona Michea Naum Abacuc Sofonia Aggeo Zaccaria Malachia Matteo Marco Luca Giovanni Atti Romani 1_Corinzi 2_Corinzi Galati Efesini Filippesi Colossesi 1_Tessalonicesi 2_Tessalonicesi 1_Timoteo 2_Timoteo Tito Filemone Ebrei Giacomo 1_Pietro 2_Pietro 1_Giovanni 2_Giovanni 3_Giovanni Giuda Apocalisse`;
+for (const l of MORE.split("\n")) l.split("=")[1].split(" ").forEach((w, i) => { for (const n of w.split(",")) { const f = flat(n).replace(/^([1-5])_/, "$1"); if (!KEYS.has(f)) KEYS.set(f, BOOKS[i]); } });
+// Traduções disponíveis. Nos idiomas sem uma tradução de domínio público completa usa-se a inglesa, e diz-se.
+export const VERSIONS = { pt: "Bíblia Livre", en: "World English Bible", es: "Reina-Valera 1909", de: "Luther 1912", it: "Riveduta 1924", nl: "Statenvertaling", ro: "Cornilescu", pl: "Biblia Gdańska", cs: "Bible kralická", hu: "Károli", sv: "Svenska 1917", da: "Dansk 1931/1907", no: "Norsk 1930", fi: "Raamattu 1933/38", ru: "Синодальный перевод", vi: "Bản Cadman 1934", fil: "Ang Dating Biblia", zh: "和合本", ja: "口語訳", ko: "개역한글" };
 const SINGLE = new Set(["OBA", "PHM", "2JN", "3JN", "JUD"]); // livros de um só capítulo: "Judas 24" é o versículo 24
 const NAMES = [...KEYS.keys()].sort((a, b) => b.length - a.length);
-const REF = new RegExp(`(?<![\\p{L}\\p{N}])(${NAMES.map((n) => n.replace(/^([123])/, "$1\\s?[ªº.]?\\s?").replace(/ /g, "\\s")).join("|")})\\.?\\s*(?:capitulos?\\s*|cap\\.?\\s*|chapter\\s*)?(\\d{1,3})(?:\\s*(?:[:.,]|versiculos?|v\\.?|verses?)\\s*(\\d{1,3})(?:\\s*(?:-|–|a|ate|to)\\s*(\\d{1,3}))?)?(?![\\p{L}\\p{N}])`, "gu");
+const REF = new RegExp(`(?<![\\p{L}\\p{N}])(${NAMES.map((n) => n.replace(/^([1-5])/, "$1\\s?[ªº.]?\\s?").replace(/ /g, "\\s")).join("|")})\\.?\\s*(?:capitulos?\\s*|cap\\.?\\s*|chapter\\s*)?(\\d{1,3})(?:\\s*(?:[:.,]|versiculos?|v\\.?|verses?)\\s*(\\d{1,3})(?:\\s*(?:-|–|a|ate|to)\\s*(\\d{1,3}))?)?(?![\\p{L}\\p{N}])`, "gu");
 
 // Referências escritas num texto. "strict" (mensagens da pessoa) não aceita abreviaturas de duas letras sem versículo, para "is 5" ou "am 9" não contarem.
 export function findRefs(text, strict = false) {
   const out = []; const t = String(text).replace(/\bJó(?=\s*\d)/g, "Job"); // Jó é Job; Jo é João
   for (const m of flat(t).replace(/\b(?:primeira|1a|i)\s+(?=samuel|reis|cronicas|corintios|tessal|timoteo|pedro|joao)/g, "1 ").replace(/\b(?:segunda|2a|ii)\s+(?=samuel|reis|cronicas|corintios|tessal|timoteo|pedro|joao)/g, "2 ").matchAll(REF)) {
-    const name = m[1].replace(/[\sªº.]+/g, (x, i) => (i === 1 && /^[123]/.test(m[1]) ? "" : " ")).trim(), b = KEYS.get(name);
+    const name = m[1].replace(/[\sªº.]+/g, (x, i) => (i === 1 && /^[1-5]/.test(m[1]) ? "" : " ")).trim(), b = KEYS.get(name);
     if (!b || (strict && !m[3] && name.replace(/^\d/, "").length < 4)) continue;
     let c = +m[2], v = m[3] ? +m[3] : 0, w = m[4] ? +m[4] : v;
     if (SINGLE.has(b.id) && !v && c > 1) { v = w = c; c = 1; }
@@ -23,16 +31,18 @@ export function findRefs(text, strict = false) {
   return out;
 }
 export async function passages(refs, lang, load) {
-  const L = lang === "pt" || !lang ? "pt" : "en", version = L === "pt" ? "Bíblia Livre" : "World English Bible", out = [];
+  const want = (lang || "pt").split("-")[0], L = Object.hasOwn(VERSIONS, want) ? want : "en", version = VERSIONS[L], out = [];
   let left = 45; // versículos no total
   for (const r of refs) {
-    const name = r.b[L], book = await load(`/biblia/${L}/${r.b.id}.json`), ch = book?.[r.c];
+    const name = r.b[L] || r.b.en, book = await load(`/biblia/${L}/${r.b.id}.json`), ch = book?.[r.c];
     if (!ch) { out.push(`${name} ${r.c}: este capítulo não existe.`); continue; }
     const pick = ch.filter(([n]) => !r.v || (parseInt(n, 10) >= r.v && parseInt(n, 10) <= r.w));
     if (!pick.length) { out.push(`${name} ${r.c}:${r.v}: este versículo não existe (o capítulo tem ${ch.at(-1)[0]}).`); continue; }
     const show = pick.slice(0, Math.max(0, left)); left -= show.length; if (!show.length) break;
     out.push(`${name} ${r.c}${r.v ? `:${r.v}${r.w > r.v ? `-${r.w}` : ""}` : ""} (${version})\n${show.map(([n, x]) => `${n} ${x}`).join("\n")}${show.length < pick.length ? "\n(continua)" : ""}`);
   }
+  if (L !== want) out.push(`(Não há aqui uma tradução em «${want}»: este texto está em inglês. Se o traduzires, diz que a tradução é tua.)`);
+  else if (L !== "pt" && L !== "en") out.push("(Escreve o nome do livro no idioma da tradução. A numeração é a desta tradução e nalguns salmos difere um versículo.)");
   return out.join("\n\n");
 }
 export const loader = (env, origin) => async (path) => { const r = await env.ASSETS.fetch(new Request(new URL(path, origin))); return r.ok ? r.json() : null; };

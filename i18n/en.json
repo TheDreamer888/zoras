@@ -409,5 +409,8 @@
   "ag_n_filosofia": "Philosophy",
   "ag_d_filosofia": "Big ideas, with serious objections.",
   "pn_l8": "ElevenLabs voice",
-  "pn_l8d": "A natural voice for the answers. Without it, your device's voice reads them."
+  "pn_l8d": "A natural voice for the answers. Without it, your device's voice reads them.",
+  "lang_l": "Language",
+  "lang_note": "The site, the chat, the voice, the microphone and the Bible follow this language. You can also write in another language at any time.",
+  "lang_part": "Some texts on the site are still in English in this language."
 }

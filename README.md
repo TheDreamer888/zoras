@@ -13,14 +13,14 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 - Agentes: 8 prontos em «Explorar» e agentes próprios, com nome, luz, instruções, ferramentas e skill. Cada assistente pode ter outro nome, ou todas o mesmo.
 - Cria imagens (FLUX), lê páginas cujo endereço a pessoa escreveu e executa JavaScript e HTML num espaço isolado.
 - Conversa por voz: ouve, percebe quando a pessoa acaba, responde a falar e volta a ouvir.
-- Bíblia: cita o texto verdadeiro (Bíblia Livre em português, World English Bible em inglês; créditos em `biblia/LICENCA.txt`).
+- Bíblia: cita o texto verdadeiro (20 traduções livres ou de domínio público; créditos em `biblia/LICENCA.txt`). Nos idiomas sem tradução usa a inglesa e di-lo.
 - Skills: modos de trabalhar prontos ou criados pela pessoa. Abrem com `/` no chat.
 - Gráficos na conversa e no painel de uso.
 - Definições em separadores, com o estado real das ligações do servidor.
 - Compara a resposta com a de outro modelo, lado a lado.
 - Lê imagens, ficheiros de texto e PDF (o PDF é lido no dispositivo). As imagens não ficam guardadas.
 - Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
-- O histórico fica só no dispositivo. Interface em 11 idiomas. Instala-se como app.
+- O histórico fica só no dispositivo. 40 idiomas à escolha para a conversa, a voz e o microfone. A interface está completa em português e inglês; nos outros há textos ainda em inglês, e o site avisa. Instala-se como app.
 
 Não pesquisa na internet em geral e não lê PDF digitalizados.
 

@@ -164,5 +164,8 @@
   "st_nowiki": "Keine Quellen gefunden. Ich antworte mit dem, was ich weiß…",
   "chk_auto": "Passende Assistentin je nach Gespräch wählen",
   "lg_lessons": "Was du mir beigebracht hast",
-  "lessons_none": "Noch nichts. Tippe bei einer Antwort auf „Da ist ein Fehler“, um mich zu korrigieren."
+  "lessons_none": "Noch nichts. Tippe bei einer Antwort auf „Da ist ein Fehler“, um mich zu korrigieren.",
+  "lang_l": "Sprache",
+  "lang_note": "Website, Chat, Stimme, Mikrofon und Bibel folgen dieser Sprache. Du kannst jederzeit auch in einer anderen Sprache schreiben.",
+  "lang_part": "Einige Texte der Website sind in dieser Sprache noch auf Englisch."
 }

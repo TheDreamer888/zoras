@@ -8,8 +8,9 @@
   audio.preload = "auto";
 
   /* ---------- falar ---------- */
+  function lang() { return window.ZI18N ? window.ZI18N.lang() : "pt"; }
   function locale() { return window.ZI18N ? window.ZI18N.locale() : "pt-PT"; }
-  function voices() { var l = locale().toLowerCase(), b = l.slice(0, 2); return synth ? synth.getVoices().filter(function (v) { return v.lang.toLowerCase().replace("_", "-").slice(0, 2) === b; }).sort(function (a, c) { return rank(c, l) - rank(a, l); }) : []; }
+  function voices() { var l = locale().toLowerCase(), b = l.split("-")[0]; return synth ? synth.getVoices().filter(function (v) { var x = v.lang.toLowerCase().split(/[-_]/)[0]; return (x === "no" ? "nb" : x === "tl" ? "fil" : x === "iw" ? "he" : x) === b; }).sort(function (a, c) { return rank(c, l) - rank(a, l); }) : []; }
   function rank(v, l) { return (v.lang.toLowerCase().replace("_", "-") === l ? 4 : 0) + (/natural|neural|premium|enhanced|online/i.test(v.name) ? 2 : 0) + (/google|siri|joana|raquel|duarte/i.test(v.name) ? 1 : 0); }
   function clean(t) { // o mesmo que o servidor tira antes de ler
     return t.replace(/```[\s\S]*?(?:```|$)/g, " ").replace(/^\s*\|.*$/gm, " ").replace(/\[(?:\d+(?:\s*,\s*)?)+\]/g, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/^\s*(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, "").replace(/[*_`~#]+/g, "").replace(/\n+/g, "\n").trim();
@@ -32,7 +33,7 @@
     stop(); var my = turn, finish = function (ok) { if (my === turn) { done(ok); } };
     function fallback() { if (my === turn) { if (onSource) { onSource("local"); } local(text, my, finish); } }
     if (!sig || Z.prefs().voice === "local" || (Z.prefs().voice && Z.prefs().voice !== "cloud") || Date.now() < cloudOff) { fallback(); return; }
-    fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.trim(), sig: sig, lang: locale().slice(0, 2) }) }).then(function (r) {
+    fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.trim(), sig: sig, lang: lang() }) }).then(function (r) {
       if (!r.ok) { if (r.status === 503 || r.status === 429) { cloudOff = Date.now() + 600000; } throw new Error("voz"); } return r.blob();
     }).then(function (b) {
       if (my !== turn) { return; } url = URL.createObjectURL(b); audio.src = url; audio.playbackRate = Z.prefs().rate || 1; audio.onended = function () { finish(true); }; audio.onerror = fallback; if (onSource) { onSource("cloud"); } return audio.play();
@@ -75,7 +76,7 @@
     })(t0);
   }
   function hear(blob) {
-    set("perceber"); var f = new FormData(); f.append("audio", blob, "voz"); f.append("terms", "[]"); f.append("lang", locale().slice(0, 2));
+    set("perceber"); var f = new FormData(); f.append("audio", blob, "voz"); f.append("terms", "[]"); f.append("lang", lang());
     fetch("/api/transcribe", { method: "POST", body: f }).then(function (r) { return r.json(); }).then(function (d) {
       if (!stream) { return; }
       if (!d.ok) { set("pausa", d.error === "limite" ? tr("tk_limit", "Falaste muitas vezes seguidas. Espera um minuto e toca na luz.") : tr("tk_fail", "Não consegui transcrever agora. Toca na luz para tentar outra vez.")); return; }
