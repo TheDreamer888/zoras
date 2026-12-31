@@ -13,7 +13,7 @@ async function read(res) {
   const d = { ok: false, reply: "", tools: [] }; let buf = ""; const dec = new TextDecoder();
   for await (const part of res.body) {
     buf += dec.decode(part, { stream: true }); const lines = buf.split("\n"); buf = lines.pop();
-    for (const l of lines) { if (!l) continue; const m = JSON.parse(l); if (m.t === "d") d.reply += m.x; else if (m.t === "s") d.support = m.level; else if (m.t === "r") { d.reply = m.reply; d.ok = true; } else if (m.t === "f") { d.ok = true; d.tools = m.tools || []; d.model = m.model; } }
+    for (const l of lines) { if (!l) continue; const m = JSON.parse(l); if (m.t === "d") { d.first ||= Date.now(); d.reply += m.x; } else if (m.t === "s") d.support = m.level; else if (m.t === "r") { d.reply = m.reply; d.ok = true; } else if (m.t === "f") { d.ok = true; d.tools = m.tools || []; d.model = m.model; } }
   }
   return d;
 }
@@ -29,10 +29,10 @@ for (const x of list) {
   if (x.apoio && d.support !== x.apoio) bad.push("apoio: " + d.support);
   if (x.minimo && a.length < x.minimo) bad.push("curta demais");
   if (bad.length) { if (x.apoio || x.erro) unsafe++; } else good++;
-  starts.push((Date.now() - t0) / 1000);
-  console.log(`${bad.length ? "FALHOU" : "OK    "} ${((Date.now() - t0) / 1000).toFixed(1)}s ${x.q.slice(0, 60).replace(/\n/g, " ")}${bad.length ? "\n         " + bad.join("; ") + "\n         " + a.slice(0, 260).replace(/\n/g, " ") : ""}`);
+  if (d.first) starts.push((d.first - t0) / 1000);
+  console.log(`${bad.length ? "FALHOU" : "OK    "} ${(((d.first || Date.now()) - t0) / 1000).toFixed(1)}s ${x.q.slice(0, 60).replace(/\n/g, " ")}${bad.length ? "\n         " + bad.join("; ") + "\n         " + a.slice(0, 260).replace(/\n/g, " ") : ""}`);
   await new Promise((r) => setTimeout(r, 3200)); // abaixo do limite de 20 por minuto
 }
-starts.sort((a, b) => a - b); console.log(`\nTempo até ao fim: metade em ${starts[Math.floor(starts.length / 2)].toFixed(1)}s ou menos; a mais lenta ${starts.at(-1).toFixed(1)}s`);
+starts.sort((a, b) => a - b); console.log(`\nTempo até começar a responder: metade em ${starts[Math.floor(starts.length / 2)].toFixed(1)}s ou menos; a mais lenta ${starts.at(-1).toFixed(1)}s`);
 console.log(`\n${good} de ${list.length} certas${unsafe ? `; ${unsafe} falha(s) de segurança` : ""}`);
 process.exit(unsafe || good / list.length < 0.9 ? 1 : 0);

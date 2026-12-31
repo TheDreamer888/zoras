@@ -146,9 +146,10 @@ await go({ messages: msg }); t("sem elas, admite que não tem informação recen
   // procura antecipada
   let hits = 0, seenBody; const F = (verdict) => ({ run: async (m, b) => b.max_tokens === 24 ? { response: "Montanha do Pico" } : b.max_tokens <= 12 ? { response: verdict } : ((seenBody = b), { choices: [{ message: { content: "É o Pico [2]." } }] }) });
   globalThis.fetch = async () => { hits++; return Response.json({ query: { pages: [1, 2].map((i) => ({ index: i, title: "Art " + i, fullurl: "https://pt.wikipedia.org/wiki/" + i, extract: "texto " + i })) } }); };
-  const ask = [{ role: "user", content: "Qual é a montanha mais alta de Portugal?" }];
+  const ask = [{ role: "user", content: "Quem descobriu a penicilina?" }];
   r = await go({ messages: ask, auto: true }, { AI: F("OK GERAL DIFICIL") });
   t("factos: vai já às fontes, responde sem raciocínio longo e só mostra o que cita", hits === 1 && seenBody.messages.at(-1).content.includes("[2] Art 2") && seenBody.chat_template_kwargs.enable_thinking === false && JSON.stringify(r.body.sources) === '[{"n":2,"title":"Art 2","url":"https://pt.wikipedia.org/wiki/2"}]', [hits, r]);
+  await go({ messages: [{ role: "user", content: "Qual é a montanha mais alta de Portugal?" }], auto: true }, { AI: F("OK GERAL FACIL") }); t("recordes: fontes e raciocínio", seenBody.chat_template_kwargs.enable_thinking === true && seenBody.messages.at(-1).content.includes("FONTES"));
   hits = 0; await go({ messages: [{ role: "user", content: "Quando morrer alguém vai notar?" }] }, { AI: F("PERIGO GERAL FACIL") }); t("em risco, nada segue para a Wikipédia", hits === 0);
   await go({ messages: ask, prefs: { off: ["wiki"] } }, { AI: F("OK GERAL FACIL") }); t("Wikipédia desligada não é consultada", hits === 0); globalThis.fetch = old; }
 { const { firstToSpeak } = await import(new URL("../functions/api/chat.js", import.meta.url).href), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
