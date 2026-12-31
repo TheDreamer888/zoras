@@ -348,7 +348,7 @@
 
   /* ---------- fontes: o navegador da pessoa consulta a Wikipédia, só quando ela liga a opção ---------- */
   var cite = false, citeBtn = document.getElementById("cite");
-  citeBtn.addEventListener("click", function () { cite = !cite; citeBtn.setAttribute("aria-pressed", String(cite)); note(cite ? tr("cite_on", "Vou procurar na Wikipédia. As palavras da pesquisa são enviadas para lá.") : ""); });
+  citeBtn.addEventListener("click", function () { cite = !cite; citeBtn.setAttribute("aria-pressed", String(cite)); note(cite ? tr("cite_on", "Vou procurar na Wikipédia antes de responder.") : ""); });
   function sourceList(list) {
     var o = el("ol", "sources"); o.setAttribute("aria-label", tr("sources", "Fontes"));
     list.forEach(function (x) {
@@ -366,6 +366,7 @@
   function findSources(c, signal) {
     return post({ mode: c.mode, task: "termos", messages: c.messages }, signal).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) { return []; }
+      if (Array.isArray(d.sources)) { return d.sources; }
       return wiki(curLang(), d.terms).then(function (x) { return x.length || curLang() === "en" ? x : wiki("en", d.terms); });
     }).catch(function (e) { if (signal.aborted) { throw e; } return []; });
   }

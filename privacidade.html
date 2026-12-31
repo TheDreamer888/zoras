@@ -23,7 +23,7 @@
 <li><strong>Para responder, a mensagem sai do teu dispositivo.</strong> Passa pelo nosso servidor na Cloudflare e segue para um modelo de IA. O nome do modelo aparece em cada resposta. Se um dia usarmos modelos da Anthropic, da OpenAI ou da Google, a mensagem vai para essa empresa.</li>
 <li><strong>A Cloudflare diz que não guarda nem usa para treino</strong> o conteúdo enviado aos modelos do Workers AI. <a href="https://developers.cloudflare.com/workers-ai/privacy/" rel="noopener">Ver a página da Cloudflare</a>.</li>
 <li><strong>Os PDF e ficheiros são lidos no teu dispositivo.</strong> Só segue o texto. As imagens são reduzidas antes de sair e não ficam guardadas.</li>
-<li><strong>As fontes da Wikipédia são opcionais.</strong> Só quando ligas o botão do livro é que o teu navegador envia as palavras da pesquisa à Wikipédia, que vê o teu endereço IP como em qualquer visita.</li>
+<li><strong>As fontes da Wikipédia são opcionais.</strong> Só quando ligas o botão do livro é que as palavras da pesquisa seguem para a Wikipédia, a partir do nosso servidor. Se ela recusar, tenta o teu navegador e, nesse caso, vê o teu endereço IP como em qualquer visita.</li>
 <li><strong>Os plugins de câmbio, meteorologia e DNS</strong> enviam só o necessário (moedas, coordenadas do local ou nome do domínio) à Frankfurter, à MET Norway e à Cloudflare. O pedido sai do nosso servidor, por isso não veem o teu endereço IP. Podes desligá-los em Definições.</li>
 <li><strong>Ler páginas</strong> abre só os endereços que escreveres. O pedido sai do nosso servidor, por isso a página não vê o teu endereço IP.</li>
 <li><strong>As imagens criadas</strong> levam uma marca que diz que foram feitas por IA. Não as guardamos: descarrega-as se as quiseres.</li>
@@ -63,7 +63,7 @@
 <ul>
 <li>Your chat history stays on your device. We have no accounts and store no conversations on the server.</li>
 <li>To answer, your message goes through our Cloudflare server to an AI model, named on each answer.</li>
-<li>Wikipedia sources are optional. If you turn them on, your browser sends the search words to Wikipedia. Lessons you save stay on your device.</li>
+<li>Wikipedia sources are optional. If you turn them on, our server sends the search words to Wikipedia. If that fails, your browser tries instead. Lessons you save stay on your device.</li>
 <li>The currency, weather and DNS plugins send only what is needed to Frankfurter, MET Norway and Cloudflare, from our server. You can turn them off in Settings.</li>
 <li>Names, agents and what you write about yourself stay on your device and are sent with your messages. Created images carry an AI mark and are not stored. Code you run stays isolated on your device.</li>
 <li>PDFs and files are read on your device and only their text is sent. Images and audio are not stored by us.</li>

@@ -37,7 +37,7 @@
     ["cambio", "Câmbio", "Converte moedas com a taxa de referência do dia.", "Frankfurter, com dados de bancos centrais"],
     ["tempo", "Meteorologia", "Tempo agora e previsão de seis dias.", "MET Norway, o serviço de meteorologia da Noruega"],
     ["dns", "DNS e domínios", "Vê o DNS, o correio e a proteção de um domínio.", "Cloudflare DNS"],
-    ["wiki", "Wikipédia", "Procura fontes quando ligas o botão do livro.", "Wikipédia, a partir do teu navegador"],
+    ["wiki", "Wikipédia", "Procura fontes quando ligas o botão do livro.", "Wikipédia, a partir do servidor da ZoraS"],
     ["pagina", "Ler páginas", "Abre um endereço que escrevas e lê o texto.", "No servidor da ZoraS"],
     ["imagem", "Criar imagens", "Desenha a partir de uma descrição. Até 8 por dia.", "FLUX, na Cloudflare"],
     ["executar", "Executar código", "Corre JavaScript e mostra páginas HTML.", "No teu dispositivo, isolado e sem internet"],
