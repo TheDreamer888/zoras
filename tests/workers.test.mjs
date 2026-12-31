@@ -151,6 +151,13 @@ await go({ messages: msg }); t("sem elas, admite que não tem informação recen
   t("factos: vai já às fontes, responde sem raciocínio longo e só mostra o que cita", hits === 1 && seenBody.messages.at(-1).content.includes("[2] Art 2") && seenBody.chat_template_kwargs.enable_thinking === false && JSON.stringify(r.body.sources) === '[{"n":2,"title":"Art 2","url":"https://pt.wikipedia.org/wiki/2"}]', [hits, r]);
   hits = 0; await go({ messages: [{ role: "user", content: "Quando morrer alguém vai notar?" }] }, { AI: F("PERIGO GERAL FACIL") }); t("em risco, nada segue para a Wikipédia", hits === 0);
   await go({ messages: ask, prefs: { off: ["wiki"] } }, { AI: F("OK GERAL FACIL") }); t("Wikipédia desligada não é consultada", hits === 0); globalThis.fetch = old; }
+{ const { firstToSpeak } = await import(new URL("../functions/api/chat.js", import.meta.url).href), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const run = async (list, plan, ms = 30) => { const log = [], cut = [], bad = []; const x = await firstToSpeak(list, async (p) => { log.push(p); await wait(plan[p][0]); if (plan[p][1]) throw new Error("x"); return { provider: p, reader: { cancel: async () => { cut.push(p); } } }; }, (e, p) => bad.push(p), ms); await wait(120); return { x: x?.provider, log: log.join(), cut: cut.join(), bad: bad.join() }; };
+  let h = await run(["workers", "workers2"], { workers: [5], workers2: [5] }); t("modelo rápido: não se gasta o segundo", h.x === "workers" && h.log === "workers", h);
+  h = await run(["workers2", "workers"], { workers2: [100], workers: [5] }); t("modelo em fila: responde o outro e o atrasado é cancelado", h.x === "workers" && h.cut === "workers2", h);
+  h = await run(["workers", "workers2"], { workers: [5, 1], workers2: [5] }); t("modelo que falha: passa logo ao outro", h.x === "workers2" && h.bad === "workers", h);
+  h = await run(["workers", "workers2"], { workers: [50, 1], workers2: [60, 1] }); t("falham os dois: sem resposta", h.x === undefined && h.log === "workers,workers2", h);
+  h = await run(["anthropic", "openai"], { anthropic: [90], openai: [5] }); t("com chaves pagas não se fazem dois pedidos", h.x === "anthropic" && h.log === "anthropic", h); }
 // ---- Agentes, nomes, imagens ----
 await go({ messages: msg, agent: { name: "Luna<script>", text: "Fala como pirata" }, prefs: { names: { all: "Zé" }, me: "Ana", about: "Estuda Direito" }, auto: true });
 t("agente: nome limpo, papel entre aspas depois das regras", sys().includes('"Lunascript"') && sys().includes('"Fala como pirata"') && sys().indexOf("Regras de segurança") < sys().indexOf("AGENTE criado") && sys().includes('"Ana"') && sys().includes("Estuda Direito"), sys().slice(-900));
