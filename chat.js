@@ -28,10 +28,11 @@
   var modeBtns = document.querySelectorAll(".modes button");
   var state = { mode: "geral", current: null, convs: [] };
   var temp = false; // conversa temporária: nunca é guardada
+  var picked = false; // a pessoa escolheu a assistente nesta conversa: não se muda sozinha
   var busy = false, aborter = null, stopped = false;
 
   var PREFS_KEY = "zoras.chat.prefs";
-  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true };
+  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true, auto: true, lessons: [] };
   var ALLOWED = {
     theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
     mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"]
@@ -44,6 +45,8 @@
     if (typeof s.instructions === "string") { p.instructions = s.instructions.slice(0, 600); }
     if (typeof s.enterSends === "boolean") { p.enterSends = s.enterSends; }
     if (typeof s.stream === "boolean") { p.stream = s.stream; }
+    if (typeof s.auto === "boolean") { p.auto = s.auto; }
+    p.lessons = (Array.isArray(s.lessons) ? s.lessons : []).filter(function (x) { return typeof x === "string"; }).slice(-12);
     return p;
   }
   var prefs = loadPrefs();
@@ -175,16 +178,18 @@
   function personaOf(mode) { return PERSONAS[mode] || PERSONAS.geral; }
   // Desce com o texto só se o utilizador já estiver no fundo: não o arranca do que está a ler.
   function nearEnd() { return log.scrollHeight - log.scrollTop - log.clientHeight < 90; }
+  // Só a última resposta se pode regenerar, comparar ou corrigir
+  function tidy() { var a = log.querySelectorAll(".bubble.assistant:not(.error)"); for (var i = 0; i < a.length - 1; i++) { a[i].querySelectorAll(".last-only, .fix").forEach(function (x) { x.remove(); }); } }
   function action(box, label, fn) { var b = el("button", "copy", label); b.type = "button"; b.addEventListener("click", function () { fn(b); }); box.appendChild(b); return b; }
   function copyAction(box, text) {
     action(box, tr("copy", "Copiar"), function (b) {
       if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { b.textContent = tr("copied", "Copiado"); setTimeout(function () { b.textContent = tr("copy", "Copiar"); }, 1500); }); }
     });
   }
-  // Linhas de apoio: aparecem quando o servidor vê um possível risco, mesmo que o modelo falhe
-  function helpCard() {
-    var h = el("aside", "help");
-    h.appendChild(el("strong", null, tr("help_t", "Não tens de passar por isto sem ajuda")));
+  // Apoio em dois níveis. "apoio": a conversa vem primeiro e as linhas ficam num botão discreto. "perigo": ficam à vista.
+  function helpCard(level) {
+    var danger = level !== "apoio", h = el(danger ? "aside" : "details", "help" + (danger ? "" : " soft"));
+    h.appendChild(el(danger ? "strong" : "summary", null, danger ? tr("help_t", "Há quem te possa ouvir agora") : tr("help_soft", "Falar com uma pessoa")));
     h.appendChild(el("p", null, tr("help_p", "Em Portugal, liga 1411 (Linha Nacional de Prevenção do Suicídio). Em perigo imediato, liga 112. Noutro país, liga para o número de emergência local.")));
     [["1411", "tel:1411"], ["112", "tel:112"]].forEach(function (x) { var a = el("a", null, tr("help_call", "Ligar {n}", { n: x[0] })); a.href = x[1]; h.appendChild(a); });
     return h;
@@ -212,6 +217,7 @@
     var who = el("span", "who", role === "user" ? tr("you", "Tu") : personaOf(mode || state.mode).name);
     if (role === "assistant" && !isError) { b.setAttribute("data-ai-generated", "true"); }
     if (m && m.model) { who.appendChild(el("span", "model", m.model)); }
+    if (m && m.tools && m.tools.length) { who.appendChild(el("span", "model", tr("checked", "contas e datas verificadas"))); }
     b.appendChild(who);
     var body = el("div", "body");
     if (role === "assistant" && !isError) { render(body, text); }
@@ -232,7 +238,9 @@
       }
       pair.appendChild(left); pair.appendChild(right); b.appendChild(pair);
     } else { b.appendChild(body); }
-    if (m && m.support) { b.appendChild(helpCard()); }
+    if (m && m.sources && m.sources.length) { b.appendChild(sourceList(m.sources)); }
+    if (m && m.support) { b.appendChild(helpCard(m.support)); }
+    if (m && m.lesson) { b.appendChild(lessonCard(m)); }
     if (!isError && m) {
       var act = el("div", "bubble-actions");
       copyAction(act, m.text != null ? m.text : text);
@@ -240,9 +248,13 @@
         if (window.speechSynthesis) { action(act, tr("read", "Ouvir"), function (x) { speak(x, body); }); }
         action(act, tr("rep", "Denunciar"), function () { reportAnswer(text, m.model); });
         if (lastOne && idx > 0) {
-          action(act, tr("regen", "Regenerar"), function () { regenerate(); });
+          action(act, tr("regen", "Regenerar"), function () { regenerate(); }).classList.add("last-only");
+          if (!m.support) {
+            action(act, tr("deeper", "Pensar melhor"), function () { regenerate({ think: true }); }).classList.add("last-only");
+            action(act, tr("wrong", "Há um erro"), function (x) { askWhatIsWrong(b, x); }).classList.add("last-only");
+          }
           var asked = cv.messages[idx - 1];
-          if (!m.alt && !images.has(asked)) { action(act, tr("compare", "Comparar com outro modelo"), function (x) { compare(cv, m, x); }); }
+          if (!m.alt && !images.has(asked)) { action(act, tr("compare", "Comparar com outro modelo"), function (x) { compare(cv, m, x); }).classList.add("last-only"); }
         }
       } else { action(act, tr("edit", "Editar"), function () { editFrom(idx); }); }
       b.appendChild(act);
@@ -250,6 +262,54 @@
     log.appendChild(b);
     log.scrollTop = log.scrollHeight;
     return b;
+  }
+
+  // A pessoa aponta um erro; a assistente refaz o raciocínio e pode dar-lhe razão ou não.
+  function askWhatIsWrong(b, btn) {
+    if (busy || b.querySelector(".fix")) { return; }
+    var f = el("form", "fix"), t = el("textarea"), ok = el("button", "copy", tr("fix_go", "Rever a resposta"));
+    t.rows = 2; t.maxLength = 1000; t.placeholder = tr("fix_ph", "O que está errado? Se tiveres a resposta certa, escreve-a."); t.setAttribute("aria-label", t.placeholder);
+    ok.type = "submit"; f.appendChild(t); f.appendChild(ok); b.appendChild(f); btn.disabled = true; t.focus(); f.scrollIntoView({ block: "nearest" });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); if (busy) { return; }
+      var w = t.value.trim(); f.remove();
+      ask({ role: "user", content: w ? tr("fix_msg", "Há um erro na tua resposta anterior: {t}", { t: w }) : tr("fix_msg0", "Revê a tua resposta anterior: acho que tem um erro.") }, { reflect: true });
+    });
+  }
+  // A lição só vale se a pessoa a guardar. Fica neste dispositivo e apaga-se nas definições.
+  var LESSON = /\n?[ \t>*_]*LI[ÇC][ÃA]O:[*_ \t]*([^\n]{3,200})\s*$/;
+  function splitLesson(t) { var x = LESSON.exec(t); return x ? { text: t.slice(0, x.index).trim(), lesson: x[1].replace(/[*_]+$/, "").trim().slice(0, 160) } : { text: t, lesson: "" }; }
+  function lessonCard(m) {
+    var h = el("div", "lesson"); h.appendChild(el("p", null, tr("lesson_q", "Queres que me lembre disto nas próximas conversas?"))); h.appendChild(el("q", null, m.lesson));
+    var row = el("div", "bubble-actions"); h.appendChild(row);
+    function done() { delete m.lesson; persist(); h.remove(); }
+    action(row, tr("lesson_yes", "Lembrar"), function () { if (prefs.lessons.indexOf(m.lesson) < 0) { prefs.lessons = prefs.lessons.concat(m.lesson).slice(-12); savePrefs(); } done(); });
+    action(row, tr("lesson_no", "Não é preciso"), done);
+    return h;
+  }
+
+  /* ---------- fontes: o navegador da pessoa consulta a Wikipédia, só quando ela liga a opção ---------- */
+  var cite = false, citeBtn = document.getElementById("cite");
+  citeBtn.addEventListener("click", function () { cite = !cite; citeBtn.setAttribute("aria-pressed", String(cite)); note(cite ? tr("cite_on", "Vou procurar na Wikipédia. As palavras da pesquisa são enviadas para lá.") : ""); });
+  function sourceList(list) {
+    var o = el("ol", "sources"); o.setAttribute("aria-label", tr("sources", "Fontes"));
+    list.forEach(function (x) {
+      if (!/^https:\/\/[a-z-]+\.wikipedia\.org\//.test(x.url)) { return; }
+      var li = el("li"), a = el("a", null, x.title + " — Wikipédia"); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a); o.appendChild(li);
+    });
+    return o;
+  }
+  function wiki(lang, terms) {
+    var q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrsearch: terms, gsrlimit: "3", prop: "extracts|info", inprop: "url", exintro: "1", explaintext: "1", exchars: "1200", exlimit: "3", redirects: "1" });
+    return fetch("https://" + lang + ".wikipedia.org/w/api.php?" + q, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) { throw new Error("wiki " + r.status); } return r.json(); }).then(function (d) {
+      return ((d.query && d.query.pages) || []).filter(function (p) { return p.extract; }).sort(function (a, b) { return a.index - b.index; }).map(function (p) { return { title: p.title, url: p.fullurl, text: p.extract }; });
+    });
+  }
+  function findSources(c, signal) {
+    return post({ mode: c.mode, task: "termos", messages: c.messages }, signal).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { return []; }
+      return wiki(curLang(), d.terms).then(function (x) { return x.length || curLang() === "en" ? x : wiki("en", d.terms); });
+    }).catch(function (e) { if (signal.aborted) { throw e; } return []; });
   }
 
   // Pede a mesma resposta a outro modelo e mostra as duas lado a lado.
@@ -365,7 +425,7 @@
     var wire = p.messages.slice(-30).map(function (m) { return { role: m.role, content: m.content }; });
     return fetch("/api/chat", {
       method: "POST", signal: signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, prefs: { style: prefs.style, instructions: prefs.instructions } })
+      body: JSON.stringify({ mode: p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons } })
     });
   }
 
@@ -388,21 +448,21 @@
     persist();
   }
   modeBtns.forEach(function (b, i) {
-    b.addEventListener("click", function () { setMode(b.dataset.mode); });
+    b.addEventListener("click", function () { picked = true; setMode(b.dataset.mode); });
     b.addEventListener("keydown", function (e) { // setas, como em qualquer grupo de opções
       var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!d) { return; }
       e.preventDefault();
       if (document.documentElement.dir === "rtl" && /Left|Right/.test(e.key)) { d = -d; }
-      var n = modeBtns[(i + d + modeBtns.length) % modeBtns.length]; setMode(n.dataset.mode); n.focus();
+      var n = modeBtns[(i + d + modeBtns.length) % modeBtns.length]; picked = true; setMode(n.dataset.mode); n.focus();
     });
   });
 
   var ERRORS = {
     indisponivel: "O chat ainda não está configurado (faltam chaves de API no servidor).",
     limite: "Muitos pedidos. Espera um minuto e tenta de novo.",
-    bloqueado: "Demasiados pedidos recusados. O acesso ao chat ficou suspenso por uma hora.",
-    moderacao: "Não posso processar esta mensagem porque viola as regras de uso. Reformula o pedido.",
+    bloqueado: "O chat fez uma pausa de uma hora, porque não consegui ajudar em vários pedidos seguidos. Se foi engano, usa «Reportar um problema».",
+    moderacao: "Não consigo ajudar com este pedido tal como está. Se percebi mal, conta-me de outra forma o que precisas.",
     segredo: "A mensagem parece conter uma chave ou palavra-passe. Remove-a (e revoga-a se for real) antes de enviar.",
     fornecedor: "Os fornecedores de IA não responderam. Tenta de novo.",
     cartao: "A mensagem parece ter um número de cartão. Retira-o antes de enviar.",
@@ -594,7 +654,7 @@
   }
 
   // Repete a última pergunta e substitui a resposta (tentativa sem custo, como no ChatGPT/Claude).
-  function regenerate() {
+  function regenerate(opts) {
     var c = conv();
     if (!c || busy || c.messages.length < 2) { return; }
     var last = c.messages[c.messages.length - 1];
@@ -602,11 +662,12 @@
     if (last.role !== "assistant" || prev.role !== "user") { return; }
     c.messages.splice(c.messages.length - 2, 2);
     showCurrent();
-    ask(prev);
+    ask(prev, opts);
   }
 
   // `sent` é a mensagem do utilizador: { role, content, text?, files?, extra? }
-  function ask(sent) {
+  function ask(sent, opts) {
+    opts = opts || {};
     hush();
     var text = sent.text != null ? sent.text : sent.content;
     setBusy(true); send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
@@ -622,11 +683,24 @@
     wait.appendChild(dots); log.appendChild(wait); log.scrollTop = log.scrollHeight;
 
     var mode = state.mode;
+    var doing = el("span", "doing"); wait.appendChild(doing); // o que está a acontecer, em palavras
+    function status(t) { doing.textContent = t; }
+    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…") };
+    // A bolinha certa acende sozinha conforme o objetivo da mensagem
+    function takeOver(m) {
+      if (!PERSONAS[m] || m === mode) { return; }
+      mode = m; c.mode = m;
+      wait.querySelector(".who").textContent = personaOf(m).name;
+      if (c.id === state.current) { setMode(m); modeBtns.forEach(function (b) { b.classList.toggle("lit", b.dataset.mode === m); }); }
+    }
+    var found = [];
 
     function handleJson(d) {
       wait.remove();
-      if (d.ok && d.reply) { c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); if (d.support) { c.messages[c.messages.length - 1].support = true; } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
-      else { c.messages.pop(); if (c.id === state.current) { var eb = addBubble("assistant", errText(d.error), true); if (d.support) { eb.appendChild(helpCard()); } } }
+      if (d.mode) { takeOver(d.mode); }
+      if (d.ok && d.reply) {
+        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (found.length) { got.sources = found.map(function (x) { return { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
+      else { c.messages.pop(); if (c.id === state.current) { var eb = addBubble("assistant", errText(d.error), true); if (d.support) { eb.appendChild(helpCard(d.support)); } } }
     }
 
     // Lê as linhas JSON do servidor ({t:"d"} texto, {t:"f"} fim, {t:"r"} substituída, {t:"e"} erro) e mostra o texto à medida que chega.
@@ -637,23 +711,25 @@
         queued = false;
         if (!liveBody) { return; }
         var follow = nearEnd();
-        liveBody.textContent = ""; render(liveBody, text);
+        liveBody.textContent = ""; render(liveBody, opts.reflect ? splitLesson(text).text : text);
         if (follow) { log.scrollTop = log.scrollHeight; }
       }
-      function end(ok, reply, model) {
+      function end(ok, reply, model, tools) {
         finished = true; log.removeAttribute("aria-busy");
         if (live) { live.remove(); live = null; }
-        handleJson(ok ? { ok: true, reply: reply, model: model, support: support } : { ok: false, error: "fornecedor", support: support });
+        handleJson(ok ? { ok: true, reply: reply, model: model, support: support, tools: tools } : { ok: false, error: "fornecedor", support: support });
       }
       function onLine(l) {
         var m; try { m = JSON.parse(l); } catch (e) { return; }
-        if (m.t === "s") { support = true; if (c.id === state.current) { wait.appendChild(helpCard()); } }
+        if (m.t === "s") { support = m.level || "perigo"; }
+        else if (m.t === "m") { takeOver(m.mode); }
+        else if (m.t === "w") { if (!live) { status(STEPS[m.x] || ""); } }
         else if (m.t === "d" && typeof m.x === "string") {
           text += m.x;
-          if (!live && c.id === state.current) { wait.remove(); live = addBubble("assistant", "", false, undefined, mode); liveBody = live.querySelector(".body"); if (support) { live.appendChild(helpCard()); } }
+          if (!live && c.id === state.current) { wait.remove(); live = addBubble("assistant", "", false, undefined, mode); liveBody = live.querySelector(".body"); if (support) { live.appendChild(helpCard(support)); } }
           if (!queued) { queued = true; requestAnimationFrame(paint); }
         } else if (m.t === "r" && typeof m.reply === "string") { end(true, m.reply); }
-        else if (m.t === "f") { end(!!text, text, m.model); }
+        else if (m.t === "f") { end(!!text, text, m.model, m.tools); }
         else if (m.t === "e") { end(false); }
       }
       function pump() {
@@ -674,7 +750,12 @@
     // Numa pergunta de seguimento, a última imagem da conversa volta a ir
     var pics = [];
     c.messages.forEach(function (m) { if (images.has(m)) { pics = images.get(m); } });
-    post({ mode: mode, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal).then(function (r) {
+    var first = Promise.resolve([]);
+    if (cite && !opts.reflect) { status(tr("st_wiki", "A procurar na Wikipédia…")); first = findSources(c, aborter.signal); }
+    first.then(function (src) {
+      found = src; status(cite && !opts.reflect && !src.length ? tr("st_nowiki", "Não encontrei fontes. Respondo com o que sei…") : "");
+      return post({ mode: mode, auto: prefs.auto && !picked, think: opts.think, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
+    }).then(function (r) {
       if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
       return r.json().catch(function () { return { ok: false }; }).then(handleJson);
     })
@@ -689,7 +770,7 @@
           input.value = text; restore(sent);
         } else { addBubble("assistant", errText("rede"), true); }
       })
-      .then(function () { setBusy(false); aborter = null; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
+      .then(function () { setBusy(false); tidy(); aborter = null; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
   }
 
   function restore(m) { // resposta parada: os anexos voltam à caixa
@@ -765,8 +846,8 @@
     state.convs = state.convs.filter(function (c) { return !c.temp; });
   }
   tempBtn.addEventListener("click", function () { if (busy) { return; } setTemp(!temp); newConv(); });
-  function openConv(id) { hush(); setTemp(false); state.current = id; persist(); showCurrent(); renderList(); }
-  function newConv() { if (busy) { return; } hush(); state.convs = state.convs.filter(function (c) { return !c.temp; }); state.current = null; pending = []; chips(); persist(); showCurrent(); renderList(); input.focus(); }
+  function openConv(id) { hush(); setTemp(false); picked = false; state.current = id; persist(); showCurrent(); renderList(); }
+  function newConv() { if (busy) { return; } hush(); picked = false; state.convs = state.convs.filter(function (c) { return !c.temp; }); state.current = null; pending = []; chips(); persist(); showCurrent(); renderList(); input.focus(); }
 
   document.getElementById("new-chat2").addEventListener("click", function () { newConv(); side.classList.remove("show"); });
   var toggle = document.getElementById("toggle-side");
@@ -779,6 +860,7 @@
     setTemp(false);
     state = { mode: "geral", current: null, convs: [] };
     try { localStorage.removeItem(KEY); localStorage.removeItem(TERMS_KEY); } catch (e) { /* ignora */ }
+    prefs.lessons = []; savePrefs(); // as lições também são dados da pessoa
     if (termsInput) { termsInput.value = ""; }
     showCurrent(); renderList(); setMode("geral");
   });
@@ -796,16 +878,27 @@
   var fields = {
     theme: document.getElementById("pref-theme"), font: document.getElementById("pref-font"), size: document.getElementById("pref-size"),
     mode: document.getElementById("pref-mode"), style: document.getElementById("pref-style"), instructions: document.getElementById("pref-instr"),
-    enterSends: document.getElementById("pref-enter"), stream: document.getElementById("pref-stream")
+    auto: document.getElementById("pref-auto"), enterSends: document.getElementById("pref-enter"), stream: document.getElementById("pref-stream")
   };
+  var lessonsBox = document.getElementById("lessons");
+  function drawLessons() {
+    lessonsBox.textContent = "";
+    if (!prefs.lessons.length) { lessonsBox.appendChild(el("li", "form-note", tr("lessons_none", "Ainda nenhuma. Carrega em «Há um erro» numa resposta para me corrigires."))); }
+    prefs.lessons.forEach(function (x, i) {
+      var li = el("li"), d = el("button", "conv-del", "×"); d.type = "button"; d.setAttribute("aria-label", tr("remove", "Retirar {n}", { n: x }));
+      d.addEventListener("click", function () { prefs.lessons.splice(i, 1); savePrefs(); drawLessons(); });
+      li.appendChild(el("span", null, x)); li.appendChild(d); lessonsBox.appendChild(li);
+    });
+  }
   function fillFields() {
+    drawLessons();
     Object.keys(fields).forEach(function (k) {
-      if (k === "enterSends" || k === "stream") { fields[k].checked = !!prefs[k]; } else { fields[k].value = prefs[k]; }
+      if (k === "enterSends" || k === "stream" || k === "auto") { fields[k].checked = !!prefs[k]; } else { fields[k].value = prefs[k]; }
     });
   }
   Object.keys(fields).forEach(function (k) {
     fields[k].addEventListener("change", function () {
-      if (k === "enterSends" || k === "stream") { prefs[k] = fields[k].checked; }
+      if (k === "enterSends" || k === "stream" || k === "auto") { prefs[k] = fields[k].checked; }
       else if (k === "instructions") { prefs[k] = fields[k].value.slice(0, 600); }
       else if (ALLOWED[k].indexOf(fields[k].value) !== -1) { prefs[k] = fields[k].value; }
       savePrefs(); applyPrefs();
@@ -819,7 +912,7 @@
   dlg.addEventListener("close", function () { openBtn.focus(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) { dlg.close(); } });
   document.getElementById("reset-prefs").addEventListener("click", function () {
-    prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; }
+    var kept = prefs.lessons; prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; } prefs.lessons = kept;
     savePrefs(); applyPrefs(); fillFields();
   });
   document.getElementById("export-all").addEventListener("click", function () {
@@ -846,7 +939,7 @@
 
   // Ligações diretas: /?modo=mercado abre uma conversa nova nesse modo
   var wanted = new URLSearchParams(location.search).get("modo");
-  if (wanted && SUGGESTIONS[wanted]) { state.current = null; persist(); showCurrent(); renderList(); setMode(wanted); }
+  if (wanted && SUGGESTIONS[wanted]) { state.current = null; persist(); showCurrent(); renderList(); picked = true; setMode(wanted); }
     // /?q=… só preenche a caixa de texto; nunca envia sozinho
     var prefill = new URLSearchParams(location.search).get("q");
     if (prefill) { input.value = prefill.slice(0, 2000); input.dispatchEvent(new Event("input")); input.focus(); }

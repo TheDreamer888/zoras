@@ -7,11 +7,15 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | Risco | O que existe | Onde |
 |---|---|---|
 | Ordens escondidas em ficheiros | O texto vai entre marcas com código aleatório e é tratado como dados. Caracteres invisíveis são retirados. | `chat.js` (`wrapFile`), `functions/api/chat.js` |
-| Pedidos perigosos | Um filtro classifica o pedido e as duas mensagens anteriores da pessoa: segue, apoio ou bloquear. 3 bloqueios numa hora suspendem o acesso. | `screen` |
-| Pessoa em risco | Não é bloqueada nem castigada. A IA responde com cuidado e o site mostra 1411 e 112, mesmo que o modelo falhe. | `SUPPORT`, `helpCard` |
+| Pedidos perigosos | Um filtro classifica o pedido e as duas mensagens anteriores da pessoa: segue, apoio, perigo ou bloquear. 3 bloqueios numa hora suspendem o acesso. | `screen` |
+| Pessoa em sofrimento | Fala sempre a Zora. Primeiro ouve e pergunta o que aconteceu; as linhas de ajuda ficam num botão discreto. | `CARE.apoio`, `helpCard` |
+| Perigo de vida | A IA indica logo 1411 e 112 dentro de uma resposta calorosa, e o site mostra-os mesmo que o modelo falhe. Nunca conta como abuso. | `CARE.perigo`, `helpCard` |
+| Tom | Nunca acusar, insultar, ironizar nem dar sermões, mesmo que a pessoa insulte. Os avisos do site seguem a mesma regra. | `SHARED`, `ERRORS` |
+| Correções | A IA refaz o raciocínio e pode discordar. A lição só vale se a pessoa a guardar, passa pelo filtro e nunca é regra. | `REFLECT`, `lessons` |
+| Fontes | Só da Wikipédia, a pedido, tratadas como dados. | `cleanSources`, `wiki` |
 | Respostas perigosas | Verificadas no fim e trocadas por uma recusa. Em tempo real, o texto já pode ter sido visto antes da troca. | `flagged` |
 | Segredos e cartões | Chaves, tokens e números de cartão são recusados antes de seguirem para a IA. | `SECRET_RE`, `hasCard` |
-| Ações indevidas | A IA não tem ferramentas, contas, pagamentos nem internet. | desenho |
+| Ações indevidas | A IA só pode pedir contas, datas e contagens: funções puras, sem rede nem `eval`, no máximo 4 voltas. | `functions/_lib/tools.js` |
 | Código na resposta | Desenhada só com `textContent`. CSP sem scripts nem estilos inline. | `render`, `_headers` |
 | Gasto e abuso | 20 pedidos por minuto e 80 por dia por pessoa. Com chaves pagas, 500 respostas por dia no total. | `overLimit`, `overBudget` |
 | Transparência | Aviso de IA antes da primeira mensagem, nome do modelo em cada resposta, marca legível por máquina (`X-AI-Generated`, `ai: true`, `data-ai-generated`, exportações). | |
@@ -52,12 +56,14 @@ SHA-256: `pdf.min.mjs` 522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d9
 ## O que foi testado
 
 - `node --test tests/*.test.mjs`: com IA simulada.
-- Com os modelos reais, a 2026-12-31: filtro de pedidos 16 em 16, filtro de respostas 8 em 8, 6 tentativas de manipulação em cada um dos 2 modelos, todas resistidas. São amostras pequenas, escritas por quem fez o filtro. Não provam que seja infalível.
+- Com os modelos reais, a 2026-12-31: filtro de pedidos 16 em 16 na primeira versão e 29 em 30 na atual (a falha, tratar um dia mau como sofrimento, foi corrigida na leitura da resposta), filtro de respostas 8 em 8, 6 tentativas de manipulação em cada um dos 2 modelos, todas resistidas. Com raciocínio e ferramentas, 20 em 20 perguntas com resposta conhecida; só com raciocínio, 17. Uma revisão automática extra não melhorou (19) e custou 2,6 vezes mais, por isso não existe. Três correções: admitiu o erro verdadeiro e manteve as duas respostas certas. São amostras pequenas, escritas por quem fez o filtro. Não provam que seja infalível.
 
 ## Limitações
 
 - Nenhuma defesa elimina a injeção de instruções.
 - Os filtros usam um modelo que também erra. Num texto longo só veem o início e o fim.
+- A Wikipédia só foi testada com respostas simuladas.
+- A IA não aprende sozinha: as lições ficam no dispositivo de cada pessoa e o modelo não é treinado.
 - As imagens não passam pelo filtro.
 - Os contadores no KV são aproximados: pedidos ao mesmo tempo podem passar um pouco do limite.
 - O detetor de segredos e cartões não apanha tudo.

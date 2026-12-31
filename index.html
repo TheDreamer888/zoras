@@ -72,6 +72,7 @@
       <div class="line">
         <input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.rs,.cs,.html,.css,.sql,.sh,.yml,.yaml,.xml,.log,.pdf">
         <button class="tool" type="button" id="attach" aria-label="Anexar imagem ou ficheiro" data-i18n-aria="attach" title="Anexar imagem ou ficheiro" data-i18n-title="attach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.600 8.600a5.500 5.500 0 0 1-7.800-7.800l8.900-8.900a3.700 3.700 0 0 1 5.200 5.200l-8.900 8.900a1.800 1.800 0 0 1-2.600-2.600l8-8"/></svg></button>
+        <button class="tool" type="button" id="cite" aria-pressed="false" aria-label="Procurar fontes na Wikipédia" data-i18n-aria="cite" title="Procurar fontes na Wikipédia" data-i18n-title="cite"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></button>
         <button class="tool" type="button" id="mic-cancel" aria-label="Cancelar gravação" data-i18n-aria="mic_cancel" title="Cancelar gravação" data-i18n-title="mic_cancel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint"></textarea>
         <div class="wave" id="wave" aria-hidden="true"></div>
@@ -107,6 +108,7 @@
       <legend data-i18n="lg_asst">Assistente</legend>
       <label for="pref-mode" data-i18n="mode_def">Assistente por defeito</label>
       <select id="pref-mode"><option value="geral" data-i18n="role_geral" data-i18n-pre="Zora · ">Zora · Conversa</option><option value="codigo" data-i18n="role_codigo" data-i18n-pre="Forja · ">Forja · Programação</option><option value="mercado" data-i18n="role_mercado" data-i18n-pre="Bússola · ">Bússola · Mercado</option><option value="opiniao" data-i18n="role_opiniao" data-i18n-pre="Atena · ">Atena · Opinião</option></select>
+      <label class="check"><input type="checkbox" id="pref-auto"> <span data-i18n="chk_auto">Escolher a assistente certa conforme a conversa</span></label>
       <label for="pref-style" data-i18n="style">Estilo de resposta</label>
       <select id="pref-style"><option value="" data-i18n="s_normal">Normal</option><option value="conciso" data-i18n="st_conciso">Conciso</option><option value="explicativo" data-i18n="st_expl">Explicativo</option><option value="formal" data-i18n="st_formal">Formal</option><option value="casual" data-i18n="st_casual">Casual</option></select>
       <label for="pref-instr" data-i18n="instr">Instruções personalizadas</label>
@@ -114,6 +116,11 @@
       <p class="form-note" data-i18n="instr_note">Seguidas por todas as assistentes, até 600 caracteres. Nunca anulam as regras de segurança, e não coloques aqui palavras-passe nem chaves.</p>
       <label class="check"><input type="checkbox" id="pref-enter"> <span data-i18n="chk_enter">Enter envia (desligado: Ctrl+Enter envia e Enter muda de linha)</span></label>
       <label class="check"><input type="checkbox" id="pref-stream"> <span data-i18n="chk_stream">Respostas em tempo real</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-i18n="lg_lessons">O que me ensinaste</legend>
+      <ul id="lessons" class="lessons"></ul>
     </fieldset>
 
     <fieldset>

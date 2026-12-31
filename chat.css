@@ -188,6 +188,18 @@ body:not([data-busy]) .composer:has(textarea:placeholder-shown):not(:has(.chips-
 
 /* Aviso de IA e linhas de apoio */
 .empty .ai-note { font-size: 0.92rem; color: var(--muted); margin-top: -4px; }
-.help { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--warn-soft); }
-.help strong { display: block; color: var(--warn); } .help p { margin: 6px 0 12px; }
+.help { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--glass); }
+.help strong { display: block; font-weight: 600; } .help p { margin: 6px 0 12px; }
 .help a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; margin-right: 8px; border-radius: 999px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; }
+.help.soft { padding: 0; border: 0; background: none; } .help.soft summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+/* A bolinha que acaba de assumir a conversa dá um brilho */
+.modes button.lit .orb { animation: lit 1.4s ease-out; }
+@keyframes lit { 30% { transform: scale(2.1); box-shadow: 0 0 26px 9px color-mix(in srgb, var(--a) 75%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .modes button.lit .orb { animation: none; } }
+.doing { margin-left: 10px; color: var(--muted); font-size: 0.9rem; }
+.tool[aria-pressed="true"]#cite { color: var(--accent); background: var(--glass-2); }
+.composer[data-voice]:not([data-voice=""]) #cite { display: none; }
+.sources { margin: 14px 0 0; padding: 10px 0 0 22px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); } .sources a { color: var(--accent); }
+.fix { display: grid; gap: 8px; justify-items: start; margin-top: 10px; } .fix textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--glass); color: var(--fg); font: inherit; resize: vertical; }
+.lesson { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .lesson p { margin: 0 0 6px; color: var(--muted); font-size: 0.92rem; }
+.lessons { list-style: none; margin: 0; padding: 0; } .lessons li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; }

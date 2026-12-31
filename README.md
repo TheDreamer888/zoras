@@ -5,12 +5,16 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 ## O que faz
 
 - Quatro assistentes: Zora (conversa), Forja (programação), Bússola (mercado) e Atena (opinião).
+- A assistente certa acende sozinha conforme o objetivo da mensagem. Se a pessoa escolher uma, fica essa.
+- Pensa mais nas perguntas difíceis e faz contas, datas e contagens com ferramentas exatas.
+- «Há um erro»: refaz o raciocínio, corrige-se ou mantém a resposta, e propõe uma lição que a pessoa pode guardar.
+- Fontes da Wikipédia, opcionais, pedidas pelo navegador da pessoa.
 - Compara a resposta com a de outro modelo, lado a lado.
 - Lê imagens, ficheiros de texto e PDF (o PDF é lido no dispositivo). As imagens não ficam guardadas.
 - Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
 - O histórico fica só no dispositivo. Interface em 11 idiomas. Instala-se como app.
 
-Não pesquisa na internet, não gera imagens e não lê PDF digitalizados.
+Não pesquisa na internet em geral, não gera imagens e não lê PDF digitalizados.
 
 ## Estrutura
 
@@ -23,7 +27,7 @@ i18n.js, i18n/                  idiomas
 functions/api/chat.js           servidor do chat (POST /api/chat)
 functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
 functions/api/transcribe.js     voz para texto (Whisper do Workers AI ou OpenAI; se falhar, ditado do navegador)
-functions/_lib/                 origem, limites e idiomas
+functions/_lib/                 origem, limites, idiomas e ferramentas exatas (tools.js)
 _headers, _redirects            segurança (CSP) e endereços antigos
 ```
 
