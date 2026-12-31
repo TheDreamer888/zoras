@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZoraS — IA que conversa, programa e pensa contigo | Chat e API</title>
-<meta name="description" content="Chat de IA em qualquer idioma, sem conta e sem anúncios: conversa, programação, mercado e opiniões. O histórico fica só no teu dispositivo.">
+<title>ZoraS — Auditoria de segurança para apps feitas com IA</title>
+<meta name="description" content="VibeGuard: auditoria de segurança a apps e sites feitos com IA, por 24,90 €, com relatório em 3 dias úteis. Lisboa, Portugal.">
 <meta name="theme-color" content="#1A5C7A">
 <link rel="canonical" href="https://zorastech.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZoraS">
 <meta property="og:locale" content="pt_PT">
-<meta property="og:title" content="ZoraS — A IA que conversa, programa e pensa contigo">
-<meta property="og:description" content="Chat de IA em qualquer idioma, sem conta e sem anúncios.">
+<meta property="og:title" content="ZoraS — Auditoria de segurança para apps feitas com IA">
+<meta property="og:description" content="Fizeste a app com IA? Verificamos a segurança por 24,90 €.">
 <meta property="og:url" content="https://zorastech.com/">
 <meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ZoraS","url":"https://zorastech.com/","image":"https://zorastech.com/img/og-lancamento.png","applicationCategory":"CommunicationApplication","operatingSystem":"Any","offers":{"@type":"Offer","name":"Grátis","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"ZoraS","url":"https://zorastech.com/","image":"https://zorastech.com/img/og-lancamento.png","address":{"@type":"PostalAddress","addressLocality":"Lisboa","addressCountry":"PT"},"makesOffer":{"@type":"Offer","name":"VibeGuard — auditoria de segurança","price":"24.90","priceCurrency":"EUR"}}</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -26,119 +26,74 @@
 <a class="skip" href="#main" data-pt="Saltar para o conteúdo" data-en="Skip to content">Saltar para o conteúdo</a>
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="#top"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
     <nav class="site-nav" aria-label="Principal">
-      <a href="/#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
-      <a href="/#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
+      <a href="/vibeguard.html" data-pt="VibeGuard" data-en="VibeGuard">VibeGuard</a>
+      <a href="/zapagent.html" data-pt="ZapAgent" data-en="ZapAgent">ZapAgent</a>
+      <a href="/#ia" data-pt="IA" data-en="AI">IA</a>
       <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
-      <a href="/api.html">API</a>
       <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
     </nav>
     <div class="lang">
       <select id="lang-select" aria-label="Idioma / Language"></select>
     </div>
-    <a class="btn sm" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a>
+    <a class="btn sm" href="/contacto.html" data-pt="Falar connosco" data-en="Get in touch">Falar connosco</a>
   </div>
 </header>
 <p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
 
-<main id="main"><span id="top"></span>
-
-  <section class="hero">
-    <div class="wrap hero-center">
-      <span class="badge" data-pt="Sem conta · sem anúncios · em qualquer idioma" data-en="No account · no ads · in any language">Sem conta · sem anúncios · em qualquer idioma</span>
-      <h1 data-pt="A IA que conversa, programa e pensa contigo."
-          data-en="The AI that talks, codes and thinks with you.">A IA que conversa, programa e pensa contigo.</h1>
-      <p class="lede"
-         data-pt="Usa os melhores modelos do mercado, responde na tua língua e guarda o histórico só no teu dispositivo."
-         data-en="Uses the best models on the market, answers in your language and keeps your history only on your device.">Usa os melhores modelos do mercado, responde na tua língua e guarda o histórico só no teu dispositivo.</p>
-      <form class="prompt" id="hero-prompt" novalidate>
-        <label for="hero-q" class="sr" data-pt="Pergunta" data-en="Question">Pergunta</label>
-        <textarea id="hero-q" rows="2" maxlength="2000" data-pt-ph="Pergunta-me qualquer coisa…" data-en-ph="Ask me anything…" placeholder="Pergunta-me qualquer coisa…"></textarea>
-        <div class="prompt-bar">
-          <span data-pt="Enter para abrir no chat" data-en="Enter to open in chat">Enter para abrir no chat</span>
-          <button class="prompt-go" type="submit"><span aria-hidden="true">→</span><span class="sr" data-pt="Abrir no chat" data-en="Open in chat">Abrir no chat</span></button>
-        </div>
-      </form>
-      <div class="try">
-        <a href="/chat.html?modo=codigo&amp;q=Explica%20como%20funciona%20JWT%20e%20os%20erros%20mais%20comuns" data-pt="Explica JWT e os erros comuns" data-en="Explain JWT and common mistakes">Explica JWT e os erros comuns</a>
-        <a href="/chat.html?modo=mercado&amp;q=Como%20valido%20uma%20ideia%20de%20SaaS%20antes%20de%20a%20construir%3F" data-pt="Como valido uma ideia de SaaS?" data-en="How do I validate a SaaS idea?">Como valido uma ideia de SaaS?</a>
-        <a href="/chat.html?modo=opiniao&amp;q=Vale%20a%20pena%20aprender%20Rust%20em%202026%3F" data-pt="Vale a pena aprender Rust?" data-en="Is Rust worth learning?">Vale a pena aprender Rust?</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="recursos" class="alt">
-    <div class="wrap band">
-      <div class="sec-head">
-        <span class="eyebrow" data-pt="Porquê a ZoraS" data-en="Why ZoraS">Porquê a ZoraS</span>
-        <h2 class="sec-title" data-pt="Feita para ser útil, não para prender." data-en="Built to be useful, not sticky.">Feita para ser útil, não para prender.</h2>
-      </div>
-      <div class="grid">
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3Z"/></svg></span><h3 data-pt="Qualquer idioma" data-en="Any language">Qualquer idioma</h3><p data-pt="Interface em 11 idiomas, com escrita da direita para a esquerda. A IA responde na língua em que lhe escreves." data-en="Interface in 11 languages, including right-to-left scripts. The AI replies in the language you write in.">Interface em 11 idiomas, com escrita da direita para a esquerda. A IA responde na língua em que lhe escreves.</p></article>
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span><h3 data-pt="Os melhores modelos" data-en="The best models">Os melhores modelos</h3><p data-pt="Liga a vários fornecedores de IA e escolhe o que melhor responde, com recurso automático se um falhar." data-en="Connects to several AI providers and picks the one that answers best, with automatic fallback if one fails.">Liga a vários fornecedores de IA e escolhe o que melhor responde, com recurso automático se um falhar.</p></article>
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3 data-pt="Privado por defeito" data-en="Private by default">Privado por defeito</h3><p data-pt="Sem conta e sem anúncios. O histórico fica no teu dispositivo e as chaves de API nunca saem do servidor." data-en="No account, no ads. Your history stays on your device and API keys never leave the server.">Sem conta e sem anúncios. O histórico fica no teu dispositivo e as chaves de API nunca saem do servidor.</p></article>
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span><h3 data-pt="Especialistas" data-en="Specialists">Especialistas</h3><p data-pt="Conversa, código, mercado e opinião, cada um com o seu modo e as suas regras, para respostas mais certas." data-en="Conversation, code, market and opinion, each with its own mode and rules, for more accurate answers.">Conversa, código, mercado e opinião, cada um com o seu modo e as suas regras, para respostas mais certas.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section id="assistentes">
-    <div class="wrap band">
-      <div class="sec-head">
-        <span class="eyebrow" data-pt="Assistentes" data-en="Assistants">Assistentes</span>
-        <h2 class="sec-title" data-pt="Quatro especialistas, um só chat." data-en="Four specialists, one chat.">Quatro especialistas, um só chat.</h2>
-        <p class="lede" data-pt="Muda de assistente a qualquer momento, sem perder a conversa." data-en="Switch assistant at any time without losing the conversation.">Muda de assistente a qualquer momento, sem perder a conversa.</p>
-      </div>
-      <div class="grid">
-        <article class="card link"><span class="avatar" aria-hidden="true">Z</span><h3>Zora</h3><p data-pt="Conversa geral, clara e honesta." data-en="General conversation, clear and honest.">Conversa geral, clara e honesta.</p><div class="foot"><a href="/chat.html?modo=geral" data-pt="Falar com a Zora →" data-en="Talk to Zora →">Falar com a Zora →</a></div></article>
-        <article class="card link"><span class="avatar" aria-hidden="true">F</span><h3>Forja</h3><p data-pt="Programação: código completo, segurança e testes." data-en="Programming: complete code, security and tests.">Programação: código completo, segurança e testes.</p><div class="foot"><a href="/chat.html?modo=codigo" data-pt="Falar com a Forja →" data-en="Talk to Forja →">Falar com a Forja →</a></div></article>
-        <article class="card link"><span class="avatar" aria-hidden="true">B</span><h3>Bússola</h3><p data-pt="Mercado e estratégia, factos separados de opiniões." data-en="Market and strategy, facts kept apart from opinions.">Mercado e estratégia, factos separados de opiniões.</p><div class="foot"><a href="/chat.html?modo=mercado" data-pt="Falar com a Bússola →" data-en="Talk to Bússola →">Falar com a Bússola →</a></div></article>
-        <article class="card link"><span class="avatar" aria-hidden="true">A</span><h3>Atena</h3><p data-pt="Opiniões fundamentadas, com os dois lados." data-en="Reasoned opinions, with both sides.">Opiniões fundamentadas, com os dois lados.</p><div class="foot"><a href="/chat.html?modo=opiniao" data-pt="Falar com a Atena →" data-en="Talk to Atena →">Falar com a Atena →</a></div></article>
-      </div>
-    </div>
-  </section>
-  <section id="planos" class="alt">
-    <div class="wrap band">
-      <div class="sec-head">
-        <span class="eyebrow" data-pt="Planos" data-en="Plans">Planos</span>
-        <h2 class="sec-title" data-pt="Começa de graça. Cresce quando precisares." data-en="Start free. Grow when you need to.">Começa de graça. Cresce quando precisares.</h2>
-      </div>
-      <div class="plans">
-        <article class="plan"><h3 data-pt="Grátis" data-en="Free">Grátis</h3><div class="price">0 €</div><p class="sub" data-pt="O chat com os quatro assistentes, sem conta. Disponível agora." data-en="The chat with all four assistants, no account. Available now.">O chat com os quatro assistentes, sem conta. Disponível agora.</p><a class="btn" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a></article>
-        <article class="plan"><h3>Pro</h3><div class="price" data-pt="Em breve" data-en="Coming soon">Em breve</div><p class="sub" data-pt="Mais mensagens por dia e modelos mais potentes. Entra na lista de espera." data-en="More messages per day and more powerful models. Join the waitlist.">Mais mensagens por dia e modelos mais potentes. Entra na lista de espera.</p><a class="btn ghost" href="/contacto.html?s=pro" data-pt="Lista de espera" data-en="Join waitlist">Lista de espera</a></article>
-        <article class="plan feat"><span class="tag" data-pt="Disponível" data-en="Available">Disponível</span><h3>API</h3><div class="price" data-pt="Por chave" data-en="Per key">Por chave</div><p class="sub" data-pt="Os mesmos assistentes por HTTP, com chave e limite de pedidos próprios." data-en="The same assistants over HTTP, with your own key and rate limit.">Os mesmos assistentes por HTTP, com chave e limite de pedidos próprios.</p><a class="btn" href="/api.html" data-pt="Ver a API" data-en="See the API">Ver a API</a></article>
-        <article class="plan"><h3 data-pt="Empresas" data-en="Enterprise">Empresas</h3><div class="price" data-pt="Sob consulta" data-en="Custom">Sob consulta</div><p class="sub" data-pt="Assistentes à medida, limites dedicados e contrato com fatura." data-en="Custom assistants, dedicated limits and a contract with invoicing.">Assistentes à medida, limites dedicados e contrato com fatura.</p><a class="btn ghost" href="/empresas.html" data-pt="Saber mais" data-en="Learn more">Saber mais</a></article>
-      </div>
-      <p class="note"><a href="/precos.html" data-pt="Comparar todos os planos →" data-en="Compare all plans →">Comparar todos os planos →</a></p>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap band split">
+<main id="main">
+  <section class="hero"><span id="top"></span>
+    <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow" data-pt="Para programadores" data-en="For developers">Para programadores</span>
-        <h2 class="sec-title" data-pt="Um endpoint. Os melhores modelos." data-en="One endpoint. The best models.">Um endpoint. Os melhores modelos.</h2>
-        <p class="lede" data-pt="Chama os assistentes da ZoraS a partir do teu servidor. Respostas completas ou em streaming, com recurso automático entre fornecedores." data-en="Call ZoraS assistants from your server. Full or streamed replies, with automatic fallback between providers.">Chama os assistentes da ZoraS a partir do teu servidor. Respostas completas ou em streaming, com recurso automático entre fornecedores.</p>
-        <p class="hero-actions"><a class="btn" href="/api.html" data-pt="Ler a documentação" data-en="Read the docs">Ler a documentação</a></p>
+        <span class="eyebrow" data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span>
+        <h1 data-pt="Segurança e automação para quem constrói depressa." data-en="Security and automation for people who build fast.">Segurança e automação para quem constrói depressa.</h1>
+        <p class="lede" data-pt="Verificamos a segurança de apps feitas com IA e estamos a preparar um assistente de WhatsApp para pequenos negócios. Preço à vista e prazo por escrito." data-en="We check the security of AI-built apps and are preparing a WhatsApp assistant for small businesses. Clear prices and deadlines in writing.">Verificamos a segurança de apps feitas com IA e estamos a preparar um assistente de WhatsApp para pequenos negócios. Preço à vista e prazo por escrito.</p>
+        <div class="hero-actions"><a class="btn" href="/contacto.html?s=vibeguard" data-pt="Pedir auditoria · 24,90 €" data-en="Request an audit · €24.90">Pedir auditoria · 24,90 €</a><a class="btn ghost" href="#servicos" data-pt="Ver serviços" data-en="See services">Ver serviços</a></div>
       </div>
-      <pre class="code" aria-label="Exemplo"><code>curl https://zorastech.com/api/v1/chat \
-  -H "Authorization: Bearer $ZORAS_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"mode":"codigo","messages":[
-    {"role":"user","content":"Revê este JWT"}]}'</code></pre>
+      <div class="sample" role="img" aria-label="Exemplo ilustrativo"><div class="sample-head"><span>vibeguard</span><span data-pt="exemplo" data-en="example">exemplo</span></div><div class="sample-row"><span data-pt="Chaves de API expostas" data-en="Exposed API keys">Chaves de API expostas</span><span class="bad" data-pt="2 encontradas" data-en="2 found">2 encontradas</span></div><div class="sample-row"><span data-pt="SQL injection" data-en="SQL injection">SQL injection</span><span class="ok" data-pt="Nada encontrado" data-en="None found">Nada encontrado</span></div><div class="sample-row"><span data-pt="XSS" data-en="XSS">XSS</span><span class="bad" data-pt="1 encontrado" data-en="1 found">1 encontrado</span></div><div class="sample-row"><span data-pt="Verificação de JWT" data-en="JWT verification">Verificação de JWT</span><span class="bad" data-pt="Fraca" data-en="Weak">Fraca</span></div><div class="sample-row"><span data-pt="Dependências" data-en="Dependencies">Dependências</span><span class="ok" data-pt="Sem alertas" data-en="No alerts">Sem alertas</span></div></div>
     </div>
   </section>
 
+  <section id="servicos" class="alt">
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="Serviços" data-en="Services">Serviços</span><h2 class="sec-title" data-pt="O que fazemos." data-en="What we do.">O que fazemos.</h2></div>
+      <div class="plans two">
+        <article class="plan feat"><span class="tag" data-pt="Disponível" data-en="Available">Disponível</span><h3>VibeGuard</h3><div class="price">24,90 € <small data-pt="uma vez" data-en="one-off">uma vez</small></div><p class="sub" data-pt="Auditoria de segurança à tua app ou site feitos com IA. Relatório em 3 dias úteis." data-en="Security audit of your AI-built app or site. Report within 3 business days.">Auditoria de segurança à tua app ou site feitos com IA. Relatório em 3 dias úteis.</p><ul class="ticks"><li data-pt="Chaves expostas, SQL injection, XSS, TLS e JWT" data-en="Exposed keys, SQL injection, XSS, TLS and JWT">Chaves expostas, SQL injection, XSS, TLS e JWT</li><li data-pt="Correção explicada para cada problema" data-en="A clear fix for every issue">Correção explicada para cada problema</li><li data-pt="Chamada de 30 minutos incluída" data-en="30-minute call included">Chamada de 30 minutos incluída</li></ul><a class="btn" href="/vibeguard.html" data-pt="Conhecer o VibeGuard" data-en="About VibeGuard">Conhecer o VibeGuard</a></article>
+        <article class="plan"><span class="tag soon" data-pt="Em testes finais" data-en="Final testing">Em testes finais</span><h3>ZapAgent</h3><div class="price">59 € <small data-pt="+ 14,90 €/mês · previsto" data-en="+ €14.90/mo · planned">+ 14,90 €/mês · previsto</small></div><p class="sub" data-pt="Assistente de WhatsApp para o teu negócio. Ainda não atende clientes reais." data-en="WhatsApp assistant for your business. Not serving real customers yet.">Assistente de WhatsApp para o teu negócio. Ainda não atende clientes reais.</p><ul class="ticks"><li data-pt="Responde a perguntas, preços e horário" data-en="Answers questions, prices and opening hours">Responde a perguntas, preços e horário</li><li data-pt="Os preços vêm sempre da tua lista" data-en="Prices always come from your list">Os preços vêm sempre da tua lista</li><li data-pt="Passa a conversa a uma pessoa quando é preciso" data-en="Hands over to a person when needed">Passa a conversa a uma pessoa quando é preciso</li></ul><a class="btn ghost" href="/zapagent.html" data-pt="Conhecer o ZapAgent" data-en="About ZapAgent">Conhecer o ZapAgent</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="ia">
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="Em preparação" data-en="In progress">Em preparação</span><h2 class="sec-title" data-pt="ZoraS IA: quatro especialistas, um só chat." data-en="ZoraS AI: four specialists, one chat.">ZoraS IA: quatro especialistas, um só chat.</h2><p class="lede" data-pt="Ainda não está aberta ao público. Deixa o contacto e avisamos-te quando abrir." data-en="Not open to the public yet. Leave your contact and we will tell you when it opens.">Ainda não está aberta ao público. Deixa o contacto e avisamos-te quando abrir.</p></div>
+      <div class="grid">
+        <article class="card"><span class="avatar" aria-hidden="true">Z</span><h3>Zora</h3><p data-pt="Conversa geral, clara e honesta." data-en="General conversation, clear and honest.">Conversa geral, clara e honesta.</p></article>
+        <article class="card"><span class="avatar" aria-hidden="true">F</span><h3>Forja</h3><p data-pt="Programação, com segurança e testes." data-en="Programming, with security and tests.">Programação, com segurança e testes.</p></article>
+        <article class="card"><span class="avatar" aria-hidden="true">B</span><h3>Bússola</h3><p data-pt="Mercado e estratégia, com factos separados de opiniões." data-en="Market and strategy, with facts kept apart from opinions.">Mercado e estratégia, com factos separados de opiniões.</p></article>
+        <article class="card"><span class="avatar" aria-hidden="true">A</span><h3>Atena</h3><p data-pt="Opiniões fundamentadas, com os dois lados." data-en="Reasoned opinions, with both sides.">Opiniões fundamentadas, com os dois lados.</p></article>
+      </div>
+      <p class="hero-actions"><a class="btn ghost" href="/contacto.html?s=ia" data-pt="Entrar na lista de espera" data-en="Join the waitlist">Entrar na lista de espera</a></p>
+    </div>
+  </section>
+
+  <section id="contacto" class="alt">
+    <div class="wrap band cta-band">
+      <h2 class="sec-title" data-pt="Fizeste a app com IA? Verifica a segurança antes de a lançar." data-en="Built your app with AI? Check its security before you launch.">Fizeste a app com IA? Verifica a segurança antes de a lançar.</h2>
+      <p class="hero-actions"><a class="btn" href="/contacto.html?s=vibeguard" data-pt="Pedir auditoria · 24,90 €" data-en="Request an audit · €24.90">Pedir auditoria · 24,90 €</a></p>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap foot-row">
     <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
     <nav class="foot-links" aria-label="Rodapé">
-      <a href="/chat.html" data-pt="Chat" data-en="Chat">Chat</a>
+      <a href="/vibeguard.html" data-pt="VibeGuard" data-en="VibeGuard">VibeGuard</a>
+      <a href="/zapagent.html" data-pt="ZapAgent" data-en="ZapAgent">ZapAgent</a>
       <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
-      <a href="/api.html">API</a>
+      <a href="/api.html" data-pt="API" data-en="API">API</a>
       <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
       <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
     </nav>

@@ -1,6 +1,6 @@
 # ZoraS
 
-**ZoraS** — SaaS de inteligência artificial (chat com quatro assistentes, API, planos Grátis/Pro/Team/Empresas). Site estático com funções das Pages. Publicado em <https://zorastech.com> nas Cloudflare Pages.
+**ZoraS** — site dos serviços (VibeGuard, disponível; ZapAgent, em testes finais) e da ZoraS IA (chat e API, em preparação). Site estático com funções das Pages. Publicado em <https://zorastech.com> nas Cloudflare Pages.
 
 ## Características
 
@@ -16,7 +16,9 @@
 ## Estrutura
 
 ```
-index.html            landing do produto (planos, API)
+index.html            página inicial: serviços e ZoraS IA
+vibeguard.html        auditoria de segurança
+zapagent.html         assistente de WhatsApp (lista de espera)
 precos.html           planos: Grátis, Pro, Team, API, Empresas
 api.html              documentação da API pública
 empresas.html         página para empresas
@@ -55,6 +57,7 @@ Testes do proxy do chat (moderação, segredos, instruções, fallback entre for
 node tests/chat.test.mjs
 node tests/translate.test.mjs
 node tests/api.test.mjs
+node tests/site.test.mjs   # ligações, textos e formulário
 ```
 
 ## Idiomas e APIs
@@ -75,7 +78,16 @@ node tests/api.test.mjs
 - Formulário `/contacto.html` → `POST /api/lead` → D1 (binding `LEADS`, esquema em `schema.sql`; interesses: `pro`, `team`, `api`, `empresas`, `outro`). Sem o binding, o site propõe copiar a mensagem para email.
 - **Ainda não existe**: contas de utilizador, pagamentos e subscrições. Pro e Team são lista de espera e os preços em `precos.html` são previstos; a API em beta tem chaves emitidas à mão.
 - Escolha de modelo por assistente: `ANTHROPIC_MODEL_CODIGO`, `OPENAI_MODEL_MERCADO`, etc. (ver `CRESCIMENTO.md`).
-- **Redirecionamentos**: o ficheiro `_redirects` envia com 301 as páginas antigas (`/lancamento`, `/vibeguard`, `/zapagent`, `/5-falhas-apps-ia`, `/termux/*`) para o chat ou a página inicial.
+- **Redirecionamentos**: o ficheiro `_redirects` envia com 301 as páginas antigas (`/lancamento`, `/5-falhas-apps-ia`, `/termux/*`) para a página inicial ou o VibeGuard.
+
+## Abrir a ZoraS IA
+
+O chat e a API estão no código, mas as páginas apresentam-nos como «em preparação». Antes de mudar esses textos, configura no projeto das Pages:
+
+1. KV com o binding `RATE` (sem ele, o chat e o formulário respondem 503);
+2. uma chave de um fornecedor de IA e `SAFETY_SALT`;
+3. KV `API_KEYS`, se a API abrir;
+4. D1 com o binding `LEADS` e o `schema.sql` aplicado, para guardar os pedidos do formulário. Até lá, o formulário prepara uma mensagem para enviar por email.
 
 ## Publicar
 

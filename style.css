@@ -242,11 +242,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 0.88rem; }
   .head-row .lang { margin-left: auto; }
   .hero-actions .btn { flex: 1 1 100%; text-align: center; }
 }
+@media (max-width: 480px) { .head-row { gap: 8px; } .lang select { max-width: 6.4rem; padding-inline: 8px; } .btn.sm { padding: 9px 12px; font-size: 0.84rem; } }
 @media (max-width: 380px) { .brand { font-size: 1.05rem; } }
 
 /* ---------- planos, API e páginas internas ---------- */
 .site-nav a[aria-current="page"] { color: var(--fg); background: var(--surface-2); }
-.page-head { padding-block: clamp(48px, 7vw, 88px) clamp(20px, 3vw, 32px); max-width: 760px; }
+.page-head { padding-block: clamp(48px, 7vw, 88px) clamp(20px, 3vw, 32px); }
+.page-head > * { max-width: 720px; }
 .page-head h1 { font-size: clamp(2rem, 4.6vw, 3rem); letter-spacing: -0.035em; font-weight: 700; margin-bottom: 14px; }
 .plans { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); align-items: stretch; }
 .plan { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; position: relative; }
@@ -283,6 +285,18 @@ footer { padding-block: 32px; color: var(--muted); font-size: 0.88rem; }
 .cta-band .lede { margin-inline: auto; }
 .cta-band .hero-actions { justify-content: center; }
 @media (max-width: 760px) { .steps, .split { grid-template-columns: 1fr; } }
+
+/* ---------- serviços ---------- */
+.plans.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.plan .tag.soon { background: var(--ochre-soft); color: var(--ochre); }
+.sample { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 8px 20px 12px; min-width: 0; }
+.sample-head, .sample-row { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.sample-head { font-size: 0.82rem; color: var(--muted); }
+.sample-row:last-child { border-bottom: 0; }
+.sample-row span:first-child { color: var(--muted); flex: none; }
+.sample-row span:last-child { text-align: end; font-weight: 600; }
+.sample-row .bad { color: var(--ochre); }
+.sample-row .say { font-weight: 500; }
 
 /* ---------- acessibilidade e movimento ---------- */
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }

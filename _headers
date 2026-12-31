@@ -32,6 +32,12 @@
 /precos.html
   Cache-Control: no-cache
 
+/vibeguard.html
+  Cache-Control: no-cache
+
+/zapagent.html
+  Cache-Control: no-cache
+
 /api.html
   Cache-Control: no-cache
 

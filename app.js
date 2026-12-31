@@ -51,7 +51,7 @@
   var out = document.getElementById("f-out");
   var copyMsg = document.getElementById("copy-msg");
 
-  /* ?s=pro|team|api|empresas vindo das páginas de planos pré-seleciona o interesse */
+  /* ?s=… vindo das páginas de serviços e planos pré-seleciona o interesse */
   var pre = new URLSearchParams(location.search).get("s");
   var svcSel = document.getElementById("f-service");
   if (pre && svcSel && svcSel.querySelector('option[value="' + pre.replace(/[^a-z]/g, "") + '"]')) {
@@ -59,9 +59,12 @@
   }
 
   var SERVICE_LABEL = {
+    vibeguard: ["VibeGuard — auditoria de segurança", "VibeGuard — security audit"],
+    zapagent: ["ZapAgent — avisar quando abrir", "ZapAgent — tell me when it opens"],
+    ia: ["ZoraS IA — lista de espera", "ZoraS AI — waitlist"],
     pro: ["Pro — lista de espera", "Pro — waitlist"],
     team: ["Team — lista de espera", "Team — waitlist"],
-    api: ["API — pedir chave", "API — request a key"],
+    api: ["API — lista de espera", "API — waitlist"],
     empresas: ["Empresas", "Enterprise"],
     outro: ["Outro assunto", "Something else"]
   };

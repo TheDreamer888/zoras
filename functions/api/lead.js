@@ -3,7 +3,7 @@
 import { json, originOk, identify, limited, readJson } from "../_lib/guard.js";
 
 const RATE_LIMIT = 5; // pedidos por utilizador e por minuto
-const SERVICES = ["pro", "team", "api", "empresas", "outro"];
+const SERVICES = ["vibeguard", "zapagent", "ia", "pro", "team", "api", "empresas", "outro"];
 
 const bad = (status, error) => json(status, { ok: false, error });
 

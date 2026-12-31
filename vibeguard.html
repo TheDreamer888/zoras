@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VibeGuard — ZoraS</title>
+<meta name="description" content="Fizeste a app com IA? Auditoria de segurança por 24,90 €: chaves expostas, SQL injection, XSS, TLS e JWT. Relatório em 3 dias úteis.">
+<meta name="theme-color" content="#1A5C7A">
+<link rel="canonical" href="https://zorastech.com/vibeguard.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZoraS">
+<meta property="og:title" content="VibeGuard — ZoraS">
+<meta property="og:description" content="Auditoria VibeGuard: 24,90 €, relatório com correções em 3 dias úteis.">
+<meta property="og:url" content="https://zorastech.com/vibeguard.html">
+<meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-pt="Saltar para o conteúdo" data-en="Skip to content">Saltar para o conteúdo</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="/vibeguard.html" aria-current="page" data-pt="VibeGuard" data-en="VibeGuard">VibeGuard</a>
+      <a href="/zapagent.html" data-pt="ZapAgent" data-en="ZapAgent">ZapAgent</a>
+      <a href="/#ia" data-pt="IA" data-en="AI">IA</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+    </nav>
+    <div class="lang">
+      <select id="lang-select" aria-label="Idioma / Language"></select>
+    </div>
+    <a class="btn sm" href="/contacto.html" data-pt="Falar connosco" data-en="Get in touch">Falar connosco</a>
+  </div>
+</header>
+<p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
+
+<main id="main">
+  <section class="hero"><span id="top"></span>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow" data-pt="VibeGuard · auditoria de segurança" data-en="VibeGuard · security audit">VibeGuard · auditoria de segurança</span>
+        <h1 data-pt="A IA escreveu o teu código. Quem verificou a segurança?" data-en="AI wrote your code. Who checked the security?">A IA escreveu o teu código. Quem verificou a segurança?</h1>
+        <p class="lede" data-pt="Cursor, Lovable, Bolt e ChatGPT fazem uma app num fim de semana, mas podem deixar chaves à vista, consultas vulneráveis e logins fáceis de contornar. Procuramos essas falhas antes de alguém as usar." data-en="Cursor, Lovable, Bolt and ChatGPT can build an app in a weekend, but may leave keys exposed, vulnerable queries and logins that are easy to bypass. We look for those flaws before someone uses them.">Cursor, Lovable, Bolt e ChatGPT fazem uma app num fim de semana, mas podem deixar chaves à vista, consultas vulneráveis e logins fáceis de contornar. Procuramos essas falhas antes de alguém as usar.</p>
+        <div class="hero-actions"><a class="btn" href="/contacto.html?s=vibeguard" data-pt="Pedir auditoria · 24,90 €" data-en="Request an audit · €24.90">Pedir auditoria · 24,90 €</a><a class="btn ghost" href="#como" data-pt="Como funciona" data-en="How it works">Como funciona</a></div>
+      </div>
+      <div class="sample" role="img" aria-label="Exemplo ilustrativo"><div class="sample-head"><span>vibeguard</span><span data-pt="exemplo" data-en="example">exemplo</span></div><div class="sample-row"><span data-pt="Chaves de API expostas" data-en="Exposed API keys">Chaves de API expostas</span><span class="bad" data-pt="2 encontradas" data-en="2 found">2 encontradas</span></div><div class="sample-row"><span data-pt="SQL injection" data-en="SQL injection">SQL injection</span><span class="ok" data-pt="Nada encontrado" data-en="None found">Nada encontrado</span></div><div class="sample-row"><span data-pt="XSS" data-en="XSS">XSS</span><span class="bad" data-pt="1 encontrado" data-en="1 found">1 encontrado</span></div><div class="sample-row"><span data-pt="Verificação de JWT" data-en="JWT verification">Verificação de JWT</span><span class="bad" data-pt="Fraca" data-en="Weak">Fraca</span></div><div class="sample-row"><span data-pt="Dependências" data-en="Dependencies">Dependências</span><span class="ok" data-pt="Sem alertas" data-en="No alerts">Sem alertas</span></div></div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="O que verificamos" data-en="What we check">O que verificamos</span><h2 class="sec-title" data-pt="Falhas comuns em código feito com IA." data-en="Common flaws in AI-written code.">Falhas comuns em código feito com IA.</h2></div>
+      <div class="grid">
+        <article class="card"><h3 data-pt="Segredos e acessos" data-en="Secrets and access">Segredos e acessos</h3><ul class="ticks"><li data-pt="Chaves de API, tokens e palavras-passe no código ou no browser" data-en="API keys, tokens and passwords in the code or the browser">Chaves de API, tokens e palavras-passe no código ou no browser</li><li data-pt="Autenticação JWT mal verificada" data-en="Poorly verified JWT authentication">Autenticação JWT mal verificada</li><li data-pt="Rotas de administração sem proteção" data-en="Unprotected admin routes">Rotas de administração sem proteção</li></ul></article>
+        <article class="card"><h3 data-pt="Ataques comuns" data-en="Common attacks">Ataques comuns</h3><ul class="ticks"><li data-pt="SQL injection e XSS" data-en="SQL injection and XSS">SQL injection e XSS</li><li data-pt="TLS desativado ou mal configurado" data-en="Disabled or misconfigured TLS">TLS desativado ou mal configurado</li><li data-pt="Dependências com vulnerabilidades conhecidas" data-en="Dependencies with known vulnerabilities">Dependências com vulnerabilidades conhecidas</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="como">
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="Como funciona" data-en="How it works">Como funciona</span><h2 class="sec-title" data-pt="Três passos, três dias úteis." data-en="Three steps, three business days.">Três passos, três dias úteis.</h2></div>
+      <ol class="steps">
+        <li><strong data-pt="Dás o acesso" data-en="You give access">Dás o acesso</strong><p data-pt="Repositório, link da app ou os dois. Só leitura." data-en="Repository, app link or both. Read-only.">Repositório, link da app ou os dois. Só leitura.</p></li>
+        <li><strong data-pt="Nós auditamos" data-en="We audit">Nós auditamos</strong><p data-pt="Análise manual e automática de cada ponto da lista." data-en="Manual and automated review of every item on the list.">Análise manual e automática de cada ponto da lista.</p></li>
+        <li><strong data-pt="Recebes o relatório" data-en="You get the report">Recebes o relatório</strong><p data-pt="Cada problema com a correção, mais uma chamada de 30 minutos." data-en="Every issue with its fix, plus a 30-minute call.">Cada problema com a correção, mais uma chamada de 30 minutos.</p></li>
+      </ol>
+      <p class="note" data-pt="Se não for possível fazer o trabalho, devolvemos o valor na totalidade. Preço em euros, com IVA incluído quando aplicável." data-en="If the work turns out not to be possible, you get a full refund. Price in euros, VAT included where applicable.">Se não for possível fazer o trabalho, devolvemos o valor na totalidade. Preço em euros, com IVA incluído quando aplicável.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap band">
+      <div class="sec-head"><span class="eyebrow" data-pt="Perguntas" data-en="Questions">Perguntas</span><h2 class="sec-title" data-pt="Antes de pedires." data-en="Before you order.">Antes de pedires.</h2></div>
+      <div class="faq">
+        <details><summary data-pt="Preciso de saber programar?" data-en="Do I need to know how to code?">Preciso de saber programar?</summary><p data-pt="Não. O relatório explica cada problema em linguagem simples e diz como o corrigir, incluindo o que pedir ao Cursor, Lovable ou Bolt." data-en="No. The report explains each issue in plain language and how to fix it, including what to ask Cursor, Lovable or Bolt.">Não. O relatório explica cada problema em linguagem simples e diz como o corrigir, incluindo o que pedir ao Cursor, Lovable ou Bolt.</p></details>
+        <details><summary data-pt="Que apps auditam?" data-en="Which apps do you audit?">Que apps auditam?</summary><p data-pt="Sites e apps web: Next.js, React, Supabase, Firebase, Node e Python. Se usares outra tecnologia, dizemos-te antes de pagares." data-en="Websites and web apps: Next.js, React, Supabase, Firebase, Node and Python. If you use something else, we tell you before you pay.">Sites e apps web: Next.js, React, Supabase, Firebase, Node e Python. Se usares outra tecnologia, dizemos-te antes de pagares.</p></details>
+        <details><summary data-pt="O meu código fica guardado?" data-en="Do you keep my code?">O meu código fica guardado?</summary><p data-pt="Não. É apagado depois da entrega do relatório." data-en="No. It is deleted after the report is delivered.">Não. É apagado depois da entrega do relatório.</p></details>
+        <details><summary data-pt="Fica garantido que a app é segura?" data-en="Does it guarantee my app is secure?">Fica garantido que a app é segura?</summary><p data-pt="Não, nenhuma auditoria o pode garantir. Reduz o risco e mostra-te o que corrigir primeiro." data-en="No, and no audit can. It lowers the risk and shows you what to fix first.">Não, nenhuma auditoria o pode garantir. Reduz o risco e mostra-te o que corrigir primeiro.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="alt">
+    <div class="wrap band cta-band">
+      <h2 class="sec-title" data-pt="Verifica a tua app antes de a lançares." data-en="Check your app before you launch it.">Verifica a tua app antes de a lançares.</h2>
+      <p class="hero-actions"><a class="btn" href="/contacto.html?s=vibeguard" data-pt="Pedir auditoria · 24,90 €" data-en="Request an audit · €24.90">Pedir auditoria · 24,90 €</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
+    <nav class="foot-links" aria-label="Rodapé">
+      <a href="/vibeguard.html" data-pt="VibeGuard" data-en="VibeGuard">VibeGuard</a>
+      <a href="/zapagent.html" data-pt="ZapAgent" data-en="ZapAgent">ZapAgent</a>
+      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
+      <a href="/api.html" data-pt="API" data-en="API">API</a>
+      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
+      <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+  </div>
+</footer>
+<script src="/i18n.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contacto — ZoraS</title>
-<meta name="description" content="Fala com a ZoraS: lista de espera Pro e Team, pedido de chave de API ou proposta para empresas. Respondemos em 24 horas úteis.">
+<meta name="description" content="Pede uma auditoria VibeGuard, entra na lista do ZapAgent ou da ZoraS IA, ou fala connosco sobre a tua empresa.">
 <meta name="theme-color" content="#1A5C7A">
 <link rel="canonical" href="https://zorastech.com/contacto.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZoraS">
 <meta property="og:title" content="Contacto — ZoraS">
-<meta property="og:description" content="Lista de espera, chave de API ou proposta para empresas.">
+<meta property="og:description" content="Auditoria VibeGuard, ZapAgent, ZoraS IA ou empresas.">
 <meta property="og:url" content="https://zorastech.com/contacto.html">
 <meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   <div class="wrap head-row">
     <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
     <nav class="site-nav" aria-label="Principal">
-      <a href="/#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
-      <a href="/#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
+      <a href="/vibeguard.html" data-pt="VibeGuard" data-en="VibeGuard">VibeGuard</a>
+      <a href="/zapagent.html" data-pt="ZapAgent" data-en="ZapAgent">ZapAgent</a>
+      <a href="/#ia" data-pt="IA" data-en="AI">IA</a>
       <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
-      <a href="/api.html">API</a>
       <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
     </nav>
     <div class="lang">
       <select id="lang-select" aria-label="Idioma / Language"></select>
     </div>
-    <a class="btn sm" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a>
+    <a class="btn sm" href="/contacto.html" data-pt="Falar connosco" data-en="Get in touch">Falar connosco</a>
   </div>
 </header>
 <p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
@@ -47,9 +47,7 @@
         <span class="eyebrow" data-pt="Contacto" data-en="Contact">Contacto</span>
         <h1 class="sec-title"
             data-pt="Diz o que precisas." data-en="Tell us what you need.">Diz o que precisas.</h1>
-        <p class="lede sec-lede"
-           data-pt="Lista de espera Pro ou Team, pedido de chave de API, proposta para empresas ou outra dúvida. Respondemos em 24 horas úteis."
-           data-en="Pro or Team waitlist, API key request, enterprise proposal or any other question. We reply within 24 business hours.">Lista de espera Pro ou Team, pedido de chave de API, proposta para empresas ou outra dúvida. Respondemos em 24 horas úteis.</p>
+        <p class="lede sec-lede" data-pt="Pede uma auditoria, entra numa lista de espera ou fala-nos da tua empresa. Respondemos em 24 horas úteis." data-en="Request an audit, join a waitlist or tell us about your company. We reply within 24 business hours.">Pede uma auditoria, entra numa lista de espera ou fala-nos da tua empresa. Respondemos em 24 horas úteis.</p>
 
         <div class="direct">
           <div class="direct-row">
@@ -78,9 +76,12 @@
         <div class="field">
           <label for="f-service" data-pt="Interesse" data-en="Interest">Interesse</label>
           <select id="f-service" name="service">
+            <option value="vibeguard" data-pt="VibeGuard — auditoria de segurança" data-en="VibeGuard — security audit">VibeGuard — auditoria de segurança</option>
+            <option value="zapagent" data-pt="ZapAgent — avisar quando abrir" data-en="ZapAgent — tell me when it opens">ZapAgent — avisar quando abrir</option>
+            <option value="ia" data-pt="ZoraS IA — lista de espera" data-en="ZoraS AI — waitlist">ZoraS IA — lista de espera</option>
             <option value="pro" data-pt="Pro — lista de espera" data-en="Pro — waitlist">Pro — lista de espera</option>
             <option value="team" data-pt="Team — lista de espera" data-en="Team — waitlist">Team — lista de espera</option>
-            <option value="api" data-pt="API — pedir chave" data-en="API — request a key">API — pedir chave</option>
+            <option value="api" data-pt="API — lista de espera" data-en="API — waitlist">API — lista de espera</option>
             <option value="empresas" data-pt="Empresas" data-en="Enterprise">Empresas</option>
             <option value="outro" data-pt="Outro assunto" data-en="Something else">Outro assunto</option>
           </select>
@@ -88,9 +89,9 @@
         <div class="field">
           <label for="f-msg" data-pt="Mensagem" data-en="Message">Mensagem</label>
           <textarea id="f-msg" name="message" required
-                    data-pt-ph="Conta-nos o que queres fazer e o volume previsto, se for para a API."
-                    data-en-ph="Tell us what you want to do and the expected volume, if it's for the API."
-                    placeholder="Conta-nos o que queres fazer e o volume previsto, se for para a API."></textarea>
+                    data-pt-ph="O que tens construído ou o que precisas. Não coles palavras-passe nem chaves."
+                    data-en-ph="What you have built or what you need. Do not paste passwords or keys."
+                    placeholder="O que tens construído ou o que precisas. Não coles palavras-passe nem chaves."></textarea>
         </div>
         <div class="hp" aria-hidden="true">
           <label for="f-website">Website</label>
@@ -118,9 +119,10 @@
   <div class="wrap foot-row">
     <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
     <nav class="foot-links" aria-label="Rodapé">
-      <a href="/chat.html" data-pt="Chat" data-en="Chat">Chat</a>
+      <a href="/vibeguard.html" data-pt="VibeGuard" data-en="VibeGuard">VibeGuard</a>
+      <a href="/zapagent.html" data-pt="ZapAgent" data-en="ZapAgent">ZapAgent</a>
       <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
-      <a href="/api.html">API</a>
+      <a href="/api.html" data-pt="API" data-en="API">API</a>
       <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
       <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
     </nav>
