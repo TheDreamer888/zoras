@@ -46,3 +46,15 @@
 
 /favicon.svg
   Cache-Control: public, max-age=86400
+
+/painel.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/painel.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/graficos.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/texto.css
+  Cache-Control: public, max-age=3600, must-revalidate

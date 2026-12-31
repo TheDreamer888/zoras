@@ -32,10 +32,11 @@
   var busy = false, aborter = null, stopped = false;
 
   var PREFS_KEY = "zoras.chat.prefs";
-  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true, auto: true, lessons: [] };
+  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true, auto: true, lessons: [], off: [], skills: [], length: "", warmth: "", emojis: null };
   var ALLOWED = {
     theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
-    mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"]
+    mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"],
+    length: ["", "curto", "longo"], warmth: ["", "proximo", "neutro"]
   };
   function loadPrefs() {
     var p = {}, k, s = {};
@@ -46,6 +47,9 @@
     if (typeof s.enterSends === "boolean") { p.enterSends = s.enterSends; }
     if (typeof s.stream === "boolean") { p.stream = s.stream; }
     if (typeof s.auto === "boolean") { p.auto = s.auto; }
+    if (typeof s.emojis === "boolean") { p.emojis = s.emojis; }
+    p.off = (Array.isArray(s.off) ? s.off : []).filter(function (x) { return typeof x === "string"; }).slice(0, 20);
+    p.skills = (Array.isArray(s.skills) ? s.skills : []).filter(function (x) { return x && typeof x.name === "string" && typeof x.text === "string"; }).slice(0, 20).map(function (x) { return { name: x.name.slice(0, 60), text: x.text.slice(0, 1500) }; });
     p.lessons = (Array.isArray(s.lessons) ? s.lessons : []).filter(function (x) { return typeof x === "string"; }).slice(-12);
     return p;
   }
@@ -147,6 +151,12 @@
     });
     return root;
   }
+  // Alguns modelos escrevem o gráfico sem o bloco de código à volta
+  function looseChart(L, i) {
+    var t = "";
+    for (var j = i; j < L.length && j < i + 120; j++) { t += L[j] + "\n"; if (/\}\s*$/.test(L[j]) && /"tipo"/.test(t)) { var n = window.ZCharts.build(t); if (n) { return { node: n, next: j + 1 }; } } }
+    return null;
+  }
   function render(parent, md) {
     var L = md.replace(/\r/g, "").split("\n"), i = 0, para = [];
     function flush() { if (para.length) { var p = el("p"); inline(p, para.join("\n")); parent.appendChild(p); para = []; } }
@@ -155,8 +165,10 @@
       if (f) {
         flush(); var code = []; i++;
         while (i < L.length && !/^\s*```\s*$/.test(L[i])) { code.push(L[i]); i++; }
-        i++; parent.appendChild(codeBlock(f[1].trim().slice(0, 20), code.join("\n")));
-      } else if (h) { flush(); var hd = el(h[1].length < 3 ? "h3" : "h4"); inline(hd, h[2].replace(/\s*#+$/, "")); parent.appendChild(hd); i++; }
+        var closed = i < L.length, isJson = /^json$/i.test(f[1].trim()) && /"tipo"/.test(code.join("")), chart = (isJson ? closed : /^gr[aá]fico$/i.test(f[1].trim())) && window.ZCharts ? (closed ? window.ZCharts.build(code.join("\n")) : el("p", "form-note", tr("ch_wait", "A desenhar o gráfico…"))) : null;
+        i++; parent.appendChild(chart || codeBlock(f[1].trim().slice(0, 20), code.join("\n")));
+      } else if (/^\s*\{/.test(l) && window.ZCharts && (m = looseChart(L, i))) { flush(); parent.appendChild(m.node); i = m.next; }
+      else if (h) { flush(); var hd = el(h[1].length < 3 ? "h3" : "h4"); inline(hd, h[2].replace(/\s*#+$/, "")); parent.appendChild(hd); i++; }
       else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flush(); parent.appendChild(el("hr")); i++; }
       else if (l.indexOf("|") !== -1 && L[i + 1] && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(L[i + 1])) {
         flush(); var rows = [];
@@ -200,6 +212,11 @@
     var body = tr("rep_body", "O que está errado ou é perigoso nesta resposta?") + "\n\n\n---\n" + (model || "") + " · " + new Date().toISOString() + "\n" + text.slice(0, 1200);
     location.href = base + "?subject=" + encodeURIComponent("ZoraS: denunciar resposta") + "&body=" + encodeURIComponent(body);
   }
+  // De onde veio cada dado que não é do modelo
+  function toolNames(list) {
+    var N = { calcular: tr("tl_calc", "calculadora"), datas: tr("tl_dates", "calendário"), contar: tr("tl_count", "contador"), cambio: tr("tl_fx", "câmbio: Frankfurter"), tempo: tr("tl_wx", "tempo: MET Norway"), dns: tr("tl_dns", "DNS: Cloudflare") };
+    return list.map(function (x) { return N[x] || ""; }).filter(Boolean).join(", ");
+  }
   var speaking = null;
   function hush() { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } if (speaking) { speaking.textContent = tr("read", "Ouvir"); speaking = null; } }
   function speak(b, node) {
@@ -217,12 +234,13 @@
     var who = el("span", "who", role === "user" ? tr("you", "Tu") : personaOf(mode || state.mode).name);
     if (role === "assistant" && !isError) { b.setAttribute("data-ai-generated", "true"); }
     if (m && m.model) { who.appendChild(el("span", "model", m.model)); }
-    if (m && m.tools && m.tools.length) { who.appendChild(el("span", "model", tr("checked", "contas e datas verificadas"))); }
+    if (m && m.tools && m.tools.length) { who.appendChild(el("span", "model", toolNames(m.tools))); }
     b.appendChild(who);
     var body = el("div", "body");
     if (role === "assistant" && !isError) { render(body, text); }
     else if (m && role === "user") {
       (images.get(m) || []).forEach(function (u) { var im = el("img", "thumb"); im.src = u; im.alt = tr("image", "Imagem"); body.appendChild(im); });
+      if (m.skill) { body.appendChild(el("span", "file-tag", m.skill.name)); }
       (m.files || []).forEach(function (n) { body.appendChild(el("span", "file-tag", n)); });
       body.appendChild(el("span", null, m.text != null ? m.text : text));
     } else { body.textContent = text; }
@@ -245,7 +263,7 @@
       var act = el("div", "bubble-actions");
       copyAction(act, m.text != null ? m.text : text);
       if (role === "assistant") {
-        if (window.speechSynthesis) { action(act, tr("read", "Ouvir"), function (x) { speak(x, body); }); }
+        if (window.speechSynthesis) { action(act, tr("read", "Ouvir"), function (x) { speak(x, body); }).classList.add("listen"); }
         action(act, tr("rep", "Denunciar"), function () { reportAnswer(text, m.model); });
         if (lastOne && idx > 0) {
           action(act, tr("regen", "Regenerar"), function () { regenerate(); }).classList.add("last-only");
@@ -425,7 +443,7 @@
     var wire = p.messages.slice(-30).map(function (m) { return { role: m.role, content: m.content }; });
     return fetch("/api/chat", {
       method: "POST", signal: signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons } })
+      body: JSON.stringify({ mode: p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons, off: prefs.off, length: prefs.length, warmth: prefs.warmth, emojis: prefs.emojis === null ? undefined : prefs.emojis }, skill: p.skill })
     });
   }
 
@@ -666,8 +684,9 @@
   }
 
   // `sent` é a mensagem do utilizador: { role, content, text?, files?, extra? }
+  var skill = null;
   function ask(sent, opts) {
-    opts = opts || {};
+    opts = opts || {}; sent.at = Date.now();
     hush();
     var text = sent.text != null ? sent.text : sent.content;
     setBusy(true); send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
@@ -685,7 +704,7 @@
     var mode = state.mode;
     var doing = el("span", "doing"); wait.appendChild(doing); // o que está a acontecer, em palavras
     function status(t) { doing.textContent = t; }
-    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…") };
+    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…"), cambio: tr("st_fx", "A ver o câmbio…"), tempo: tr("st_wx", "A ver a previsão…"), dns: tr("st_dns", "A consultar o DNS…") };
     // A bolinha certa acende sozinha conforme o objetivo da mensagem
     function takeOver(m) {
       if (!PERSONAS[m] || m === mode) { return; }
@@ -754,7 +773,7 @@
     if (cite && !opts.reflect) { status(tr("st_wiki", "A procurar na Wikipédia…")); first = findSources(c, aborter.signal); }
     first.then(function (src) {
       found = src; status(cite && !opts.reflect && !src.length ? tr("st_nowiki", "Não encontrei fontes. Respondo com o que sei…") : "");
-      return post({ mode: mode, auto: prefs.auto && !picked, think: opts.think, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
+      return post({ mode: mode, auto: prefs.auto && !picked, skill: sent.skill, think: opts.think, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
     }).then(function (r) {
       if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
       return r.json().catch(function () { return { ok: false }; }).then(handleJson);
@@ -793,6 +812,7 @@
       sent.content = sent.text + sent.extra;
     }
     if (urls.length) { images.set(sent, urls); }
+    if (skill) { sent.skill = skill; }
     pending = []; chips();
     input.value = ""; input.style.height = "";
     ask(sent);
@@ -846,8 +866,9 @@
     state.convs = state.convs.filter(function (c) { return !c.temp; });
   }
   tempBtn.addEventListener("click", function () { if (busy) { return; } setTemp(!temp); newConv(); });
-  function openConv(id) { hush(); setTemp(false); picked = false; state.current = id; persist(); showCurrent(); renderList(); }
-  function newConv() { if (busy) { return; } hush(); picked = false; state.convs = state.convs.filter(function (c) { return !c.temp; }); state.current = null; pending = []; chips(); persist(); showCurrent(); renderList(); input.focus(); }
+  var newHooks = [];
+  function openConv(id) { hush(); setTemp(false); picked = false; newHooks.forEach(function (f) { f(); }); state.current = id; persist(); showCurrent(); renderList(); }
+  function newConv() { if (busy) { return; } hush(); picked = false; newHooks.forEach(function (f) { f(); }); state.convs = state.convs.filter(function (c) { return !c.temp; }); state.current = null; pending = []; chips(); persist(); showCurrent(); renderList(); input.focus(); }
 
   document.getElementById("new-chat2").addEventListener("click", function () { newConv(); side.classList.remove("show"); });
   var toggle = document.getElementById("toggle-side");
@@ -860,7 +881,7 @@
     setTemp(false);
     state = { mode: "geral", current: null, convs: [] };
     try { localStorage.removeItem(KEY); localStorage.removeItem(TERMS_KEY); } catch (e) { /* ignora */ }
-    prefs.lessons = []; savePrefs(); // as lições também são dados da pessoa
+    prefs.lessons = []; prefs.skills = []; savePrefs(); // as lições e as skills também são dados da pessoa
     if (termsInput) { termsInput.value = ""; }
     showCurrent(); renderList(); setMode("geral");
   });
@@ -877,7 +898,7 @@
   var dlg = document.getElementById("settings");
   var fields = {
     theme: document.getElementById("pref-theme"), font: document.getElementById("pref-font"), size: document.getElementById("pref-size"),
-    mode: document.getElementById("pref-mode"), style: document.getElementById("pref-style"), instructions: document.getElementById("pref-instr"),
+    mode: document.getElementById("pref-mode"), instructions: document.getElementById("pref-instr"),
     auto: document.getElementById("pref-auto"), enterSends: document.getElementById("pref-enter"), stream: document.getElementById("pref-stream")
   };
   var lessonsBox = document.getElementById("lessons");
@@ -904,16 +925,17 @@
       savePrefs(); applyPrefs();
     });
   });
-  var openBtn = document.getElementById("open-settings");
-  openBtn.addEventListener("click", function () {
-    fillFields();
+  var openBtn = document.getElementById("open-settings"), setHooks = [], resetHooks = [];
+  function openSettings() {
+    fillFields(); side.classList.remove("show"); setHooks.forEach(function (f) { f(); });
     if (typeof dlg.showModal === "function") { dlg.showModal(); } else { dlg.setAttribute("open", ""); }
-  });
+  }
+  openBtn.addEventListener("click", openSettings);
   dlg.addEventListener("close", function () { openBtn.focus(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) { dlg.close(); } });
   document.getElementById("reset-prefs").addEventListener("click", function () {
-    var kept = prefs.lessons; prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; } prefs.lessons = kept;
-    savePrefs(); applyPrefs(); fillFields();
+    var kept = prefs.lessons, own = prefs.skills; prefs = {}; for (var k in DEFAULT_PREFS) { prefs[k] = DEFAULT_PREFS[k]; } prefs.lessons = kept; prefs.skills = own; prefs.off = [];
+    savePrefs(); applyPrefs(); fillFields(); resetHooks.forEach(function (f) { f(); });
   });
   document.getElementById("export-all").addEventListener("click", function () {
     var out = { geradoPorIA: true, exportadoEm: new Date().toISOString(), definicoes: prefs, conversas: state.convs.filter(function (c) { return !c.temp; }) };
@@ -922,6 +944,13 @@
     a.download = "zoras-dados.json"; a.click(); URL.revokeObjectURL(a.href);
   });
 
+  // O que o painel (painel.js) pode usar do chat
+  window.ZChat = {
+    el: el, tr: tr, prefs: function () { return prefs; }, save: savePrefs, openSettings: openSettings,
+    convs: function () { return state.convs.filter(function (c) { return !c.temp; }); },
+    setSkill: function (s) { skill = s; }, onNew: function (f) { newHooks.push(f); }, onSettings: function (f) { setHooks.push(f); }, onReset: function (f) { resetHooks.push(f); },
+    ask: function (t) { if (busy) { return; } newConv(); ask({ role: "user", content: t }); }
+  };
   if (!state.current && !state.convs.length) { state.mode = prefs.mode; }
   setMode(state.mode);
   showCurrent();

@@ -28,7 +28,7 @@ globalThis.fetch = async (url, o) => {
 async function run(payload, env = {}, ip = "1.1.1.1") {
   calls = []; flagWhen = flagWhen || (() => false);
   const req = new Request("https://zorastech.com/api/chat", { method: "POST", headers: { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": ip }, body: JSON.stringify(payload) });
-  const res = await onRequestPost({ request: req, env: { OPENAI_API_KEY: "k", ANTHROPIC_API_KEY: "k", GEMINI_API_KEY: "k", RATE: kv(), ...env } });
+  const res = await onRequestPost({ request: req, env: { OPENAI_API_KEY: "k", ANTHROPIC_API_KEY: "k", GEMINI_API_KEY: "k", SAFETY_SALT: "s", RATE: kv(), ...env } });
   return { status: res.status, body: await res.json() };
 }
 const reset = () => { flagWhen = () => false; failProviders = []; replyText = "olá"; };
@@ -104,7 +104,7 @@ t("last must be user -> 422", r.status === 422, r);
 async function runStream(payload, env = {}, ip = "5.5.5.5") {
   calls = [];
   const req = new Request("https://zorastech.com/api/chat", { method: "POST", headers: { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": ip }, body: JSON.stringify({ ...payload, stream: true }) });
-  const res = await onRequestPost({ request: req, env: { OPENAI_API_KEY: "k", ANTHROPIC_API_KEY: "k", GEMINI_API_KEY: "k", RATE: kv(), ...env } });
+  const res = await onRequestPost({ request: req, env: { OPENAI_API_KEY: "k", ANTHROPIC_API_KEY: "k", GEMINI_API_KEY: "k", SAFETY_SALT: "s", RATE: kv(), ...env } });
   const ct = res.headers.get("content-type") || "";
   if (!ct.includes("ndjson")) return { status: res.status, ct, body: await res.json() };
   const lines = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l));

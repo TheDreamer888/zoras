@@ -12,10 +12,12 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | Perigo de vida | A IA indica logo 1411 e 112 dentro de uma resposta calorosa, e o site mostra-os mesmo que o modelo falhe. Nunca conta como abuso. | `CARE.perigo`, `helpCard` |
 | Tom | Nunca acusar, insultar, ironizar nem dar sermões, mesmo que a pessoa insulte. Os avisos do site seguem a mesma regra. | `SHARED`, `ERRORS` |
 | Correções | A IA refaz o raciocínio e pode discordar. A lição só vale se a pessoa a guardar, passa pelo filtro e nunca é regra. | `REFLECT`, `lessons` |
+| Plugins de rede | Endereços fixos, parâmetros validados, sem redirecionamentos, 6 segundos no máximo. Um plugin desligado não corre, mesmo que o modelo o peça. | `functions/_lib/tools.js` |
+| Skills | Texto da pessoa: passa pelo filtro, vai entre aspas depois das regras e nunca as muda. Limite de 1500 caracteres. | `skill` |
 | Fontes | Só da Wikipédia, a pedido, tratadas como dados. | `cleanSources`, `wiki` |
 | Respostas perigosas | Verificadas no fim e trocadas por uma recusa. Em tempo real, o texto já pode ter sido visto antes da troca. | `flagged` |
 | Segredos e cartões | Chaves, tokens e números de cartão são recusados antes de seguirem para a IA. | `SECRET_RE`, `hasCard` |
-| Ações indevidas | A IA só pode pedir contas, datas e contagens: funções puras, sem rede nem `eval`, no máximo 4 voltas. | `functions/_lib/tools.js` |
+| Ações indevidas | A IA só pode pedir contas, datas, contagens, câmbio, tempo e DNS. Só leem dados públicos, sem `eval`, no máximo 4 voltas. | `functions/_lib/tools.js` |
 | Código na resposta | Desenhada só com `textContent`. CSP sem scripts nem estilos inline. | `render`, `_headers` |
 | Gasto e abuso | 20 pedidos por minuto e 80 por dia por pessoa. Com chaves pagas, 500 respostas por dia no total. | `overLimit`, `overBudget` |
 | Transparência | Aviso de IA antes da primeira mensagem, nome do modelo em cada resposta, marca legível por máquina (`X-AI-Generated`, `ai: true`, `data-ai-generated`, exportações). | |
@@ -43,7 +45,7 @@ SHA-256: `pdf.min.mjs` 522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d9
 | `FILTER_STRICT=1` | se o filtro falhar, recusa em vez de deixar passar |
 | `DAY_LIMIT` | mensagens por pessoa e por dia (80) |
 | `GLOBAL_DAY_LIMIT` | respostas por dia no total, com chaves pagas (500) |
-| `SAFETY_SALT` | sal do identificador. Sem ele o código do IP é fraco |
+| `SAFETY_SALT` | sal do identificador. Obrigatório: sem ele o chat não abre |
 
 ## Se algo correr mal
 

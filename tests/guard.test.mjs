@@ -9,7 +9,7 @@ const t = (name, cond, extra) => { console.log((cond ? "OK   " : "FAIL ") + name
 
 const base = { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": "2.2.2.2" };
 const mk = (path, headers, body) => new Request("https://zorastech.com/api/" + path, { method: "POST", headers, body, duplex: "half" });
-const env = () => ({ RATE: kv(), ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "k" });
+const env = () => ({ SAFETY_SALT: "s", RATE: kv(), ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "k" });
 const stream = (size) => new ReadableStream({ start(c) { c.enqueue(new Uint8Array(size).fill(97)); c.close(); } });
 const endpoints = { chat, transcribe };
 const payload = {

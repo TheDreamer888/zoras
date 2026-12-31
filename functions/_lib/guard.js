@@ -18,12 +18,12 @@ export async function sha256(text) {
 }
 
 // Identificador estável e pseudónimo (hash do IP com sal). Nunca guarda o IP.
-// Falha fechada: sem o KV "RATE" (limites) o serviço fica indisponível, e sem CF-Connecting-IP não há identificador partilhado.
+// Falha fechada: sem o KV "RATE" (limites) ou sem o segredo SAFETY_SALT o serviço fica indisponível, e sem CF-Connecting-IP não há identificador partilhado.
 export async function identify(request, env) {
-  if (!env.RATE) return { fail: json(503, { ok: false, error: "indisponivel" }) };
+  if (!env.RATE || !env.SAFETY_SALT) return { fail: json(503, { ok: false, error: "indisponivel" }) };
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) return { fail: json(400, { ok: false, error: "cliente" }) };
-  return { uid: "u_" + (await sha256(ip + (env.SAFETY_SALT || "zoras"))) };
+  return { uid: "u_" + (await sha256(ip + env.SAFETY_SALT)) };
 }
 
 // Limite por minuto num namespace (ex.: "chat", "voz"). Sem o KV "RATE" nega (nunca desliga o limite).

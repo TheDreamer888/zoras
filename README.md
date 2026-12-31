@@ -9,6 +9,10 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 - Pensa mais nas perguntas difíceis e faz contas, datas e contagens com ferramentas exatas.
 - «Há um erro»: refaz o raciocínio, corrige-se ou mantém a resposta, e propõe uma lição que a pessoa pode guardar.
 - Fontes da Wikipédia, opcionais, pedidas pelo navegador da pessoa.
+- Plugins que se ligam e desligam: calculadora, calendário, contador, gráficos, câmbio (Frankfurter), meteorologia (MET Norway), DNS (Cloudflare), Wikipédia e voz.
+- Skills: modos de trabalhar prontos ou criados pela pessoa. Abrem com `/` no chat.
+- Gráficos na conversa e no painel de uso.
+- Definições em separadores, com o estado real das ligações do servidor.
 - Compara a resposta com a de outro modelo, lado a lado.
 - Lê imagens, ficheiros de texto e PDF (o PDF é lido no dispositivo). As imagens não ficam guardadas.
 - Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
@@ -26,6 +30,9 @@ style.css, fonts/               cores, luz por assistente e letra (Hanken Grotes
 i18n.js, i18n/                  idiomas
 functions/api/chat.js           servidor do chat (POST /api/chat)
 functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
+painel.js, painel.css           definições, plugins, skills, uso e ligações
+graficos.js                     gráficos em SVG
+functions/api/status.js         o que está ligado (só sim ou não)
 functions/api/transcribe.js     voz para texto (Whisper do Workers AI ou OpenAI; se falhar, ditado do navegador)
 functions/_lib/                 origem, limites, idiomas e ferramentas exatas (tools.js)
 _headers, _redirects            segurança (CSP) e endereços antigos
@@ -37,7 +44,7 @@ _headers, _redirects            segurança (CSP) e endereços antigos
 |---|---|---|
 | `AI` | binding Workers AI | os modelos (obrigatório, se não houver chaves externas) |
 | `RATE` | binding KV | limites por pessoa (obrigatório: sem ele o chat responde 503) |
-| `SAFETY_SALT` | segredo | texto aleatório que protege o identificador de cada pessoa |
+| `SAFETY_SALT` | segredo | texto aleatório que protege o identificador de cada pessoa (obrigatório: sem ele o chat responde 503) |
 | `DAY_LIMIT` | variável, opcional | mensagens por pessoa e por dia (80 por omissão) |
 | `CHAT_OFF` | variável, opcional | `1` pausa o chat |
 | `GLOBAL_DAY_LIMIT` | variável, opcional | respostas por dia no total, só com chaves pagas (500 por omissão) |
@@ -46,6 +53,21 @@ _headers, _redirects            segurança (CSP) e endereços antigos
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | segredos, opcionais | se existirem, têm prioridade sobre o Workers AI |
 
 O plano grátis do Workers AI dá 10 000 «neurons» por dia, partilhados por todos os visitantes. Quando acabam, o chat avisa e volta à meia-noite UTC.
+
+## Serviços externos
+
+Nenhum precisa de chave. O servidor só fala com estes endereços, escritos no código.
+
+| Serviço | Para quê | Se falhar |
+|---|---|---|
+| `api.frankfurter.dev` | câmbio | a IA diz que não conseguiu consultar |
+| `api.met.no` | meteorologia (dados MET Norway, CC BY 4.0: manter o nome à vista) | idem |
+| `cloudflare-dns.com` | DNS público | idem |
+| `*.wikipedia.org` | fontes, pedidas pelo navegador da pessoa | responde sem fontes |
+
+## DNS
+
+Para o site abrir, o domínio só precisa de estar ligado ao projeto nas Cloudflare Pages. Os registos de proteção estão em `DNS-SEGURANCA.md`. No chat, em Definições, «Ligações e DNS» verifica qualquer domínio.
 
 ## Testes
 
