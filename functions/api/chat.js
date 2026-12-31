@@ -27,6 +27,7 @@ const CHART = "\n\nGRÁFICOS: quando um gráfico ajudar a perceber números que 
 const CHART_RE = /gr[aá]fic|chart|graph|plot|diagram|evolu|compar|percent|%|estat[ií]st|dados|vendas|or[cç]amento|budget|despesa/i;
 import { json, originOk, identify, limited, readJson } from "../_lib/guard.js";
 import { LANGS, langOf } from "../_lib/langs.js";
+import { brake, spentToday, limits, DANGER_RE } from "../_lib/gasto.js";
 import { toolsFor, runTool, urlsIn, wikipedia, isFact, BIBLE_RE } from "../_lib/tools.js";
 import { findRefs, passages, loader } from "../_lib/biblia.js";
 import { sign } from "../_lib/voz.js";
@@ -164,7 +165,7 @@ async function flagged(env, text, end = true) {
   } catch { return false; }
 }
 
-// Trava de gasto: conta aproximada das respostas de todas as pessoas. Só com chaves pagas; o plano grátis do Workers AI já para sozinho.
+// Trava de gasto das chaves pagas: conta aproximada das respostas de todas as pessoas. O Workers AI tem o seu travão em _lib/gasto.js.
 async function overBudget(env) {
   if (!env.ANTHROPIC_API_KEY && !env.OPENAI_API_KEY && !env.GEMINI_API_KEY) return false;
   const key = `g:${Math.floor(Date.now() / 86400000)}`, n = parseInt((await env.RATE.get(key)) || "0", 10);
@@ -439,6 +440,11 @@ export async function handle(request, env, o = {}) {
   }
 
   const last = messages[messages.length - 1].content;
+  // Travão de gastos: sem margem para a IA ler a mensagem, a ajuda ainda aparece se houver sinais diretos de perigo
+  env = brake(env);
+  let used0 = 0; const cap = limits(env), only = !env.ANTHROPIC_API_KEY && !env.OPENAI_API_KEY && !env.GEMINI_API_KEY;
+  if (env.AI) { try { used0 = await spentToday(env); } catch { return json(503, { ok: false, error: "indisponivel" }); } }
+  if (only && used0 >= cap.hard - 50) return json(503, { ok: false, error: "esgotado", support: DANGER_RE.test(last) ? "perigo" : false });
   if (SECRET_RE.test(last)) return json(422, { ok: false, error: "segredo" });
   if (hasCard(last)) return json(422, { ok: false, error: "cartao" });
   const p = d.prefs && typeof d.prefs === "object" ? d.prefs : {};
@@ -460,13 +466,14 @@ export async function handle(request, env, o = {}) {
   // O filtro vê também as duas mensagens anteriores da pessoa: o risco e os pedidos às prestações não cabem numa só
   const before = messages.slice(0, -1).filter((m) => m.role === "user").slice(-2).map((m) => m.content.slice(0, 400));
   // Factos: as palavras de pesquisa escolhem-se ao mesmo tempo que corre o filtro. Só saem daqui depois de ele dizer que não há risco.
-  const early = !d.task && !agent.text && !d.reflect && !Array.isArray(d.sources) && !images.length && !off.includes("wiki") && env.AI && isFact(last)
+  const early = used0 < cap.soft && !d.task && !agent.text && !d.reflect && !Array.isArray(d.sources) && !images.length && !off.includes("wiki") && env.AI && isFact(last)
     ? pickTerms(env, [...before, last].join("\n")).catch(() => "") : null;
   const verdict = await screen(env, [...lessons, instructions, about, agent.text, skill.text, ...before, last].filter(Boolean).join("\n"));
   const risk = verdict.risk;
   if (risk === "bloquear") { await strike(env, uid); return json(422, { ok: false, error: "moderacao" }); }
   if (risk === "falha") return json(503, { ok: false, error: "fornecedor" });
   const support = risk || false;
+  if (only && used0 >= cap.soft && !risk) return json(503, { ok: false, error: "esgotado", support });
   if (d.task === "termos") return terms(env, last, langOf(d.lang));
   if (risk) mode = "geral"; // numa conversa difícil fala sempre a Zora
   else if (d.auto === true && verdict.mode && !agent.text) mode = verdict.mode;

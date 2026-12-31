@@ -52,7 +52,7 @@ t("quota diária esgotada -> 503 esgotado", r.status === 503 && r.body.error ===
 broken = [];
 r = await go({ messages: msg }, { RATE: kv(), DAY_LIMIT: "2" }); const RATE = kv(); let last;
 for (let i = 0; i < 3; i++) last = await go({ messages: msg }, { RATE, DAY_LIMIT: "2" });
-t("limite por dia -> 429 limite_dia", last.status === 429 && last.body.error === "limite_dia" && RATE.m.size === 1, last);
+t("limite por dia -> 429 limite_dia", last.status === 429 && last.body.error === "limite_dia" && [...RATE.m.keys()].filter((k) => !k.startsWith("neurons:")).length === 1, last);
 const long = Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: String(i).padEnd(8000, "x") }));
 await go({ messages: long }); const kept = calls.find((c) => !c.filter).b.messages.slice(1);
 t("conversa longa: caem as mais antigas e começa no utilizador", kept.length <= 6 && kept[0].role === "user" && kept.at(-1).content.startsWith("20"), kept.length);

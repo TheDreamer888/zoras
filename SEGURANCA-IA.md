@@ -25,7 +25,7 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | Segredos e cartões | Chaves, tokens e números de cartão são recusados antes de seguirem para a IA. | `SECRET_RE`, `hasCard` |
 | Ações indevidas | A IA só pode pedir contas, datas, contagens, câmbio, tempo e DNS. Só leem dados públicos, sem `eval`, no máximo 4 voltas. | `functions/_lib/tools.js` |
 | Código na resposta | Desenhada só com `textContent`. CSP sem scripts nem estilos inline. | `render`, `_headers` |
-| Gasto e abuso | 20 pedidos por minuto e 80 por dia por pessoa. Com chaves pagas, 500 respostas por dia no total. | `overLimit`, `overBudget` |
+| Gasto e abuso | 20 pedidos por minuto e 80 por dia por pessoa. Workers AI: travão aos 8 000 neurons por dia no total. Com chaves pagas, 500 respostas por dia no total. | `overLimit`, `brake`, `overBudget` |
 | Transparência | Aviso de IA antes da primeira mensagem, nome do modelo em cada resposta, marca legível por máquina (`X-AI-Generated`, `ai: true`, `data-ai-generated`, exportações). | |
 | Privacidade | Histórico só no dispositivo. PDF e ficheiros lidos no dispositivo. O IP só é usado como código com sal. | `privacidade.html` |
 

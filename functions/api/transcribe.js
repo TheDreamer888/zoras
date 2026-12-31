@@ -4,6 +4,7 @@
 // OPENAI_TRANSCRIBE_MODEL troca-o (os outros modelos recebem os nomes no "prompt"). O áudio não é guardado.
 import { json, originOk, identify, limited, readBody } from "../_lib/guard.js";
 import { LANGS, langOf } from "../_lib/langs.js";
+import { brake, spentToday, limits } from "../_lib/gasto.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // ~ 1 minuto de áudio comprimido
 const RATE_LIMIT = 10; // transcrições por utilizador e por minuto
@@ -55,6 +56,8 @@ export async function onRequestPost({ request, env }) {
   const terms = [...BASE_TERMS, ...cleanTerms(form.get("terms"))].slice(0, 40);
   if (!env.OPENAI_API_KEY) {
     try {
+      env = brake(env);
+      if (await spentToday(env) >= limits(env).soft) return json(503, { ok: false, error: "esgotado" });
       const bytes = new Uint8Array(await audio.arrayBuffer());
       let bin = "";
       for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));

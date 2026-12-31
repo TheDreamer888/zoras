@@ -65,7 +65,13 @@ _headers, _redirects            segurança (CSP) e endereços antigos
 | `WORKERS_MODEL`, `WORKERS_MODEL_2` | variáveis, opcionais | trocar os modelos |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | segredos, opcionais | se existirem, têm prioridade sobre o Workers AI |
 
-O plano grátis do Workers AI dá 10 000 «neurons» por dia, partilhados por todos os visitantes. Quando acabam, o chat avisa e volta à meia-noite UTC.
+O Workers AI dá 10 000 «neurons» grátis por dia e por conta. No plano Workers Free a IA para no limite; **no Workers Paid o que passar é cobrado**. Por isso o ZoraS tem um travão próprio (`functions/_lib/gasto.js`):
+
+- aos 8 000 o chat fecha para conversas normais e volta à meia-noite UTC;
+- entre 8 000 e 9 000 só responde a quem pareça estar em perigo;
+- acima de 9 000 não chama a IA; a ajuda continua a aparecer se a mensagem tiver sinais diretos de perigo.
+
+Conta exata com uma base de dados D1 ligada como `DB`: `CREATE TABLE gasto (dia TEXT PRIMARY KEY, n REAL NOT NULL)`. Sem ela usa o KV `RATE`, que é aproximado. `NEURONS_DAY` muda o limite. O travão só vê o consumo do ZoraS, não o de outros projetos da mesma conta.
 
 ## Serviços externos
 
