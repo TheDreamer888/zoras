@@ -18,7 +18,7 @@ let seen = [], reply = () => ({});
 globalThis.fetch = async (u, o) => { seen.push([String(u), o]); const x = reply(String(u)); return typeof x === "number" ? new Response("x", { status: x }) : Response.json(x); };
 reply = () => ({ date: "2026-12-30", rates: { USD: 1.0597 } });
 await t("câmbio", r("cambio", { de: "eur", para: "usd", valor: 250 }), /^250 EUR = 264\.93 USD .*2026-12-30/);
-await t("câmbio só vai ao endereço certo", seen[0][0], "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD"); await t("sem seguir redirecionamentos", seen[0][1].redirect, "error");
+await t("câmbio só vai ao endereço certo", seen[0][0], "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD"); await t("não segue redirecionamentos, no modo que os Workers aceitam", seen[0][1].redirect, "manual");
 seen = []; for (const [n, a] of [["cambio", { de: "EUR&x=1", para: "USD" }], ["cambio", { de: "EUR", para: "USD", data: "../../x" }], ["tempo", { local: "x", lat: 100, lon: 0 }], ["tempo", { local: "x" }], ["dns", { dominio: "127.0.0.1" }], ["dns", { dominio: "a.pt&type=ANY" }], ["dns", { dominio: "localhost" }]]) await t("recusa sem sair do servidor: " + JSON.stringify(a), r(n, a), /^erro: /);
 await t("nenhum pedido saiu", String(seen.length), "0");
 reply = () => 503; await t("serviço em baixo", r("cambio", { de: "EUR", para: "USD" }), /^erro: o serviço respondeu 503/);

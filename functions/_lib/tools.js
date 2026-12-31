@@ -65,8 +65,9 @@ export function contar({ texto, procurar }) {
 
 // Serviços públicos, sem chave. O endereço é sempre um destes: o modelo só escolhe os parâmetros, já validados.
 const NET = { cambio: "https://api.frankfurter.dev/v1/", tempo: "https://api.met.no/weatherapi/locationforecast/2.0/compact", dns: "https://cloudflare-dns.com/dns-query" };
+// "manual": um redirecionamento conta como falha. Os Workers não aceitam redirect "error".
 async function get(url, accept = "application/json") {
-  const r = await fetch(url, { headers: { Accept: accept, "User-Agent": "ZoraS/1.0 (https://zorastech.com)" }, redirect: "error", signal: AbortSignal.timeout(6000), cf: { cacheTtl: 600, cacheEverything: true } });
+  const r = await fetch(url, { headers: { Accept: accept, "User-Agent": "ZoraS/1.0 (https://zorastech.com)" }, redirect: "manual", signal: AbortSignal.timeout(6000), cf: { cacheTtl: 600, cacheEverything: true } });
   if (!r.ok) throw new Error("o serviço respondeu " + r.status);
   return r.json();
 }
@@ -172,5 +173,5 @@ export async function runTool(name, args, ctx) {
   try {
     if (!Object.hasOwn(RUN, name)) return "erro: ferramenta desconhecida";
     return String(await RUN[name](typeof args === "string" ? JSON.parse(args || "{}") || {} : args || {}, ctx));
-  } catch (e) { return "erro: " + String(e.message || e).slice(0, 120); }
+  } catch (e) { return "erro: " + String(e.message || e).slice(0, 120) + ". Diz à pessoa que esta consulta falhou; não respondas de memória."; }
 }
