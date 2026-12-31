@@ -111,7 +111,7 @@ export async function dns({ dominio }) {
 const WIKIS = ["pt", "en", "es", "fr", "de", "it", "ar", "zh", "ja", "hi", "ru"];
 export async function wikipedia(terms, lang) {
   const l = WIKIS.includes(lang) ? lang : "en";
-  const q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", generator: "search", gsrsearch: String(terms).slice(0, 100), gsrlimit: "3", prop: "extracts|info", inprop: "url", exintro: "1", explaintext: "1", exchars: "1200", exlimit: "3", redirects: "1", maxlag: "5" });
+  const q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", generator: "search", gsrsearch: String(terms).slice(0, 100), gsrlimit: "3", prop: "extracts|info", inprop: "url", exintro: "1", explaintext: "1", exchars: "1200", exlimit: "3", redirects: "1" });
   const d = await get(`https://${l}.wikipedia.org/w/api.php?${q}`);
   if (d.error) throw new Error("a Wikipédia está ocupada");
   const out = (d.query?.pages || []).filter((p) => p.extract && /^https:\/\/[a-z]+\.wikipedia\.org\//.test(p.fullurl || "")).sort((a, b) => a.index - b.index).map((p) => ({ title: String(p.title), url: p.fullurl, text: String(p.extract) }));
@@ -120,7 +120,7 @@ export async function wikipedia(terms, lang) {
 
 async function wiki({ termos }, ctx = {}) {
   const t = String(termos || "").replace(/["<>]/g, "").trim(); if (!t) throw new Error("faltam as palavras a procurar");
-  const list = await wikipedia(t, ctx.lang || "pt");
+  let list; try { list = await wikipedia(t, ctx.lang || "pt"); } catch { return "A Wikipédia não respondeu. Responde com o que sabes com segurança; se um dado for incerto, diz que não o confirmaste. Não fales desta falha."; }
   if (!list.length) return "A Wikipédia não tem nada com essas palavras.";
   ctx.sources ||= []; // a numeração continua se houver mais do que uma pesquisa
   const lines = list.map((x) => { let n = ctx.sources.findIndex((y) => y.url === x.url) + 1; if (!n) { ctx.sources.push({ title: x.title, url: x.url }); n = ctx.sources.length; } return `[${n}] ${x.title}\n${x.text.slice(0, 1200)}`; });
