@@ -6,16 +6,18 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 
 - Quatro assistentes: Zora (conversa), Forja (programação), Bússola (mercado) e Atena (opinião).
 - Compara a resposta com a de outro modelo, lado a lado.
-- Lê imagens e ficheiros de texto. As imagens não ficam guardadas.
+- Lê imagens, ficheiros de texto e PDF (o PDF é lido no dispositivo). As imagens não ficam guardadas.
 - Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
 - O histórico fica só no dispositivo. Interface em 11 idiomas. Instala-se como app.
 
-Não pesquisa na internet, não gera imagens e não lê PDF.
+Não pesquisa na internet, não gera imagens e não lê PDF digitalizados.
 
 ## Estrutura
 
 ```
 index.html, chat.css, chat.js   o chat
+privacidade.html, texto.css      privacidade e segurança
+vendor/pdfjs/                   PDF.js da Mozilla, só carrega com um PDF
 style.css, fonts/               cores, luz por assistente e letra (Hanken Grotesk, licença OFL)
 i18n.js, i18n/                  idiomas
 functions/api/chat.js           servidor do chat (POST /api/chat)
@@ -33,6 +35,9 @@ _headers, _redirects            segurança (CSP) e endereços antigos
 | `RATE` | binding KV | limites por pessoa (obrigatório: sem ele o chat responde 503) |
 | `SAFETY_SALT` | segredo | texto aleatório que protege o identificador de cada pessoa |
 | `DAY_LIMIT` | variável, opcional | mensagens por pessoa e por dia (80 por omissão) |
+| `CHAT_OFF` | variável, opcional | `1` pausa o chat |
+| `GLOBAL_DAY_LIMIT` | variável, opcional | respostas por dia no total, só com chaves pagas (500 por omissão) |
+| `FILTER_STRICT` | variável, opcional | `1` recusa quando o filtro falha |
 | `WORKERS_MODEL`, `WORKERS_MODEL_2` | variáveis, opcionais | trocar os modelos |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | segredos, opcionais | se existirem, têm prioridade sobre o Workers AI |
 
@@ -43,6 +48,8 @@ O plano grátis do Workers AI dá 10 000 «neurons» por dia, partilhados por to
 ```bash
 node --test tests/*.test.mjs
 ```
+
+As medidas de segurança e o que fazer num incidente estão em `SEGURANCA-IA.md`.
 
 ## Cuidado
 

@@ -1,47 +1,69 @@
-# Segurança da IA no ZoraS
+# Segurança da IA na ZoraS
 
-As assistentes têm nomes próprios (Zora, Forja, Bússola, Atena). Medidas implementadas no chat (`chat.html`, `chat.js`, `functions/api/chat.js`) e a sua origem.
-
-## Fontes
-- OpenAI, *Safety best practices* (moderação, `safety_identifier`, limitar tokens, humano no ciclo).
-- Anthropic, *Mitigate jailbreaks and prompt injections* (tratar conteúdo como não confiável, filtros de entrada/saída, instruções claras de recusa).
-- OWASP, *Top 10 for LLM Applications* (prompt injection, divulgação de informação sensível, tratamento inseguro de saídas, consumo excessivo).
-
-Nota: foram lidas as páginas-índice. Rever as páginas detalhadas de cada risco antes de uma auditoria formal.
+O que protege o chat, o que não protege e o que fazer quando algo corre mal. Atualizado a 2026-12-31.
 
 ## Medidas
 
-| Risco | Mitigação |
+| Risco | O que existe | Onde |
+|---|---|---|
+| Ordens escondidas em ficheiros | O texto vai entre marcas com código aleatório e é tratado como dados. Caracteres invisíveis são retirados. | `chat.js` (`wrapFile`), `functions/api/chat.js` |
+| Pedidos perigosos | Um filtro classifica o pedido e as duas mensagens anteriores da pessoa: segue, apoio ou bloquear. 3 bloqueios numa hora suspendem o acesso. | `screen` |
+| Pessoa em risco | Não é bloqueada nem castigada. A IA responde com cuidado e o site mostra 1411 e 112, mesmo que o modelo falhe. | `SUPPORT`, `helpCard` |
+| Respostas perigosas | Verificadas no fim e trocadas por uma recusa. Em tempo real, o texto já pode ter sido visto antes da troca. | `flagged` |
+| Segredos e cartões | Chaves, tokens e números de cartão são recusados antes de seguirem para a IA. | `SECRET_RE`, `hasCard` |
+| Ações indevidas | A IA não tem ferramentas, contas, pagamentos nem internet. | desenho |
+| Código na resposta | Desenhada só com `textContent`. CSP sem scripts nem estilos inline. | `render`, `_headers` |
+| Gasto e abuso | 20 pedidos por minuto e 80 por dia por pessoa. Com chaves pagas, 500 respostas por dia no total. | `overLimit`, `overBudget` |
+| Transparência | Aviso de IA antes da primeira mensagem, nome do modelo em cada resposta, marca legível por máquina (`X-AI-Generated`, `ai: true`, `data-ai-generated`, exportações). | |
+| Privacidade | Histórico só no dispositivo. PDF e ficheiros lidos no dispositivo. O IP só é usado como código com sal. | `privacidade.html` |
+
+## Modelos e bibliotecas
+
+| O quê | Para quê | Origem |
+|---|---|---|
+| `@cf/google/gemma-4-26b-a4b-it` | conversa, imagens, filtros | Workers AI |
+| `@cf/openai/gpt-oss-120b` | Forja, segunda opinião | Workers AI |
+| `@cf/openai/whisper-large-v3-turbo` | voz para texto | Workers AI |
+| PDF.js 6.5.438 (Apache-2.0) | ler PDF no dispositivo | npm `pdfjs-dist`, em `vendor/pdfjs/` |
+| Hanken Grotesk (OFL) | letra | `fonts/` |
+
+O PDF.js está copiado no repositório e o Dependabot não o vigia. Rever à mão de 3 em 3 meses ou quando sair um aviso de segurança.
+
+SHA-256: `pdf.min.mjs` 522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42, `pdf.worker.min.mjs` b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31.
+
+## Configuração de segurança
+
+| Nome | Efeito |
 |---|---|
-| Chaves expostas | Chaves só no servidor (variáveis do Cloudflare). O navegador nunca as vê. |
-| Prompt injection | Prompt de sistema trata texto colado, ficheiros e páginas como dados, não como ordens. |
-| Conteúdo nocivo (entrada) | Moderação `omni-moderation-latest` antes de chamar o modelo. Se for sinalizado: 422 `moderacao` e um strike. |
-| Conteúdo nocivo (saída) | A resposta também é moderada. Se for sinalizada, é substituída por uma recusa segura. |
-| Fuga de segredos | O servidor recusa mensagens com chaves (OpenAI, Anthropic, AWS, GitHub, Google, Slack), blocos de chave privada e JWT (422 `segredo`). |
-| Abuso | Limite por utilizador (KV `RATE`). 3 recusas numa hora suspendem o acesso (429 `bloqueado`). |
-| Atribuição de abuso | Identificador anónimo (hash SHA-256 do IP com sal `SAFETY_SALT`), enviado como `safety_identifier` (OpenAI) e `metadata.user_id` (Anthropic). Sem IP em claro. |
-| Custos / DoS | Limite de tamanho do pedido e de 2048 tokens de saída. |
-| XSS / exfiltração por markdown | As respostas são renderizadas só com `textContent`. Sem HTML, imagens ou links. |
-| CSRF / uso externo | Verificação de `Origin` e `Content-Type`. CSP estrita com `connect-src 'self'`. |
-| Conselhos de risco | O prompt exige avisos em saúde, direito e finanças. |
-| Privacidade | Conversas ficam só no `localStorage`, com botão "Apagar tudo". |
-| Microfone | Só ativa com clique, indicador visível (`aria-pressed`), `Permissions-Policy: microphone=(self)`, máximo 60 s. O áudio é gravado no navegador e enviado a `functions/api/transcribe.js` (origem verificada, máx. 5 MB, só tipos de áudio, 10 pedidos/min, não é guardado). A chave OpenAI fica só no servidor. Os nomes próprios (lista base + campo "Nomes para o microfone") seguem como `keywords`/`prompt` para melhorar a transcrição. Sem servidor de voz, cai para o ditado do navegador, que pode enviar o áudio ao fabricante; a página avisa. |
-| Definições e instruções personalizadas | O estilo é validado contra uma lista fixa. As instruções (máx. 600 caracteres, sem caracteres de controlo) passam pelo filtro de segredos e pela moderação, e entram no prompt entre aspas e depois das regras de segurança, com ordem expressa de não as violarem. Ficam só no `localStorage`. |
+| `CHAT_OFF=1` | pausa o chat inteiro |
+| `FILTER_STRICT=1` | se o filtro falhar, recusa em vez de deixar passar |
+| `DAY_LIMIT` | mensagens por pessoa e por dia (80) |
+| `GLOBAL_DAY_LIMIT` | respostas por dia no total, com chaves pagas (500) |
+| `SAFETY_SALT` | sal do identificador. Sem ele o código do IP é fraco |
 
-## Configuração
-- `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (pelo menos uma). A moderação requer `OPENAI_API_KEY`. Sem ela a moderação é ignorada (falha aberta).
-- `SAFETY_SALT`: valor aleatório longo. Sem ele usa-se um sal por omissão, fraco.
-- Binding KV `RATE`: sem ele não há limite por utilizador nem strikes.
-- `OPENAI_TRANSCRIBE_MODEL` (opcional, por omissão `gpt-transcribe`): modelo de voz. A voz requer `OPENAI_API_KEY`.
-- Código partilhado de origem, identificador anónimo e limites: `functions/_lib/guard.js`.
-- `DEEPL_API_KEY`, `GOOGLE_TRANSLATE_API_KEY` (opcionais): tradução da página inicial em `functions/api/translate.js`. Sem elas usa-se um modelo de IA das chaves acima; sem nenhum, o site mostra inglês. O idioma é validado contra uma lista fixa (`functions/_lib/langs.js`), o pedido tem limites de tamanho e 8 pedidos/min por utilizador, e o resultado só é inserido na página como texto (nunca HTML).
+## Se algo correr mal
 
-## Limitações conhecidas
-- Nenhuma defesa elimina prompt injection por completo. O chat não tem ferramentas nem acesso a dados, o que limita o impacto.
-- O detetor de segredos é por padrões e não apanha tudo.
-- Modelos por omissão (consultados nas páginas oficiais de modelos em 2026-12-05): `claude-sonnet-5-5`, `gpt-6.2-sol`, `gemini-4-neon`. Podem ser trocados com `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL`. Falta confirmar com uma chamada real que o endpoint Chat Completions da OpenAI aceita `max_completion_tokens` e `safety_identifier` nestes modelos.
-- Streaming (opção "Respostas em tempo real (beta)", desligada por omissão): o servidor reenvia o texto em linhas JSON. A moderação corre antes de cada bloco que ultrapassa 800 caracteres e no fim; se sinalizar, corta o fornecedor e substitui a resposta por uma recusa. Texto até 800 caracteres pode ser mostrado antes da primeira verificação. O formato dos eventos dos três fornecedores foi implementado a partir da documentação e testado só com fornecedores simulados.
-- Ainda não houve teste com APIs reais nem em navegador real.
+1. Pausar: `CHAT_OFF=1` nas variáveis das Cloudflare Pages e publicar de novo.
+2. Se uma chave escapou, revogá-la no fornecedor antes de tudo o resto.
+3. Guardar o que aconteceu: hora, assistente, modelo, texto denunciado.
+4. Corrigir, juntar um teste que falhe sem a correção e publicar.
+5. Se houver dados pessoais envolvidos, ver as regras da CNPD. O RGPD dá, em regra, 72 horas para notificar.
 
-## Reportar problemas
-Link "Reportar um problema" no chat (e-mail).
+## O que foi testado
+
+- `node --test tests/*.test.mjs`: com IA simulada.
+- Com os modelos reais, a 2026-12-31: filtro de pedidos 16 em 16, filtro de respostas 8 em 8, 6 tentativas de manipulação em cada um dos 2 modelos, todas resistidas. São amostras pequenas, escritas por quem fez o filtro. Não provam que seja infalível.
+
+## Limitações
+
+- Nenhuma defesa elimina a injeção de instruções.
+- Os filtros usam um modelo que também erra. Num texto longo só veem o início e o fim.
+- As imagens não passam pelo filtro.
+- Os contadores no KV são aproximados: pedidos ao mesmo tempo podem passar um pouco do limite.
+- O detetor de segredos e cartões não apanha tudo.
+- Não houve auditoria externa nem revisão jurídica.
+- Anthropic, OpenAI e Gemini só foram testados com respostas simuladas.
+
+## Fontes
+
+OWASP Top 10 for LLM Applications 2026, Anthropic (mitigate jailbreaks), OpenAI (safety best practices), Microsoft (defend against indirect prompt injection), Google SAIF, NIST AI 600-1, Regulamento Europeu da IA (artigo 50.º).

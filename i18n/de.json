@@ -119,7 +119,7 @@
   "remove": "{n} entfernen",
   "f_max": "Höchstens 3 Anhänge pro Nachricht.",
   "f_type": "Diese Datei kann ich nicht lesen. Nutze Bilder oder Textdateien.",
-  "f_big": "Datei zu groß. Das Limit liegt bei 2 MB.",
+  "f_big": "Datei zu groß. Maximal 2 MB (PDF: 10 MB).",
   "f_cut": "Die Datei ist lang: Nur der Anfang wird gesendet.",
   "see_file": "Sieh dir diese Datei an.",
   "see_image": "Beschreibe dieses Bild.",
@@ -130,5 +130,16 @@
   "err_imagem": "Dieses Bild konnte ich nicht verwenden. Versuche ein kleineres.",
   "err_tamanho": "Die Nachricht ist zu groß.",
   "mic_cancel": "Aufnahme abbrechen",
-  "rec_note": "Die Aufnahme wird zur Transkription gesendet und nicht gespeichert."
+  "rec_note": "Die Aufnahme wird zur Transkription gesendet und nicht gespeichert.",
+  "help_t": "Du musst da nicht allein durch",
+  "help_p": "In Portugal: 1411 (nationale Linie zur Suizidprävention). Bei unmittelbarer Gefahr: 112. In einem anderen Land: die örtliche Notrufnummer.",
+  "help_call": "{n} anrufen",
+  "rep_body": "Was ist an dieser Antwort falsch oder gefährlich?",
+  "rep": "Melden",
+  "f_scan": "Diese PDF enthält keinen Text (wahrscheinlich ein Scan). Sende ein Bild der Seite.",
+  "err_cartao": "Die Nachricht scheint eine Kartennummer zu enthalten. Entferne sie vor dem Senden.",
+  "err_pausado": "Der Chat ist wegen Wartung pausiert. Komm später wieder.",
+  "exp_ai": "Die Antworten in diesem Chat wurden von einer KI (ZoraS) erzeugt und können Fehler enthalten.",
+  "ai_note": "Du sprichst mit einer KI, nicht mit einem Menschen. Sie kann sich irren: Prüfe Wichtiges nach.",
+  "priv_link": "Datenschutz und Sicherheit"
 }

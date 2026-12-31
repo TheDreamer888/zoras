@@ -119,7 +119,7 @@
   "remove": "Rimuovi {n}",
   "f_max": "Massimo 3 allegati per messaggio.",
   "f_type": "Non riesco a leggere quel file. Usa immagini o file di testo.",
-  "f_big": "File troppo grande. Il limite è 2 MB.",
+  "f_big": "File troppo grande. Limite di 2 MB (PDF: 10 MB).",
   "f_cut": "Il file è lungo: viene inviato solo l'inizio.",
   "see_file": "Guarda questo file.",
   "see_image": "Descrivi questa immagine.",
@@ -130,5 +130,16 @@
   "err_imagem": "Non sono riuscita a usare quell'immagine. Provane una più piccola.",
   "err_tamanho": "Il messaggio è troppo grande.",
   "mic_cancel": "Annulla registrazione",
-  "rec_note": "L'audio viene inviato per la trascrizione e non viene conservato."
+  "rec_note": "L'audio viene inviato per la trascrizione e non viene conservato.",
+  "help_t": "Non devi affrontarlo da solo",
+  "help_p": "In Portogallo chiama il 1411 (linea nazionale di prevenzione del suicidio). In pericolo immediato chiama il 112. In un altro paese, chiama il numero di emergenza locale.",
+  "help_call": "Chiama il {n}",
+  "rep_body": "Che cosa è sbagliato o pericoloso in questa risposta?",
+  "rep": "Segnala",
+  "f_scan": "Questo PDF non contiene testo (probabilmente è una scansione). Invia un’immagine della pagina.",
+  "err_cartao": "Il messaggio sembra contenere un numero di carta. Toglilo prima di inviare.",
+  "err_pausado": "La chat è in pausa per manutenzione. Torna più tardi.",
+  "exp_ai": "Le risposte di questa conversazione sono state generate da un’IA (ZoraS) e possono contenere errori.",
+  "ai_note": "Stai parlando con un’IA, non con una persona. Può sbagliare: verifica ciò che conta.",
+  "priv_link": "Privacy e sicurezza"
 }

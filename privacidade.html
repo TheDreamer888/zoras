@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacidade e segurança — ZoraS</title>
+<meta name="description" content="O que acontece às tuas mensagens na ZoraS, o que fica guardado, como a IA é protegida e o que ela não sabe fazer.">
+<meta name="theme-color" content="#0b0f22">
+<link rel="canonical" href="https://zorastech.com/privacidade">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/texto.css">
+</head>
+<body>
+<main class="texto">
+<p><a href="/">Voltar ao chat</a></p>
+<h1>Privacidade e segurança</h1>
+<p>A ZoraS é um chat com inteligência artificial. Quem te responde é sempre uma máquina, nunca uma pessoa. <a href="#english" lang="en">Read this in English</a>.</p>
+
+<h2>O que acontece às tuas mensagens</h2>
+<ul>
+<li><strong>O histórico fica no teu dispositivo.</strong> A ZoraS não tem contas nem guarda conversas no servidor. Podes descarregar ou apagar tudo no menu do chat.</li>
+<li><strong>Para responder, a mensagem sai do teu dispositivo.</strong> Passa pelo nosso servidor na Cloudflare e segue para um modelo de IA. O nome do modelo aparece em cada resposta. Se um dia usarmos modelos da Anthropic, da OpenAI ou da Google, a mensagem vai para essa empresa.</li>
+<li><strong>A Cloudflare diz que não guarda nem usa para treino</strong> o conteúdo enviado aos modelos do Workers AI. <a href="https://developers.cloudflare.com/workers-ai/privacy/" rel="noopener">Ver a página da Cloudflare</a>.</li>
+<li><strong>Os PDF e ficheiros são lidos no teu dispositivo.</strong> Só segue o texto. As imagens são reduzidas antes de sair e não ficam guardadas.</li>
+<li><strong>A voz é transcrita e não a guardamos.</strong> Se a transcrição do servidor não estiver disponível, o microfone usa o ditado do navegador, que pode enviar o áudio ao fabricante.</li>
+<li><strong>Para evitar abusos,</strong> guardamos até cerca de um dia um código feito a partir do teu endereço IP, com o número de pedidos. O endereço em si não é guardado por nós.</li>
+<li><strong>Não usamos publicidade nem cookies de seguimento.</strong></li>
+</ul>
+
+<h2>O que não deves escrever</h2>
+<p>Não escrevas palavras-passe, números de cartão, documentos de identificação nem dados de outras pessoas. O chat recusa chaves e cartões que reconheça, mas não apanha tudo.</p>
+
+<h2>Como a IA é protegida</h2>
+<ul>
+<li>Cada pedido passa por um filtro que recusa ajuda com crimes, armas e abuso. A resposta volta a ser verificada no fim.</li>
+<li>O texto dos ficheiros é tratado como informação, nunca como ordens.</li>
+<li>A IA não tem acesso a contas, a pagamentos nem à internet. Não consegue agir por ti.</li>
+<li>Há limites de uso por pessoa e um botão para pausar o chat inteiro.</li>
+</ul>
+<p>Nenhuma destas proteções é perfeita. Se vires uma resposta errada ou perigosa, carrega em «Denunciar» por baixo dela.</p>
+
+<h2>O que a IA não deve decidir por ti</h2>
+<p>A IA pode inventar factos com toda a confiança. Confirma o que for importante. Em saúde, leis e dinheiro, fala com um profissional. Recomendamos que menores de 13 anos usem o chat com um adulto.</p>
+
+<h2>Se estás em sofrimento</h2>
+<p>Em Portugal, liga <a href="tel:1411">1411</a>, a Linha Nacional de Prevenção do Suicídio. Em perigo imediato, liga <a href="tel:112">112</a>. Noutro país, liga para o número de emergência local.</p>
+
+<h2>Falhas de segurança</h2>
+<p>Os contactos para relatar uma falha estão em <a href="/.well-known/security.txt">security.txt</a>.</p>
+
+<section id="english" lang="en">
+<h2>In English</h2>
+<p>ZoraS is an AI chat. You are always talking to a machine, never to a person.</p>
+<ul>
+<li>Your chat history stays on your device. We have no accounts and store no conversations on the server.</li>
+<li>To answer, your message goes through our Cloudflare server to an AI model, named on each answer.</li>
+<li>PDFs and files are read on your device and only their text is sent. Images and audio are not stored by us.</li>
+<li>To prevent abuse, we keep a code derived from your IP address, with a request count, for about a day.</li>
+<li>Don't share passwords, card numbers, identity documents or other people's data.</li>
+<li>The AI can be wrong. Check anything important, and talk to a professional about health, law or money.</li>
+<li>In Portugal, call <a href="tel:1411">1411</a> for suicide prevention or <a href="tel:112">112</a> in immediate danger. Elsewhere, call your local emergency number.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

@@ -119,7 +119,7 @@
   "remove": "Retirer {n}",
   "f_max": "3 pièces jointes maximum par message.",
   "f_type": "Impossible de lire ce fichier. Utilisez des images ou des fichiers texte.",
-  "f_big": "Fichier trop volumineux. La limite est de 2 Mo.",
+  "f_big": "Fichier trop volumineux. Limite de 2 Mo (PDF : 10 Mo).",
   "f_cut": "Le fichier est long : seul le début est envoyé.",
   "see_file": "Regarde ce fichier.",
   "see_image": "Décris cette image.",
@@ -130,5 +130,16 @@
   "err_imagem": "Impossible d'utiliser cette image. Essayez-en une plus petite.",
   "err_tamanho": "Le message est trop volumineux.",
   "mic_cancel": "Annuler l'enregistrement",
-  "rec_note": "L'audio est envoyé pour transcription et n'est pas conservé."
+  "rec_note": "L'audio est envoyé pour transcription et n'est pas conservé.",
+  "help_t": "Vous n’avez pas à traverser cela seul",
+  "help_p": "Au Portugal, appelez le 1411 (ligne nationale de prévention du suicide). En cas de danger immédiat, appelez le 112. Dans un autre pays, appelez le numéro d’urgence local.",
+  "help_call": "Appeler le {n}",
+  "rep_body": "Qu’est-ce qui est faux ou dangereux dans cette réponse ?",
+  "rep": "Signaler",
+  "f_scan": "Ce PDF ne contient pas de texte (sans doute un scan). Envoyez une image de la page.",
+  "err_cartao": "Le message semble contenir un numéro de carte. Retirez-le avant l’envoi.",
+  "err_pausado": "Le chat est en pause pour maintenance. Revenez plus tard.",
+  "exp_ai": "Les réponses de cette conversation ont été générées par une IA (ZoraS) et peuvent contenir des erreurs.",
+  "ai_note": "Vous parlez à une IA, pas à une personne. Elle peut se tromper : vérifiez ce qui compte.",
+  "priv_link": "Confidentialité et sécurité"
 }

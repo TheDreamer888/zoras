@@ -185,3 +185,9 @@ body:not([data-busy]) .composer:has(textarea:placeholder-shown):not(:has(.chips-
 @media (prefers-reduced-motion: reduce) { .aura, .aura i, .dots span, .composer::after, .orb, :root { animation: none !important; transition: none !important; } .dots span { opacity: 0.7; } }
 @media (prefers-reduced-transparency: reduce) { .composer { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; } .side { background: var(--solid); } }
 @media (forced-colors: active) { .aura { display: none; } }
+
+/* Aviso de IA e linhas de apoio */
+.empty .ai-note { font-size: 0.92rem; color: var(--muted); margin-top: -4px; }
+.help { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--warn-soft); }
+.help strong { display: block; color: var(--warn); } .help p { margin: 6px 0 12px; }
+.help a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; margin-right: 8px; border-radius: 999px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; }

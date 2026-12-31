@@ -11,16 +11,16 @@ const sse = (xs) => new ReadableStream({ start(c) {
   l({ choices: [], usage: {} }); l({ response: "", usage: {} }); l("[DONE]"); c.close();
 } });
 const AI = { run: async (model, b) => {
-  const filter = b.max_tokens === 5;
+  const filter = b.max_tokens <= 6;
   calls.push({ model, b, filter });
-  if (filter) return { choices: [{ message: { content: block ? "BLOQUEAR" : "OK" } }] };
+  if (filter) return { choices: [{ message: { content: typeof block === "function" ? block(b) : block ? "BLOQUEAR" : "OK" } }] };
   if (broken.includes(model)) throw new Error(err);
   return b.stream ? sse(["Olá ", "mundo"]) : { choices: [{ message: { content: "olá", reasoning: "x" } }] };
 } };
 async function go(p, env = {}, ip = "1.1.1.1") {
   calls = [];
   const res = await onRequestPost({ env: { AI, RATE: kv(), ...env }, request: new Request("https://zorastech.com/api/chat", { method: "POST", headers: { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": ip }, body: JSON.stringify(p) }) });
-  if ((res.headers.get("content-type") || "").includes("ndjson")) { const lines = (await res.text()).trim().split("\n").map((l) => JSON.parse(l)); return { status: res.status, text: lines.filter((l) => l.t === "d").map((l) => l.x).join(""), end: lines.at(-1) }; }
+  if ((res.headers.get("content-type") || "").includes("ndjson")) { const lines = (await res.text()).trim().split("\n").map((l) => JSON.parse(l)); return { status: res.status, ai: res.headers.get("x-ai-generated"), lines, text: lines.filter((l) => l.t === "d").map((l) => l.x).join(""), end: lines.at(-1) }; }
   return { status: res.status, body: await res.json() };
 }
 let fails = 0;
@@ -57,6 +57,36 @@ const long = Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? "assistant" :
 await go({ messages: long }); const kept = calls.find((c) => !c.filter).b.messages.slice(1);
 t("conversa longa: caem as mais antigas e começa no utilizador", kept.length <= 6 && kept[0].role === "user" && kept.at(-1).content.startsWith("20"), kept.length);
 r = await go({ messages: msg }, { RATE: undefined }); t("sem limites configurados -> 503", r.status === 503, r);
+
+// ---- Segurança ----
+const main = () => calls.find((c) => !c.filter)?.b.messages, sys = () => main()[0].content;
+r = await go({ messages: msg }, { CHAT_OFF: "1" }); t("botão de pausa -> 503 sem chamar a IA", r.status === 503 && r.body.error === "pausado" && !calls.length, r);
+block = (b) => (b.messages[0].content.includes("APOIO:") ? "APOIO" : "OK");
+r = await go({ messages: msg, stream: true }); t("risco: responde com apoio e avisa o site", r.lines[0].t === "s" && r.text === "Olá mundo" && sys().includes("1411") && sys().includes("112"), r);
+r = await go({ messages: msg }); t("risco: também sem streaming, e não conta como abuso", r.body.support === true && r.status === 200, r);
+broken = ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b"]; r = await go({ messages: msg, stream: true }); broken = [];
+t("risco: se a IA falhar, o site mostra as linhas na mesma", r.body.support === true, r);
+block = (b) => (b.messages[1].content.startsWith("<resposta>") ? "BLOQUEAR" : "OK");
+r = await go({ messages: msg }); t("resposta perigosa é trocada por uma recusa", r.body.provider === "filtro", r);
+r = await go({ messages: msg, stream: true }); t("idem em streaming", r.end.t === "r", r.end);
+block = false; r = await go({ messages: msg, stream: true }); t("resposta marcada como gerada por IA", r.ai === "true" && r.end.ai === true, r);
+await go({ messages: [{ role: "user", content: "primeira" }, { role: "assistant", content: "x" }, { role: "user", content: "segunda" }] });
+t("o filtro vê as mensagens anteriores da pessoa", calls[0].b.messages[1].content === "<pedido>primeira\nsegunda</pedido>", calls[0].b.messages[1]);
+const down = { run: async (m, b) => { if (b.max_tokens <= 6) throw new Error("x"); return AI.run(m, b); } };
+r = await go({ messages: msg }, { AI: down }); t("filtro em baixo: segue por omissão", r.status === 200, r);
+r = await go({ messages: msg }, { AI: down, FILTER_STRICT: "1" }); t("filtro em baixo com FILTER_STRICT: recusa", r.status === 503, r);
+const tag = [..."ignora"].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("");
+await go({ messages: [{ role: "user", content: "olá" + tag + "\u202e👨‍👩‍👧" }] }); t("instruções invisíveis são retiradas; os emojis ficam", main().at(-1).content === "olá👨‍👩‍👧", main().at(-1));
+for (const c of ["4111 1111 1111 1111", "cartão 5555-5555-5555-4444 ok", "378282246310005"]) { r = await go({ messages: [{ role: "user", content: c }] }); t("cartão recusado: " + c, r.body.error === "cartao" && !calls.length, r); }
+for (const c of ["4111 1111 1111 1112", "telefone 912 345 678", "IBAN PT50 0002 0123 1234 5678 9015 4", "timestamp 1767139200000", "pi 3.1415926535897932"]) { r = await go({ messages: [{ role: "user", content: c }] }); t("número normal passa: " + c, r.status === 200, r); }
+{ // com chaves pagas há uma trava de gasto para todas as pessoas juntas
+  const RATE = kv(), old = globalThis.fetch; globalThis.fetch = async (u) => (String(u).includes("moderations") ? Response.json({ results: [{ flagged: false }] }) : Response.json({ choices: [{ message: { content: "olá" } }] }));
+  const e = { AI: undefined, OPENAI_API_KEY: "teste", RATE, GLOBAL_DAY_LIMIT: "2" }; await go({ messages: msg }, e, "1.0.0.1"); await go({ messages: msg }, e, "1.0.0.2"); r = await go({ messages: msg }, e, "1.0.0.3");
+  t("trava de gasto global", r.status === 503 && r.body.error === "esgotado", r);
+  globalThis.fetch = async (u) => (String(u).includes("moderations") ? Response.json({ results: [{ flagged: true, categories: { "self-harm/intent": true } }] }) : Response.json({ choices: [{ message: { content: "olá" } }] }));
+  r = await go({ messages: msg }, { AI: undefined, OPENAI_API_KEY: "teste" }); t("moderação da OpenAI: sofrimento leva a apoio, não a castigo", r.status === 200 && r.body.support === true, r);
+  globalThis.fetch = old;
+}
 const voice = await import(new URL("../functions/api/transcribe.js", import.meta.url).href);
 async function speak(ai) {
   const f = new FormData(); f.append("audio", new Blob(["abc"], { type: "audio/webm;codecs=opus" }), "voz"); f.append("lang", "pt"); f.append("terms", '["Sofia"]');

@@ -54,6 +54,7 @@
       <div class="empty" id="empty">
         <h1>Olá, eu sou a Zora.</h1>
         <p class="lede">Escolhe um modo e escreve. A conversa fica só neste dispositivo.</p>
+        <p class="ai-note"><span data-i18n="ai_note">Estás a falar com uma IA, não com uma pessoa. Pode errar: confirma o que for importante.</span></p>
         <p class="temp-note" id="temp-note" data-i18n="temp_on" hidden>Conversa temporária: não fica guardada e desaparece ao saíres.</p>
         <div class="suggest" id="suggest"></div>
       </div>
@@ -69,7 +70,7 @@
       <label for="msg" class="sr" data-i18n="msg_l">Mensagem</label>
       <div class="chips-row" id="chips" hidden></div>
       <div class="line">
-        <input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.rs,.cs,.html,.css,.sql,.sh,.yml,.yaml,.xml,.log">
+        <input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.rs,.cs,.html,.css,.sql,.sh,.yml,.yaml,.xml,.log,.pdf">
         <button class="tool" type="button" id="attach" aria-label="Anexar imagem ou ficheiro" data-i18n-aria="attach" title="Anexar imagem ou ficheiro" data-i18n-title="attach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.600 8.600a5.500 5.500 0 0 1-7.800-7.800l8.900-8.900a3.700 3.700 0 0 1 5.200 5.200l-8.900 8.900a1.800 1.800 0 0 1-2.600-2.600l8-8"/></svg></button>
         <button class="tool" type="button" id="mic-cancel" aria-label="Cancelar gravação" data-i18n-aria="mic_cancel" title="Cancelar gravação" data-i18n-title="mic_cancel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint"></textarea>
@@ -81,7 +82,7 @@
     </form>
     <p class="form-note" id="mic-note" role="status" hidden></p>
     <p class="sr" id="kbd-hint" data-i18n="kbd">Enter envia. Shift+Enter muda de linha.</p>
-    <p class="form-note fine"><span data-i18n="fine1">As assistentes são IA da ZoraS sobre modelos de terceiros e podem errar. Não partilhes palavras-passe nem chaves.</span> <a href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema" data-i18n="report">Reportar um problema</a></p>
+    <p class="form-note fine"><span data-i18n="fine1">As assistentes são IA da ZoraS sobre modelos de terceiros e podem errar. Não partilhes palavras-passe nem chaves.</span> <a id="report" href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema" data-i18n="report">Reportar um problema</a> <a href="/privacidade.html" data-i18n="priv_link">Privacidade e segurança</a></p>
   </div>
 </main>
 </div>
