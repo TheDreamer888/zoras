@@ -20,7 +20,7 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 - Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
 - O histórico fica só no dispositivo. Interface em 11 idiomas. Instala-se como app.
 
-Não pesquisa na internet em geral, e não lê PDF digitalizados.
+Não pesquisa na internet em geral e não lê PDF digitalizados.
 
 ## Estrutura
 

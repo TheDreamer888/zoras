@@ -168,7 +168,7 @@
     cur.name = n; cur.text = t; cur.about = $("ag-about").value.trim().slice(0, 120); cur.base = $("ag-base").value; cur.starters = $("ag-start").value.split("\n").map(function (x) { return x.trim().slice(0, 120); }).filter(Boolean).slice(0, 3);
     cur.color = ($("ag-colors").querySelector(":checked") || {}).value || "rosa"; cur.off = Array.prototype.filter.call($("ag-tools").querySelectorAll("input"), function (x) { return !x.checked; }).map(function (x) { return x.value; });
     if (fresh) { prefs().agents.push(cur); }
-    prefs().agent = cur.id; closeEdit(); Z.save(); Z.refresh(); drawAgents();
+    var id = cur.id; closeEdit(); Z.save(); if (fresh) { Z.useAgent(id); } else { Z.refresh(); } drawAgents();
   });
   var ROLES = [["geral", "Zora", "role_geral", "Conversa"], ["codigo", "Forja", "role_codigo", "Programação"], ["mercado", "Bússola", "role_mercado", "Mercado"], ["opiniao", "Atena", "role_opiniao", "Opinião"]];
   function nameField(k, label, ph) {
