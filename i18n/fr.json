@@ -92,7 +92,6 @@
   "v_short": "Enregistrement trop court.",
   "v_denied": "Accès au microphone refusé. Autorisez-le dans les réglages du navigateur.",
   "v_nomic": "Impossible d'accéder au microphone.",
-  "v_rec": "Enregistrement… {t}. Cliquez à nouveau pour arrêter. L'audio est envoyé pour transcription et n'est pas conservé.",
   "v_err": "Impossible d'utiliser le microphone ({e}).",
   "v_listen": "Écoute en cours (dictée du navigateur, qui peut envoyer votre voix à l'éditeur du navigateur)…",
   "code": "code",
@@ -129,5 +128,7 @@
   "err_esgotado": "ZoraS a atteint la limite gratuite du jour. Le service reprend à minuit (UTC).",
   "err_limite_dia": "Vous avez atteint la limite de messages du jour. Revenez demain.",
   "err_imagem": "Impossible d'utiliser cette image. Essayez-en une plus petite.",
-  "err_tamanho": "Le message est trop volumineux."
+  "err_tamanho": "Le message est trop volumineux.",
+  "mic_cancel": "Annuler l'enregistrement",
+  "rec_note": "L'audio est envoyé pour transcription et n'est pas conservé."
 }

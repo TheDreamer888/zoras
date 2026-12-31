@@ -331,7 +331,7 @@
     state.mode = m;
     document.documentElement.setAttribute("data-mode", PERSONAS[m] ? m : "geral"); // a cor da luz
     var pr = personaOf(m);
-    modeBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
+    modeBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === m)); b.tabIndex = b.dataset.mode === m ? 0 : -1; });
     heroTitle.textContent = tr("hello_" + m, pr.hello); heroSub.textContent = tr("sub_" + m, pr.sub);
     input.placeholder = tr("ph_talk", "Fala com a {n}…", { n: pr.name });
     input.setAttribute("aria-label", tr("aria_msgto", "Mensagem para {n}", { n: pr.name }));
@@ -345,7 +345,16 @@
     });
     persist();
   }
-  modeBtns.forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.mode); }); });
+  modeBtns.forEach(function (b, i) {
+    b.addEventListener("click", function () { setMode(b.dataset.mode); });
+    b.addEventListener("keydown", function (e) { // setas, como em qualquer grupo de opções
+      var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) { return; }
+      e.preventDefault();
+      if (document.documentElement.dir === "rtl" && /Left|Right/.test(e.key)) { d = -d; }
+      var n = modeBtns[(i + d + modeBtns.length) % modeBtns.length]; setMode(n.dataset.mode); n.focus();
+    });
+  });
 
   var ERRORS = {
     indisponivel: "O chat ainda não está configurado (faltam chaves de API no servidor).",
@@ -408,8 +417,36 @@
 
   function setMic(state) {
     mic.setAttribute("aria-pressed", String(state === "rec"));
+    // "voz": a onda ocupa a caixa. "ditado": o texto aparece enquanto se fala. "texto": a transcrever
+    form.dataset.voice = state === "rec" ? (sr ? "ditado" : "voz") : state === "busy" ? "texto" : "";
+    if (state !== "rec") { stopWave(); recTime.textContent = ""; }
     mic.disabled = state === "busy";
     mic.setAttribute("aria-label", state === "rec" ? tr("mic_stop", "Parar gravação") : tr("mic_dictate", "Ditar por voz"));
+  }
+  /* Onda da gravação: cada barra segue o volume real do microfone; o som não sai daqui para a desenhar. */
+  var wave = document.getElementById("wave"), recTime = document.getElementById("rec-time");
+  var bars = [], actx = null, raf = 0, levels = [];
+  for (var bi = 0; bi < 48; bi++) { bars.push(wave.appendChild(el("i"))); }
+  function startWave(s) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { return; }
+    try {
+      actx = new AC();
+      var an = actx.createAnalyser(); an.fftSize = 512; actx.createMediaStreamSource(s).connect(an);
+      var buf = new Uint8Array(an.fftSize), last = 0; levels = [];
+      (function draw(now) {
+        raf = requestAnimationFrame(draw);
+        if (now - last < 55) { return; }
+        last = now; an.getByteTimeDomainData(buf);
+        var sum = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+        levels.push(Math.min(1, Math.sqrt(sum / buf.length) * 4.5)); if (levels.length > bars.length) { levels.shift(); }
+        bars.forEach(function (b, n) { b.style.transform = "scaleY(" + (0.06 + 0.94 * (levels[levels.length - bars.length + n] || 0)).toFixed(3) + ")"; });
+      })(0);
+    } catch (e) { actx = null; }
+  }
+  function stopWave() {
+    cancelAnimationFrame(raf); if (actx) { actx.close(); actx = null; }
+    bars.forEach(function (b) { b.style.transform = ""; });
   }
   function note(t) { micNote.hidden = !t; micNote.textContent = t || ""; }
   function releaseStream() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } clearInterval(tick); }
@@ -458,21 +495,20 @@
         transcribe(blob);
       };
       recorder.start();
-      listening = true; t0 = Date.now(); setMic("rec");
+      listening = true; t0 = Date.now(); setMic("rec"); startWave(s);
       tick = setInterval(function () {
         var s2 = Math.floor((Date.now() - t0) / 1000);
-        note(recText(s2));
+        recTime.textContent = recText(s2);
         if (s2 >= MAX_SECONDS) { stopRecording(); }
       }, 500);
-      note(recText(0));
+      recTime.textContent = recText(0);
+      note(tr("rec_note", "O áudio é enviado para transcrição e não fica guardado."));
     }).catch(function (err) {
       setMic("idle");
       note(err && err.name === "NotAllowedError" ? tr("v_denied", "Acesso ao microfone negado. Permite-o nas definições do navegador.") : tr("v_nomic", "Não foi possível aceder ao microfone."));
     });
   }
-  function recText(s) {
-    return tr("v_rec", "A gravar… {t}. Clica de novo para parar. O áudio é enviado para transcrição e não fica guardado.", { t: Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) });
-  }
+  function recText(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
 
   // Alternativa quando o servidor não tem transcrição: ditado do navegador (pior com nomes próprios).
   function startBrowserDictation() {
@@ -489,12 +525,17 @@
       note(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? tr("v_denied", "Acesso ao microfone negado. Permite-o nas definições do navegador.") : tr("v_err", "Não foi possível usar o microfone ({e}).", { e: ev.error }));
       listening = false; setMic("idle");
     };
-    sr.onend = function () { listening = false; setMic("idle"); };
+    sr.onend = function () { listening = false; sr = null; setMic("idle"); note(""); };
     listening = true; setMic("rec");
     note(tr("v_listen", "A ouvir (ditado do navegador, que pode enviar a voz ao fabricante)…"));
     try { sr.start(); } catch (e) { listening = false; setMic("idle"); }
   }
 
+  document.getElementById("mic-cancel").addEventListener("click", function () {
+    if (!listening) { return; }
+    if (sr) { input.value = srBase; input.dispatchEvent(new Event("input")); sr.abort(); } else { cancelled = true; stopRecording(); }
+    input.focus();
+  });
   if (mic && (canRecord || SR)) {
     mic.hidden = false;
     mic.addEventListener("click", function () {
@@ -524,7 +565,7 @@
   function ask(sent) {
     hush();
     var text = sent.text != null ? sent.text : sent.content;
-    setBusy(true); send.textContent = "■"; send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
+    setBusy(true); send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
     var c = ensureConv();
     if (!c.messages.length) { c.title = (text || (sent.files || [])[0] || tr("image", "Imagem")).slice(0, 40); c.mode = state.mode; }
     c.messages.push(sent);
@@ -603,7 +644,7 @@
           input.value = text; restore(sent);
         } else { addBubble("assistant", errText("rede"), true); }
       })
-      .then(function () { setBusy(false); aborter = null; send.textContent = "↑"; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
+      .then(function () { setBusy(false); aborter = null; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
   }
 
   function restore(m) { // resposta parada: os anexos voltam à caixa

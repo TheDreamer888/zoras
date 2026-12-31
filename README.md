@@ -20,7 +20,7 @@ style.css, fonts/               cores, luz por assistente e letra (Hanken Grotes
 i18n.js, i18n/                  idiomas
 functions/api/chat.js           servidor do chat (POST /api/chat)
 functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
-functions/api/transcribe.js     voz para texto (só com OPENAI_API_KEY; sem ela usa o ditado do navegador)
+functions/api/transcribe.js     voz para texto (Whisper do Workers AI ou OpenAI; se falhar, ditado do navegador)
 functions/_lib/                 origem, limites e idiomas
 _headers, _redirects            segurança (CSP) e endereços antigos
 ```

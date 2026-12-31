@@ -1,5 +1,6 @@
 // POST /api/transcribe: voz para texto com a API de transcrição da OpenAI (multipart: audio + terms).
-// Usa OPENAI_API_KEY. Modelo por omissão gpt-transcribe (aceita "keywords" para nomes próprios);
+// Sem OPENAI_API_KEY usa o Whisper do Workers AI (binding "AI"); se falhar, o site passa ao ditado do navegador.
+// Com OPENAI_API_KEY: Modelo por omissão gpt-transcribe (aceita "keywords" para nomes próprios);
 // OPENAI_TRANSCRIBE_MODEL troca-o (os outros modelos recebem os nomes no "prompt"). O áudio não é guardado.
 import { json, originOk, identify, limited, readBody } from "../_lib/guard.js";
 import { LANGS, langOf } from "../_lib/langs.js";
@@ -27,7 +28,7 @@ function cleanTerms(raw) {
 
 export async function onRequestPost({ request, env }) {
   if (!originOk(request)) return json(403, { ok: false, error: "origem" });
-  if (!env.OPENAI_API_KEY) return json(503, { ok: false, error: "indisponivel" });
+  if (!env.OPENAI_API_KEY && !env.AI) return json(503, { ok: false, error: "indisponivel" });
   if (!(request.headers.get("Content-Type") || "").startsWith("multipart/form-data")) return json(415, { ok: false, error: "formato" });
   const id = await identify(request, env);
   if (id.fail) return id.fail;
@@ -45,6 +46,16 @@ export async function onRequestPost({ request, env }) {
   if (!TYPES.test(type)) return json(415, { ok: false, error: "formato" });
 
   const terms = [...BASE_TERMS, ...cleanTerms(form.get("terms"))].slice(0, 40);
+  if (!env.OPENAI_API_KEY) {
+    try {
+      const bytes = new Uint8Array(await audio.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+      const lang = langOf(form.get("lang"));
+      const d = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin), initial_prompt: terms.join(", "), ...(lang ? { language: lang } : {}) });
+      return json(200, { ok: true, text: String(d.text || "").trim().slice(0, 8000) });
+    } catch { return json(503, { ok: false, error: "indisponivel" }); }
+  }
   const model = env.OPENAI_TRANSCRIBE_MODEL || "gpt-transcribe";
   const out = new FormData();
   out.append("file", audio, "voz." + (EXT[type.split(";")[0].split("/")[1].toLowerCase()] || "webm"));

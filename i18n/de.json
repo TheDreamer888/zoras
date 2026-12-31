@@ -92,7 +92,6 @@
   "v_short": "Aufnahme zu kurz.",
   "v_denied": "Mikrofonzugriff verweigert. Erlaube ihn in den Browsereinstellungen.",
   "v_nomic": "Auf das Mikrofon konnte nicht zugegriffen werden.",
-  "v_rec": "Aufnahme läuft… {t}. Klicke erneut, um zu beenden. Das Audio wird zur Transkription gesendet und nicht gespeichert.",
   "v_err": "Das Mikrofon konnte nicht verwendet werden ({e}).",
   "v_listen": "Hört zu (Diktat des Browsers, das deine Stimme möglicherweise an den Browser-Hersteller sendet)…",
   "code": "Code",
@@ -129,5 +128,7 @@
   "err_esgotado": "ZoraS hat das kostenlose Tageslimit erreicht. Ab Mitternacht (UTC) geht es weiter.",
   "err_limite_dia": "Du hast das heutige Nachrichtenlimit erreicht. Komm morgen wieder.",
   "err_imagem": "Dieses Bild konnte ich nicht verwenden. Versuche ein kleineres.",
-  "err_tamanho": "Die Nachricht ist zu groß."
+  "err_tamanho": "Die Nachricht ist zu groß.",
+  "mic_cancel": "Aufnahme abbrechen",
+  "rec_note": "Die Aufnahme wird zur Transkription gesendet und nicht gespeichert."
 }

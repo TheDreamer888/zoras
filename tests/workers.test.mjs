@@ -57,4 +57,14 @@ const long = Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? "assistant" :
 await go({ messages: long }); const kept = calls.find((c) => !c.filter).b.messages.slice(1);
 t("conversa longa: caem as mais antigas e começa no utilizador", kept.length <= 6 && kept[0].role === "user" && kept.at(-1).content.startsWith("20"), kept.length);
 r = await go({ messages: msg }, { RATE: undefined }); t("sem limites configurados -> 503", r.status === 503, r);
+const voice = await import(new URL("../functions/api/transcribe.js", import.meta.url).href);
+async function speak(ai) {
+  const f = new FormData(); f.append("audio", new Blob(["abc"], { type: "audio/webm;codecs=opus" }), "voz"); f.append("lang", "pt"); f.append("terms", '["Sofia"]');
+  const res = await voice.onRequestPost({ env: { AI: ai, RATE: kv() }, request: new Request("https://zorastech.com/api/transcribe", { method: "POST", headers: { Origin: "https://zorastech.com", "CF-Connecting-IP": "3.3.3.3" }, body: f }) });
+  return { status: res.status, body: await res.json() };
+}
+let heard; r = await speak({ run: async (m, b) => { heard = { m, b }; return { text: " Olá Sofia " }; } });
+t("voz: Whisper do Workers AI, com idioma e nomes", r.body.text === "Olá Sofia" && heard.m.includes("whisper") && heard.b.audio === btoa("abc") && heard.b.language === "pt" && heard.b.initial_prompt.includes("Sofia"), r);
+r = await speak({ run: async () => { throw new Error("x"); } });
+t("voz: se falhar, o site passa ao ditado do navegador", r.status === 503 && r.body.error === "indisponivel", r);
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);

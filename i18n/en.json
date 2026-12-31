@@ -92,7 +92,6 @@
   "v_short": "Recording too short.",
   "v_denied": "Microphone access denied. Allow it in the browser settings.",
   "v_nomic": "Could not access the microphone.",
-  "v_rec": "Recording… {t}. Click again to stop. The audio is sent for transcription and is not stored.",
   "v_err": "Could not use the microphone ({e}).",
   "v_listen": "Listening (browser dictation, which may send your voice to the browser vendor)…",
   "code": "code",
@@ -129,5 +128,7 @@
   "err_esgotado": "ZoraS has reached today's free limit. It works again at midnight (UTC).",
   "err_limite_dia": "You have reached today's message limit. Come back tomorrow.",
   "err_imagem": "I couldn't use that image. Try a smaller one.",
-  "err_tamanho": "The message is too large."
+  "err_tamanho": "The message is too large.",
+  "mic_cancel": "Cancel recording",
+  "rec_note": "The audio is sent for transcription and is not stored."
 }

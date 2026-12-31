@@ -59,23 +59,24 @@
       </div>
     </div>
 
+    <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar" data-i18n-aria="modes_l">
+          <button type="button" role="radio" aria-checked="true" data-mode="geral"><i class="orb" aria-hidden="true"></i><span>Zora</span> <span class="role" data-i18n="role_geral">Conversa</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="codigo"><i class="orb" aria-hidden="true"></i><span>Forja</span> <span class="role" data-i18n="role_codigo">Programação</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="mercado"><i class="orb" aria-hidden="true"></i><span>Bússola</span> <span class="role" data-i18n="role_mercado">Mercado</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="opiniao"><i class="orb" aria-hidden="true"></i><span>Atena</span> <span class="role" data-i18n="role_opiniao">Opinião</span></button>
+        </div>
     <form id="chat-form" class="composer" novalidate>
       <label for="msg" class="sr" data-i18n="msg_l">Mensagem</label>
       <div class="chips-row" id="chips" hidden></div>
-      <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint"></textarea>
-      <div class="composer-bar">
-        <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar" data-i18n-aria="modes_l">
-          <button type="button" role="radio" aria-checked="true" data-mode="geral">Zora <span class="role" data-i18n="role_geral">Conversa</span></button>
-          <button type="button" role="radio" aria-checked="false" data-mode="codigo">Forja <span class="role" data-i18n="role_codigo">Programação</span></button>
-          <button type="button" role="radio" aria-checked="false" data-mode="mercado">Bússola <span class="role" data-i18n="role_mercado">Mercado</span></button>
-          <button type="button" role="radio" aria-checked="false" data-mode="opiniao">Atena <span class="role" data-i18n="role_opiniao">Opinião</span></button>
-        </div>
-        <div class="composer-actions">
-          <input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.rs,.cs,.html,.css,.sql,.sh,.yml,.yaml,.xml,.log">
-          <button class="mic" type="button" id="attach" aria-label="Anexar imagem ou ficheiro" data-i18n-aria="attach" title="Anexar imagem ou ficheiro" data-i18n-title="attach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.600 8.600a5.500 5.500 0 0 1-7.800-7.800l8.900-8.900a3.700 3.700 0 0 1 5.200 5.200l-8.900 8.900a1.800 1.800 0 0 1-2.600-2.600l8-8"/></svg></button>
-          <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-          <button class="send" type="submit" id="send" aria-label="Enviar">↑</button>
-        </div>
+      <div class="line">
+        <input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.rs,.cs,.html,.css,.sql,.sh,.yml,.yaml,.xml,.log">
+        <button class="tool" type="button" id="attach" aria-label="Anexar imagem ou ficheiro" data-i18n-aria="attach" title="Anexar imagem ou ficheiro" data-i18n-title="attach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.600 8.600a5.500 5.500 0 0 1-7.800-7.800l8.900-8.900a3.700 3.700 0 0 1 5.200 5.200l-8.900 8.900a1.800 1.800 0 0 1-2.600-2.600l8-8"/></svg></button>
+        <button class="tool" type="button" id="mic-cancel" aria-label="Cancelar gravação" data-i18n-aria="mic_cancel" title="Cancelar gravação" data-i18n-title="mic_cancel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint"></textarea>
+        <div class="wave" id="wave" aria-hidden="true"></div>
+        <span class="rec-time" id="rec-time" aria-hidden="true"></span>
+        <button class="tool" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden><svg class="i-mic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><svg class="i-done" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
+        <button class="send" type="submit" id="send" aria-label="Enviar"><svg class="i-send" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.500"/></svg></button>
       </div>
     </form>
     <p class="form-note" id="mic-note" role="status" hidden></p>

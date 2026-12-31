@@ -92,7 +92,6 @@
   "v_short": "Grabación demasiado corta.",
   "v_denied": "Acceso al micrófono denegado. Permítelo en los ajustes del navegador.",
   "v_nomic": "No se pudo acceder al micrófono.",
-  "v_rec": "Grabando… {t}. Haz clic de nuevo para detener. El audio se envía para su transcripción y no se guarda.",
   "v_err": "No se pudo usar el micrófono ({e}).",
   "v_listen": "Escuchando (dictado del navegador, que puede enviar tu voz al proveedor del navegador)…",
   "code": "código",
@@ -129,5 +128,7 @@
   "err_esgotado": "ZoraS ha alcanzado el límite gratuito de hoy. Vuelve a funcionar a medianoche (UTC).",
   "err_limite_dia": "Has llegado al límite de mensajes de hoy. Vuelve mañana.",
   "err_imagem": "No pude usar esa imagen. Prueba con una más pequeña.",
-  "err_tamanho": "El mensaje es demasiado grande."
+  "err_tamanho": "El mensaje es demasiado grande.",
+  "mic_cancel": "Cancelar grabación",
+  "rec_note": "El audio se envía para transcribirlo y no se guarda."
 }
