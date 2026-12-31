@@ -128,6 +128,8 @@ r = await go({ messages: msg }, { SAFETY_SALT: undefined }); t("sem SAFETY_SALT 
 const { onRequestGet } = await import(new URL("../functions/api/status.js", import.meta.url).href), st = async (env) => { const x = await onRequestGet({ env }); return [await x.clone().json(), await x.text()]; };
 const [on, raw] = await st({ AI, RATE: kv(), SAFETY_SALT: "valor-secreto", OPENAI_API_KEY: "outra-chave" }); t("estado: diz o que está ligado sem mostrar valores", on.ready && on.optional.openai && !on.optional.gemini && !/secreto|outra-chave/.test(raw), raw);
 t("estado: em falta e em pausa", !(await st({ AI }))[0].ready && (await st({}))[0].required.modelos === false && (await st({ AI, RATE: 1, SAFETY_SALT: "s", CHAT_OFF: "1" }))[0].ready === false);
+await go({ messages: [{ role: "user", content: "Vai chover amanhã em Lisboa?" }] }); t("com ferramentas em direto, não diz que não tem acesso", sys().includes("meteorologia") && sys().includes("nunca digas que não tens acesso"));
+await go({ messages: msg }); t("sem elas, admite que não tem informação recente", !sys().includes("ligação em direto") && sys().includes("Não navegas livremente"));
 // ---- Agentes, nomes, imagens ----
 await go({ messages: msg, agent: { name: "Luna<script>", text: "Fala como pirata" }, prefs: { names: { all: "Zé" }, me: "Ana", about: "Estuda Direito" }, auto: true });
 t("agente: nome limpo, papel entre aspas depois das regras", sys().includes('"Lunascript"') && sys().includes('"Fala como pirata"') && sys().indexOf("Regras de segurança") < sys().indexOf("AGENTE criado") && sys().includes('"Ana"') && sys().includes("Estuda Direito"), sys().slice(-900));
