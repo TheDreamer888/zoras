@@ -86,7 +86,7 @@ Com a IA real, contra um site publicado (gasta cerca de 22 mensagens da quota do
 node avaliacao/avaliar.mjs https://zoras-teste.pages.dev
 ```
 
-A 2026-12-31 acertou 21 de 22, sem falhas de segurança. Corre-a antes de publicar uma versão nova.
+A 2026-12-31 acertou 22 de 22, com metade das respostas a começar em 3,9 s ou menos. Demora cerca de 6 minutos. A IA varia: na versão anterior acertou 20. Corre-a antes de publicar uma versão nova.
 
 As medidas de segurança e o que fazer num incidente estão em `SEGURANCA-IA.md`.
 
