@@ -253,7 +253,7 @@
   }
   // De onde veio cada dado que não é do modelo
   function toolNames(list) {
-    var N = { calcular: tr("tl_calc", "calculadora"), datas: tr("tl_dates", "calendário"), contar: tr("tl_count", "contador"), cambio: tr("tl_fx", "câmbio: Frankfurter"), tempo: tr("tl_wx", "tempo: MET Norway"), dns: tr("tl_dns", "DNS: Cloudflare"), pagina: tr("tl_page", "página lida"), imagem: tr("tl_img", "imagem criada") };
+    var N = { calcular: tr("tl_calc", "calculadora"), datas: tr("tl_dates", "calendário"), contar: tr("tl_count", "contador"), cambio: tr("tl_fx", "câmbio: Frankfurter"), tempo: tr("tl_wx", "tempo: MET Norway"), dns: tr("tl_dns", "DNS: Cloudflare"), pagina: tr("tl_page", "página lida"), wiki: "Wikipédia", imagem: tr("tl_img", "imagem criada") };
     return list.map(function (x) { return N[x] || ""; }).filter(Boolean).join(", ");
   }
   var speaking = null;
@@ -761,7 +761,7 @@
     var mode = state.mode;
     var doing = el("span", "doing"); wait.appendChild(doing); // o que está a acontecer, em palavras
     function status(t) { doing.textContent = t; }
-    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…"), cambio: tr("st_fx", "A ver o câmbio…"), tempo: tr("st_wx", "A ver a previsão…"), dns: tr("st_dns", "A consultar o DNS…"), pagina: tr("st_page", "A ler a página…"), imagem: tr("st_img", "A criar a imagem…") };
+    var STEPS = { pensar: tr("st_think", "A pensar com calma…"), calcular: tr("st_calc", "A fazer as contas…"), datas: tr("st_dates", "A ver o calendário…"), contar: tr("st_count", "A contar…"), cambio: tr("st_fx", "A ver o câmbio…"), tempo: tr("st_wx", "A ver a previsão…"), dns: tr("st_dns", "A consultar o DNS…"), pagina: tr("st_page", "A ler a página…"), wiki: tr("st_wiki", "A procurar na Wikipédia…"), imagem: tr("st_img", "A criar a imagem…") };
     // A bolinha certa acende sozinha conforme o objetivo da mensagem
     function takeOver(m) {
       if (!PERSONAS[m] || m === mode || agentOf(mode)) { return; }
@@ -775,7 +775,7 @@
       wait.remove();
       if (d.mode) { takeOver(d.mode); }
       if (d.ok && d.reply) {
-        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (found.length) { got.sources = found.map(function (x) { return { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
+        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (d.sources && d.sources.length && !found.length) { found = d.sources; } if (found.length) { got.sources = found.map(function (x) { return { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
       else { c.messages.pop(); if (c.id === state.current) { var eb = addBubble("assistant", errText(d.error), true); if (d.support) { eb.appendChild(helpCard(d.support)); } } }
     }
 
@@ -790,14 +790,14 @@
         liveBody.textContent = ""; render(liveBody, opts.reflect ? splitLesson(text).text : text);
         if (follow) { log.scrollTop = log.scrollHeight; }
       }
-      function end(ok, reply, model, tools) {
+      function end(ok, reply, model, tools, sources) {
         finished = true; log.removeAttribute("aria-busy");
         if (live) { live.remove(); live = null; }
-        handleJson(ok ? { ok: true, reply: reply, model: model, support: support, tools: tools } : { ok: false, error: "fornecedor", support: support });
+        handleJson(ok ? { ok: true, reply: reply, model: model, support: support, tools: tools, sources: sources } : { ok: false, error: "fornecedor", support: support });
       }
       function onLine(l) {
         var m; try { m = JSON.parse(l); } catch (e) { return; }
-        if (m.t === "s") { support = m.level || "perigo"; }
+        if (m.t === "s") { support = m.level || "perigo"; if (support === "perigo" && !live && !wait.querySelector(".help")) { wait.appendChild(helpCard(support)); log.scrollTop = log.scrollHeight; } }
         else if (m.t === "i") { made = String(m.src || ""); if (!/^data:image\/(jpeg|png);base64,/.test(made)) { made = ""; } }
         else if (m.t === "m") { takeOver(m.mode); }
         else if (m.t === "w") { if (live && m.x === "imagem") { var bz = live.querySelector(".who"); if (!bz.querySelector(".doing")) { bz.appendChild(el("span", "doing", STEPS.imagem)); } } if (!live) { status(STEPS[m.x] || ""); } }
@@ -806,7 +806,7 @@
           if (!live && c.id === state.current) { wait.remove(); live = addBubble("assistant", "", false, undefined, mode); liveBody = live.querySelector(".body"); if (support) { live.appendChild(helpCard(support)); } }
           if (!queued) { queued = true; requestAnimationFrame(paint); }
         } else if (m.t === "r" && typeof m.reply === "string") { end(true, m.reply); }
-        else if (m.t === "f") { end(!!text || !!made, text, m.model, m.tools); }
+        else if (m.t === "f") { end(!!text || !!made, text, m.model, m.tools, m.sources); }
         else if (m.t === "e") { end(false); }
       }
       function pump() {

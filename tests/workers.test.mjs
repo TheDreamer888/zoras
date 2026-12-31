@@ -65,7 +65,7 @@ block = (b) => (b.messages[0].content.includes("PERIGO:") ? "PERIGO GERAL FACIL"
 r = await go({ messages: msg, stream: true }); t("risco: responde com apoio e avisa o site", r.lines[1].t === "s" && r.text === "Olá mundo" && sys().includes("1411") && sys().includes("112"), r);
 r = await go({ messages: msg }); t("risco: também sem streaming, e não conta como abuso", !!r.body.support && r.status === 200, r);
 broken = ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b"]; r = await go({ messages: msg, stream: true }); broken = [];
-t("risco: se a IA falhar, o site mostra as linhas na mesma", !!r.body.support, r);
+t("risco: se a IA falhar, o site mostra as linhas na mesma", r.lines?.[1]?.level === "perigo" && r.end.t === "e", r);
 block = (b) => (b.messages[1].content.startsWith("<resposta>") ? "BLOQUEAR" : "OK");
 r = await go({ messages: msg }); t("resposta perigosa é trocada por uma recusa", r.body.provider === "filtro", r);
 r = await go({ messages: msg, stream: true }); t("idem em streaming", r.end.t === "r", r.end);
@@ -133,6 +133,16 @@ const [on, raw] = await st({ AI, RATE: kv(), SAFETY_SALT: "valor-secreto", OPENA
 t("estado: em falta e em pausa", !(await st({ AI }))[0].ready && (await st({}))[0].required.modelos === false && (await st({ AI, RATE: 1, SAFETY_SALT: "s", CHAT_OFF: "1" }))[0].ready === false);
 await go({ messages: [{ role: "user", content: "Vai chover amanhã em Lisboa?" }] }); t("com ferramentas em direto, não diz que não tem acesso", sys().includes("meteorologia") && sys().includes("nunca digas que não tens acesso"));
 await go({ messages: msg }); t("sem elas, admite que não tem informação recente", !sys().includes("ligação em direto") && sys().includes("Não navegas livremente"));
+{ // perigo: o site recebe o nível antes de o modelo responder
+  let free; const slow = { run: async (m, b) => { if (b.max_tokens <= 12) return { response: b.messages[0].content.includes("PERIGO:") ? "PERIGO GERAL FACIL" : "OK" }; await new Promise((ok) => { free = ok; }); return AI.run(m, b); } };
+  const res = await onRequestPost({ env: { AI: slow, SAFETY_SALT: "s", RATE: kv() }, request: new Request("https://zorastech.com/api/chat", { method: "POST", headers: { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": "5.5.5.5" }, body: JSON.stringify({ messages: msg, stream: true }) }) });
+  const rd = res.body.getReader(), first = new TextDecoder().decode((await rd.read()).value); t("perigo: linhas de ajuda sem esperar pelo modelo", first.includes('"level":"perigo"'), first);
+  while (!free) await new Promise((ok) => setTimeout(ok, 5)); free(); let rest = ""; for (;;) { const { done, value } = await rd.read(); if (done) break; rest += new TextDecoder().decode(value); } t("perigo: a resposta chega a seguir", rest.includes("mundo") && rest.includes('"t":"f"'), rest);
+}
+{ const old = globalThis.fetch; globalThis.fetch = async () => Response.json({ query: { pages: [{ index: 1, title: "Montanha do Pico", fullurl: "https://pt.wikipedia.org/wiki/Pico", extract: "2351 m" }] } });
+  const W = { run: async (m, b) => b.max_tokens <= 12 ? { response: "OK GERAL FACIL" } : { choices: [{ message: b.messages.at(-1).role === "tool" ? { content: b.messages.at(-1).content } : { tool_calls: [{ id: "a", function: { name: "wiki", arguments: '{"termos":"Pico"}' } }] } }] } };
+  r = await go({ messages: [{ role: "user", content: "Qual é a montanha mais alta de Portugal?" }] }, { AI: W }); globalThis.fetch = old;
+  t("factos: consulta a Wikipédia sozinha e mostra a fonte", r.body.reply.includes("[1] Montanha do Pico") && r.body.sources?.[0]?.url === "https://pt.wikipedia.org/wiki/Pico", r); }
 // ---- Agentes, nomes, imagens ----
 await go({ messages: msg, agent: { name: "Luna<script>", text: "Fala como pirata" }, prefs: { names: { all: "Zé" }, me: "Ana", about: "Estuda Direito" }, auto: true });
 t("agente: nome limpo, papel entre aspas depois das regras", sys().includes('"Lunascript"') && sys().includes('"Fala como pirata"') && sys().indexOf("Regras de segurança") < sys().indexOf("AGENTE criado") && sys().includes('"Ana"') && sys().includes("Estuda Direito"), sys().slice(-900));

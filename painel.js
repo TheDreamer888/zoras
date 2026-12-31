@@ -37,7 +37,7 @@
     ["cambio", "Câmbio", "Converte moedas com a taxa de referência do dia.", "Frankfurter, com dados de bancos centrais"],
     ["tempo", "Meteorologia", "Tempo agora e previsão de seis dias.", "MET Norway, o serviço de meteorologia da Noruega"],
     ["dns", "DNS e domínios", "Vê o DNS, o correio e a proteção de um domínio.", "Cloudflare DNS"],
-    ["wiki", "Wikipédia", "Procura fontes quando ligas o botão do livro.", "Wikipédia, a partir do servidor da ZoraS"],
+    ["wiki", "Wikipédia", "Confirma factos e mostra as fontes. O botão do livro obriga a procurar.", "Wikipédia, a partir do servidor da ZoraS"],
     ["pagina", "Ler páginas", "Abre um endereço que escrevas e lê o texto.", "No servidor da ZoraS"],
     ["imagem", "Criar imagens", "Desenha a partir de uma descrição. Até 8 por dia.", "FLUX, na Cloudflare"],
     ["executar", "Executar código", "Corre JavaScript e mostra páginas HTML.", "No teu dispositivo, isolado e sem internet"],
@@ -152,7 +152,7 @@
     var cs = $("ag-colors"); cs.textContent = "";
     Z.colors.forEach(function (c, i) { var l = el("label", "swatch"), r = el("input"); r.type = "radio"; r.name = "ag-color"; r.value = c; r.checked = a.color === c; r.setAttribute("aria-label", tr("ag_color", "Luz {n}", { n: i + 1 })); l.appendChild(r); l.appendChild(orb(c)); cs.appendChild(l); });
     var ts = $("ag-tools"); ts.textContent = "";
-    PLUGINS.forEach(function (p) { if (["wiki", "voz", "ouvir", "executar"].indexOf(p[0]) >= 0) { return; } var l = el("label", "check"), r = el("input"); r.type = "checkbox"; r.value = p[0]; r.checked = a.off.indexOf(p[0]) < 0; l.appendChild(r); l.appendChild(el("span", null, tr("pn_p_" + p[0], p[1]))); ts.appendChild(l); });
+    PLUGINS.forEach(function (p) { if (["voz", "ouvir", "executar"].indexOf(p[0]) >= 0) { return; } var l = el("label", "check"), r = el("input"); r.type = "checkbox"; r.value = p[0]; r.checked = a.off.indexOf(p[0]) < 0; l.appendChild(r); l.appendChild(el("span", null, tr("pn_p_" + p[0], p[1]))); ts.appendChild(l); });
     var sk = $("ag-skill"); sk.textContent = ""; [[ "", tr("ag_noskill", "Nenhuma") ]].concat(allSkills().map(function (s) { return [s.id, s.name]; })).forEach(function (o) { var x = el("option", null, o[1]); x.value = o[0]; sk.appendChild(x); });
     $("ag-name").focus(); $("ag-edit").scrollIntoView({ block: "start" });
   }

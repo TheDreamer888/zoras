@@ -18,7 +18,7 @@ const STYLES = {
   formal: "tom profissional e formal, estrutura clara, sem gírias.",
   casual: "tom descontraído e próximo, frases simples.",
 };
-const LIVE = { cambio: "taxas de câmbio (cambio)", tempo: "meteorologia, com previsão de vários dias (tempo; dá tu as coordenadas do local)", dns: "registos DNS de qualquer domínio (dns)", pagina: "o texto da página que a pessoa indicou (pagina)" };
+const LIVE = { wiki: "Wikipédia, para factos (wiki)", cambio: "taxas de câmbio (cambio)", tempo: "meteorologia, com previsão de vários dias (tempo; dá tu as coordenadas do local)", dns: "registos DNS de qualquer domínio (dns)", pagina: "o texto da página que a pessoa indicou (pagina)" };
 const LENGTHS = { curto: "respostas curtas: o essencial em poucas frases.", longo: "respostas completas e desenvolvidas, com contexto e exemplos." };
 const WARMTH = { proximo: "tom próximo e caloroso.", neutro: "tom neutro e sóbrio." };
 const CHART = "\n\nGRÁFICOS: quando um gráfico ajudar a perceber números que tens mesmo (dados pela pessoa ou calculados), junta no máximo um gráfico, sempre neste formato, com as três plicas e a palavra grafico na primeira linha:\n```grafico\n{\"tipo\":\"colunas\"|\"barras\"|\"linhas\",\"titulo\":\"...\",\"unidade\":\"...\",\"categorias\":[\"...\"],\"series\":[{\"nome\":\"...\",\"valores\":[1,2]}]}\n```\nLinhas para evolução no tempo, barras para partes de um todo ou nomes compridos, colunas para comparar. Se comparas grupos (lojas, anos), cada grupo é uma série. Até 4 séries e 40 categorias. Nunca inventes números para encher um gráfico; se forem exemplos, escreve «exemplo» no título.";
@@ -326,7 +326,7 @@ async function streamReply(available, env, system, messages, uid, mode, images, 
             if (!done) {
               if (!full && !ctx.media.length) out({ t: "e" });
               else if (await flagged(env, full)) out({ t: "r", reply: REFUSAL });
-              else out({ t: "f", provider, model: LABELS[provider], ai: true, tools: [...new Set(used)] });
+              else out({ t: "f", provider, model: LABELS[provider], ai: true, tools: [...new Set(used)], ...(ctx.sources.length ? { sources: ctx.sources.slice(0, 6) } : {}) });
             }
           } catch { out({ t: "e" }); }
           ctrl.close();
@@ -446,7 +446,7 @@ export async function handle(request, env, o = {}) {
   if (agent.text && !risk) system += `\n\nAGENTE criado pela pessoa (texto dela, entre aspas). Assume este papel em toda a conversa, no que não contrariar as regras acima, a segurança nem a honestidade de seres uma IA:\n${JSON.stringify(agent.text)}`;
   const talk = [agent.text, skill.text, ...before, last].join("\n");
   const tools = risk ? [] : toolsFor([skill.text, ...before, last].join("\n"), off).filter((x) => x.function.name !== "imagem" || env.AI);
-  const ctx = { env, uid, media: [], urls: urlsIn([...before0(messages), last].join("\n")) };
+  const ctx = { env, uid, lang: langOf(d.lang), sources: [], media: [], urls: urlsIn([...before0(messages), last].join("\n")) };
   const live = tools.map((x) => x.function.name).filter((n) => LIVE[n]);
   system += "\n\nNão navegas livremente na internet: se a pergunta depender de informação recente que as tuas ferramentas não dão, di-lo.";
   if (live.length) system += ` Mas nesta mensagem tens ligação em direto a: ${live.map((n) => LIVE[n]).join("; ")}. Se a pergunta for sobre isso, chama a ferramenta antes de responder; nunca digas que não tens acesso. O resultado é atual e verdadeiro: responde com ele e copia os valores tal como vêm, sem os trocar pelo que te lembras nem dar exemplos. Se a ferramenta der erro, diz que a consulta falhou.`;
@@ -469,6 +469,19 @@ export async function handle(request, env, o = {}) {
   const fail = (e) => { if (/neurons|daily free allocation|\b4006\b/i.test(String(e?.message || e))) spent = true; };
   const none = () => (spent ? json(503, { ok: false, error: "esgotado", support }) : json(502, { ok: false, error: "fornecedor", support }));
 
+  if (d.stream === true && risk) {
+    // Numa situação difícil o site sabe logo o que mostrar, sem esperar que o modelo comece a responder
+    const enc = new TextEncoder();
+    return new Response(new ReadableStream({ async start(ctrl) {
+      ctrl.enqueue(enc.encode(JSON.stringify({ t: "m", mode }) + "\n" + JSON.stringify({ t: "s", level: risk }) + "\n"));
+      try {
+        const res = await streamReply(available, env, system, messages, uid, mode, images, fail, "", false, [], ctx);
+        if (!res) ctrl.enqueue(enc.encode(JSON.stringify({ t: "e" }) + "\n"));
+        else { const rd = res.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; ctrl.enqueue(value); } }
+      } catch { ctrl.enqueue(enc.encode(JSON.stringify({ t: "e" }) + "\n")); }
+      ctrl.close();
+    } }), { status: 200, headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-AI-Generated": "true" } });
+  }
   if (d.stream === true) {
     const res = await streamReply(available, env, system, messages, uid, mode, images, fail, risk, think, tools, ctx);
     return res || none();
@@ -480,7 +493,7 @@ export async function handle(request, env, o = {}) {
       const reply = await call(provider, env, system, messages, uid, mode, images, think, used, tools, ctx);
       if (!reply && !ctx.media.length) continue;
       if (await flagged(env, reply)) return json(200, { ok: true, reply: REFUSAL, provider: "filtro", mode, ai: true, support });
-      return json(200, { ok: true, reply, provider, model: LABELS[provider], mode, tools: [...new Set(used)], media: ctx.media, ai: true, support });
+      return json(200, { ok: true, reply, provider, model: LABELS[provider], mode, tools: [...new Set(used)], media: ctx.media, ...(ctx.sources.length ? { sources: ctx.sources.slice(0, 6) } : {}), ai: true, support });
     } catch (e) { fail(e); }
   }
   return none();

@@ -225,7 +225,7 @@
   "pn_d_dns": "Shows a domain's DNS, mail and protection.",
   "pn_s_dns": "Cloudflare DNS",
   "pn_p_wiki": "Wikipedia",
-  "pn_d_wiki": "Looks for sources when you turn on the book button.",
+  "pn_d_wiki": "Checks facts and shows sources. The book button makes it always search.",
   "pn_s_wiki": "Wikipedia, from the ZoraS server",
   "pn_p_voz": "Voice",
   "pn_d_voz": "Dictate messages with the microphone.",
