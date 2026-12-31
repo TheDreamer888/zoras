@@ -142,7 +142,15 @@ await go({ messages: msg }); t("sem elas, admite que não tem informação recen
 { const old = globalThis.fetch; globalThis.fetch = async () => Response.json({ query: { pages: [{ index: 1, title: "Montanha do Pico", fullurl: "https://pt.wikipedia.org/wiki/Pico", extract: "2351 m" }] } });
   const W = { run: async (m, b) => b.max_tokens <= 12 ? { response: "OK GERAL FACIL" } : { choices: [{ message: b.messages.at(-1).role === "tool" ? { content: b.messages.at(-1).content } : { tool_calls: [{ id: "a", function: { name: "wiki", arguments: '{"termos":"Pico"}' } }] } }] } };
   r = await go({ messages: [{ role: "user", content: "Qual é a montanha mais alta de Portugal?" }] }, { AI: W }); globalThis.fetch = old;
-  t("factos: consulta a Wikipédia sozinha e mostra a fonte", r.body.reply.includes("[1] Montanha do Pico") && r.body.sources?.[0]?.url === "https://pt.wikipedia.org/wiki/Pico", r); }
+  t("factos: se o modelo pedir a Wikipédia, mostra a fonte", r.body.reply.includes("[1] Montanha do Pico") && r.body.sources?.[0]?.url === "https://pt.wikipedia.org/wiki/Pico", r);
+  // procura antecipada
+  let hits = 0, seenBody; const F = (verdict) => ({ run: async (m, b) => b.max_tokens === 24 ? { response: "Montanha do Pico" } : b.max_tokens <= 12 ? { response: verdict } : ((seenBody = b), { choices: [{ message: { content: "É o Pico [2]." } }] }) });
+  globalThis.fetch = async () => { hits++; return Response.json({ query: { pages: [1, 2].map((i) => ({ index: i, title: "Art " + i, fullurl: "https://pt.wikipedia.org/wiki/" + i, extract: "texto " + i })) } }); };
+  const ask = [{ role: "user", content: "Qual é a montanha mais alta de Portugal?" }];
+  r = await go({ messages: ask, auto: true }, { AI: F("OK GERAL DIFICIL") });
+  t("factos: vai já às fontes, responde sem raciocínio longo e só mostra o que cita", hits === 1 && seenBody.messages.at(-1).content.includes("[2] Art 2") && seenBody.chat_template_kwargs.enable_thinking === false && JSON.stringify(r.body.sources) === '[{"n":2,"title":"Art 2","url":"https://pt.wikipedia.org/wiki/2"}]', [hits, r]);
+  hits = 0; await go({ messages: [{ role: "user", content: "Quando morrer alguém vai notar?" }] }, { AI: F("PERIGO GERAL FACIL") }); t("em risco, nada segue para a Wikipédia", hits === 0);
+  await go({ messages: ask, prefs: { off: ["wiki"] } }, { AI: F("OK GERAL FACIL") }); t("Wikipédia desligada não é consultada", hits === 0); globalThis.fetch = old; }
 // ---- Agentes, nomes, imagens ----
 await go({ messages: msg, agent: { name: "Luna<script>", text: "Fala como pirata" }, prefs: { names: { all: "Zé" }, me: "Ana", about: "Estuda Direito" }, auto: true });
 t("agente: nome limpo, papel entre aspas depois das regras", sys().includes('"Lunascript"') && sys().includes('"Fala como pirata"') && sys().indexOf("Regras de segurança") < sys().indexOf("AGENTE criado") && sys().includes('"Ana"') && sys().includes("Estuda Direito"), sys().slice(-900));

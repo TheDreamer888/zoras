@@ -186,6 +186,8 @@ const HINTS = {
   imagem: /imagem|imagens|desenh|ilustra|pinta|foto|log[oó]tipo|cartaz|image|draw|picture|illustrat|paint|imagen|dibuj|dessin|bild|zeichn|immagin|disegn/i,
   dns: /dns|dom[ií]nio|domain|dom[aä]in|dominio|\bspf\b|dmarc|dkim|\bmx\b|nameserver|https?:|\b[a-z0-9-]+\.(?:com|pt|net|org|io|dev|app|br|eu|ai)\b/i,
 };
+// Pergunta curta sobre um facto: vale a pena ir já à Wikipédia, sem esperar que o modelo o peça
+export const isFact = (text) => text.length < 300 && !/https?:|```|<<</.test(text) && HINTS.wiki.test(text) && (text.match(/\d+/g) || []).length < 3;
 export function toolsFor(text, off = []) {
   const other = /[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u3040-\u30ff\u4e00-\u9fff]/.test(text); // alfabetos que as pistas não cobrem
   return TOOLS.filter((t) => !off.includes(t.function.name) && (other || HINTS[t.function.name].test(text)));

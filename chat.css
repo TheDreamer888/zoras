@@ -54,7 +54,7 @@
 /* ---------- início ---------- */
 .empty { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 0 0 18px; }
 .empty h1 { font-size: clamp(2.5rem, 7.2vw, 4.4rem); font-weight: 200; letter-spacing: -0.035em; line-height: 1.04; }
-.empty .lede { text-wrap: balance; max-width: 44ch; font-size: 1.08rem; color: var(--fg); opacity: 0.86; }
+.empty .lede { text-wrap: balance; max-width: 44ch; font-size: 1.08rem; color: var(--fg); }
 .temp-note { font-size: 0.92rem; color: var(--warn); }
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
 .suggest button { font: 400 0.92rem/1.35 var(--body); text-align: start; padding: 10px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--glass); color: var(--fg); cursor: pointer; }
@@ -187,7 +187,7 @@ body:not([data-busy]) .composer:has(textarea:placeholder-shown):not(:has(.chips-
 @media (forced-colors: active) { .aura { display: none; } }
 
 /* Aviso de IA e linhas de apoio */
-.empty .ai-note { font-size: 0.92rem; color: var(--muted); margin-top: -4px; }
+.empty .ai-note { font-size: 0.92rem; color: var(--fg); margin-top: -4px; }
 .help { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--glass); }
 .help strong { display: block; font-weight: 600; } .help p { margin: 6px 0 12px; }
 .help a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; margin-right: 8px; border-radius: 999px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; }
@@ -215,3 +215,5 @@ body:not([data-busy]) .composer:has(textarea:placeholder-shown):not(:has(.chips-
 .codeblock header .copy { margin-inline-start: 6px; } .codeblock header > span { margin-inline-end: auto; }
 .run { border-top: 1px solid var(--line); } .run iframe { display: block; width: 100%; height: 340px; border: 0; background: #fff; } .run iframe.hid { height: 0; } .run .out { max-height: 260px; overflow: auto; white-space: pre-wrap; } .run .bad { color: var(--warn); }
 .modes [data-twin] .role { display: none !important; }
+/* Âmbar é a luz mais clara: menos força no tema escuro, para o texto por cima se ler */
+:root[data-mode="ambar"]:not([data-theme="light"]), :root[data-mode="opiniao"]:not([data-theme="light"]) { --aura-power: 0.42; }

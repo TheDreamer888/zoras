@@ -353,7 +353,7 @@
     var o = el("ol", "sources"); o.setAttribute("aria-label", tr("sources", "Fontes"));
     list.forEach(function (x) {
       if (!/^https:\/\/[a-z-]+\.wikipedia\.org\//.test(x.url)) { return; }
-      var li = el("li"), a = el("a", null, x.title + " — Wikipédia"); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a); o.appendChild(li);
+      var li = el("li"), a = el("a", null, x.title + " — Wikipédia"); if (x.n) { li.value = x.n; } a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a); o.appendChild(li);
     });
     return o;
   }
@@ -775,7 +775,7 @@
       wait.remove();
       if (d.mode) { takeOver(d.mode); }
       if (d.ok && d.reply) {
-        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (d.sources && d.sources.length && !found.length) { found = d.sources; } if (found.length) { got.sources = found.map(function (x) { return { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
+        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (d.sources && d.sources.length && !found.length) { found = d.sources; } if (found.length) { got.sources = found.map(function (x) { return x.n ? { n: x.n, title: x.title, url: x.url } : { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
       else { c.messages.pop(); if (c.id === state.current) { var eb = addBubble("assistant", errText(d.error), true); if (d.support) { eb.appendChild(helpCard(d.support)); } } }
     }
 
