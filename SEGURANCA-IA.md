@@ -69,7 +69,8 @@ SHA-256: `pdf.min.mjs` 522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d9
 
 - Nenhuma defesa elimina a injeção de instruções.
 - Os filtros usam um modelo que também erra. Num texto longo só veem o início e o fim.
-- A Wikipédia só foi testada com respostas simuladas.
+- O botão das fontes da Wikipédia só foi testado com respostas simuladas.
+- O site completo foi testado com IA real em `zoras-teste.pages.dev` a 2026-12-31. O teste encontrou uma falha que os simuladores escondiam: os Workers recusam `redirect: "error"`.
 - A IA não aprende sozinha: as lições ficam no dispositivo de cada pessoa e o modelo não é treinado.
 - As imagens não passam pelo filtro.
 - Os contadores no KV são aproximados: pedidos ao mesmo tempo podem passar um pouco do limite.
