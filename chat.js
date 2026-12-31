@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   var KEY = "zoras.chat.v1";
+  function setView(chat) { empty.hidden = chat; document.body.setAttribute("data-view", chat ? "chat" : "home"); }
+  function setBusy(on) { busy = on; document.body.toggleAttribute("data-busy", on); }
   var tr = function (k, pt, v) { return window.ZI18N ? window.ZI18N.t(k, pt, v) : pt; };
   var curLang = function () { return window.ZI18N ? window.ZI18N.lang() : "pt"; };
   var SUGGESTIONS = {
@@ -29,7 +31,7 @@
   var busy = false, aborter = null, stopped = false;
 
   var PREFS_KEY = "zoras.chat.prefs";
-  var DEFAULT_PREFS = { theme: "auto", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true };
+  var DEFAULT_PREFS = { theme: "dark", font: "sans", size: "normal", mode: "geral", style: "", instructions: "", enterSends: true, stream: true };
   var ALLOWED = {
     theme: ["auto", "light", "dark"], font: ["serif", "sans"], size: ["normal", "large", "xlarge"],
     mode: ["geral", "codigo", "mercado", "opiniao"], style: ["", "conciso", "explicativo", "formal", "casual"]
@@ -45,9 +47,14 @@
     return p;
   }
   var prefs = loadPrefs();
+  var lightQuery = window.matchMedia("(prefers-color-scheme: light)");
+  lightQuery.addEventListener("change", function () { applyPrefs(); });
   function applyPrefs() {
     var root = document.documentElement;
-    if (prefs.theme === "auto") { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", prefs.theme); }
+    // O tema fica sempre escrito no HTML: "auto" segue o sistema
+    var th = prefs.theme === "auto" ? (lightQuery.matches ? "light" : "dark") : prefs.theme;
+    root.setAttribute("data-theme", th);
+    document.querySelector('meta[name="theme-color"]').content = th === "light" ? "#f1f3fd" : "#0b0f22";
     document.body.dataset.font = prefs.font;
     document.body.dataset.size = prefs.size;
   }
@@ -185,11 +192,11 @@
     speaking = b; b.textContent = tr("read_stop", "Parar leitura"); window.speechSynthesis.speak(u);
   }
   function addBubble(role, text, isError, idx, mode) {
-    empty.hidden = true;
+    setView(true);
     var cv = conv(), m = cv && typeof idx === "number" ? cv.messages[idx] : null, lastOne = !!cv && idx === cv.messages.length - 1;
     var b = el("div", "bubble " + role + (isError ? " error" : ""));
     var who = el("span", "who", role === "user" ? tr("you", "Tu") : personaOf(mode || state.mode).name);
-    if (m && m.model) { who.appendChild(el("span", "model", " · " + m.model)); }
+    if (m && m.model) { who.appendChild(el("span", "model", m.model)); }
     b.appendChild(who);
     var body = el("div", "body");
     if (role === "assistant" && !isError) { render(body, text); }
@@ -231,10 +238,10 @@
   // Pede a mesma resposta a outro modelo e mostra as duas lado a lado.
   function compare(c, m, btn) {
     if (busy) { return; }
-    busy = true; btn.disabled = true; btn.textContent = tr("thinking", "A pensar") + "…";
+    setBusy(true); btn.disabled = true; btn.textContent = tr("thinking", "A pensar") + "…";
     var hist = c.messages.slice(0, c.messages.indexOf(m));
     post({ mode: m.mode || c.mode, alt: true, messages: hist }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "rede" }; }).then(function (d) {
-      busy = false;
+      setBusy(false);
       if (d.ok && d.reply) { m.alt = { content: d.reply, model: d.model || "" }; persist(); if (c.id === state.current) { showCurrent(); } return; }
       btn.disabled = false; btn.textContent = tr("compare", "Comparar com outro modelo");
       if (c.id === state.current) { addBubble("assistant", errText(d.error), true); }
@@ -322,6 +329,7 @@
 
   function setMode(m) {
     state.mode = m;
+    document.documentElement.setAttribute("data-mode", PERSONAS[m] ? m : "geral"); // a cor da luz
     var pr = personaOf(m);
     modeBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
     heroTitle.textContent = tr("hello_" + m, pr.hello); heroSub.textContent = tr("sub_" + m, pr.sub);
@@ -516,7 +524,7 @@
   function ask(sent) {
     hush();
     var text = sent.text != null ? sent.text : sent.content;
-    busy = true; send.textContent = "■"; send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
+    setBusy(true); send.textContent = "■"; send.setAttribute("aria-label", tr("stop", "Parar")); aborter = new AbortController(); stopped = false;
     var c = ensureConv();
     if (!c.messages.length) { c.title = (text || (sent.files || [])[0] || tr("image", "Imagem")).slice(0, 40); c.mode = state.mode; }
     c.messages.push(sent);
@@ -590,12 +598,12 @@
           if (c.id === state.current) { var us = log.querySelectorAll(".bubble.user"); if (us.length) { us[us.length - 1].remove(); } }
           if (!c.messages.length) {
             state.convs.splice(state.convs.indexOf(c), 1);
-            if (state.current === c.id) { state.current = null; empty.hidden = false; }
+            if (state.current === c.id) { state.current = null; setView(false); }
           }
           input.value = text; restore(sent);
         } else { addBubble("assistant", errText("rede"), true); }
       })
-      .then(function () { busy = false; aborter = null; send.textContent = "↑"; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
+      .then(function () { setBusy(false); aborter = null; send.textContent = "↑"; send.setAttribute("aria-label", tr("send", "Enviar")); persist(); renderList(); input.focus(); });
   }
 
   function restore(m) { // resposta parada: os anexos voltam à caixa
@@ -662,7 +670,7 @@
   function showCurrent() {
     log.querySelectorAll(".bubble").forEach(function (b) { b.remove(); });
     var c = conv();
-    empty.hidden = !!(c && c.messages.length);
+    setView(!!(c && c.messages.length));
     if (c) { setMode(c.mode || state.mode); c.messages.forEach(function (m, i) { addBubble(m.role, m.content, false, i, m.mode || c.mode); }); }
   }
   var tempBtn = document.getElementById("temp");

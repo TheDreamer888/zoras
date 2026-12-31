@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt" data-theme="dark" data-mode="geral">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZoraS — Chat de IA grátis, sem conta</title>
 <meta name="description" content="Chat de IA grátis, sem conta e sem anúncios. Conversa, programação, imagens e ficheiros, com o histórico guardado só no teu dispositivo.">
-<meta name="theme-color" content="#1A5C7A">
+<meta name="theme-color" content="#0b0f22">
 <link rel="canonical" href="https://zorastech.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icone-192.png">
@@ -16,16 +16,16 @@
 <meta property="og:url" content="https://zorastech.com/">
 <meta property="og:image" content="https://zorastech.com/img/og-zoras.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/chat.css">
 </head>
-<body class="chat-page">
+<body class="chat-page" data-view="home">
 <a class="skip" href="#msg" data-i18n="skip">Saltar para a mensagem</a>
 <div class="shell">
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 <aside class="side" id="side" aria-label="Conversas" data-i18n-aria="convs">
-  <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c0bbff"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#0b0f22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
   <button type="button" class="side-item" id="new-chat2"><span data-i18n="new">+ Nova conversa</span></button>
   <input type="search" id="find" class="find" placeholder="Procurar conversas" aria-label="Procurar conversas" data-i18n-ph="search" data-i18n-aria="search" autocomplete="off">
   <div class="nav-label" data-i18n="convs">Conversas</div>
@@ -45,7 +45,7 @@
 <main id="main" class="chat-main">
   <header class="chat-top">
     <button type="button" class="icon-btn" id="toggle-side" aria-controls="side" aria-expanded="false" aria-label="Conversas" data-i18n-aria="convs">☰</button>
-    <a class="brand top-brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <a class="brand top-brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c0bbff"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#0b0f22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
     <button type="button" class="copy" id="temp" aria-pressed="false" data-i18n="temp">Conversa temporária</button>
     <button type="button" class="copy" id="export-chat" data-i18n="export">Exportar</button>
   </header>

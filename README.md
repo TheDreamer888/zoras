@@ -16,7 +16,8 @@ Não pesquisa na internet, não gera imagens e não lê PDF.
 
 ```
 index.html, chat.css, chat.js   o chat
-style.css, i18n.js, i18n/       cores e tipografia; idiomas
+style.css, fonts/               cores, luz por assistente e letra (Hanken Grotesk, licença OFL)
+i18n.js, i18n/                  idiomas
 functions/api/chat.js           servidor do chat (POST /api/chat)
 functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
 functions/api/transcribe.js     voz para texto (só com OPENAI_API_KEY; sem ela usa o ditado do navegador)
