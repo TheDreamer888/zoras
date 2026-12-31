@@ -17,6 +17,8 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | Imagens criadas | Filtro próprio que fecha se falhar (nudez, menores, pessoas reais, marcas), 8 por dia, marca IPTC de conteúdo feito por IA nos JPEG. | `functions/_lib/imagem.js` |
 | Executar código | Iframe isolado, sem origem, sem rede; JavaScript num worker com 5 segundos. | `sandbox.html`, `_headers` |
 | Agentes e nomes | Mesmo estatuto das skills: passam pelo filtro e nunca mudam as regras. Em sofrimento ou perigo ficam de lado. | `agent`, `cleanName` |
+| Voz | Só se lê em voz alta o que o servidor assinou depois do filtro. Ninguém consegue pôr a ZoraS a dizer outro texto nem gastar créditos com ele. | `functions/_lib/voz.js`, `speak.js` |
+| Bíblia | Versículos saem de ficheiros, não da memória do modelo. | `functions/_lib/biblia.js` |
 | Skills | Texto da pessoa: passa pelo filtro, vai entre aspas depois das regras e nunca as muda. Limite de 1500 caracteres. | `skill` |
 | Fontes | Só da Wikipédia, a pedido, tratadas como dados. | `cleanSources`, `wiki` |
 | Respostas perigosas | Verificadas no fim e trocadas por uma recusa. Em tempo real, o texto já pode ter sido visto antes da troca. | `flagged` |

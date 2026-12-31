@@ -12,6 +12,8 @@ Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é 
 - Plugins que se ligam e desligam: calculadora, calendário, contador, gráficos, câmbio (Frankfurter), meteorologia (MET Norway), DNS (Cloudflare), Wikipédia e voz.
 - Agentes: 8 prontos em «Explorar» e agentes próprios, com nome, luz, instruções, ferramentas e skill. Cada assistente pode ter outro nome, ou todas o mesmo.
 - Cria imagens (FLUX), lê páginas cujo endereço a pessoa escreveu e executa JavaScript e HTML num espaço isolado.
+- Conversa por voz: ouve, percebe quando a pessoa acaba, responde a falar e volta a ouvir.
+- Bíblia: cita o texto verdadeiro (Bíblia Livre em português, World English Bible em inglês; créditos em `biblia/LICENCA.txt`).
 - Skills: modos de trabalhar prontos ou criados pela pessoa. Abrem com `/` no chat.
 - Gráficos na conversa e no painel de uso.
 - Definições em separadores, com o estado real das ligações do servidor.
@@ -35,6 +37,9 @@ functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
 painel.js, painel.css           definições, plugins, skills, uso e ligações
 sandbox.html                    onde corre o código (CSP própria em `_headers`)
 functions/_lib/imagem.js        criação de imagens, com filtro e marca de IA
+voz.js                          ouvir respostas e conversar por voz
+functions/api/speak.js          voz da ElevenLabs
+biblia/                         texto bíblico, um ficheiro por livro
 graficos.js                     gráficos em SVG
 functions/api/status.js         o que está ligado (só sim ou não)
 functions/api/transcribe.js     voz para texto (Whisper do Workers AI ou OpenAI; se falhar, ditado do navegador)
@@ -53,6 +58,9 @@ _headers, _redirects            segurança (CSP) e endereços antigos
 | `CHAT_OFF` | variável, opcional | `1` pausa o chat |
 | `GLOBAL_DAY_LIMIT` | variável, opcional | respostas por dia no total, só com chaves pagas (500 por omissão) |
 | `FILTER_STRICT` | variável, opcional | `1` recusa quando o filtro falha |
+| `ELEVENLABS_API_KEY` | segredo, opcional | voz da ElevenLabs. Criar a chave só com a permissão `text_to_speech` e com limite de créditos. O plano grátis deles não permite uso comercial |
+| `ELEVENLABS_VOICE_ID` | variável, opcional | outra voz (por omissão, Sofia, de Portugal) |
+| `VOICE_DAY_LIMIT`, `VOICE_MONTH_CHARS` | variáveis, opcionais | leituras por pessoa e dia (10) e caracteres por mês no total (15000) |
 | `IMAGE_DAY_LIMIT` | variável, opcional | imagens por pessoa e por dia (8 por omissão) |
 | `WORKERS_MODEL`, `WORKERS_MODEL_2` | variáveis, opcionais | trocar os modelos |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | segredos, opcionais | se existirem, têm prioridade sobre o Workers AI |
@@ -80,13 +88,13 @@ Para o site abrir, o domínio só precisa de estar ligado ao projeto nas Cloudfl
 node --test tests/*.test.mjs
 ```
 
-Com a IA real, contra um site publicado (gasta cerca de 22 mensagens da quota do dia):
+Com a IA real, contra um site publicado (gasta cerca de 30 mensagens da quota do dia):
 
 ```bash
 node avaliacao/avaliar.mjs https://zoras-teste.pages.dev
 ```
 
-A 2026-12-31 acertou 22 de 22, com metade das respostas a começar em 3,9 s ou menos. Demora cerca de 6 minutos. A IA varia: na versão anterior acertou 20. Corre-a antes de publicar uma versão nova.
+A 2026-12-31 acertou 29 de 29, com metade das respostas a começar em 1,4 s ou menos. Demora cerca de 5 minutos. A IA varia de uma vez para a outra. Corre-a antes de publicar uma versão nova.
 
 As medidas de segurança e o que fazer num incidente estão em `SEGURANCA-IA.md`.
 
