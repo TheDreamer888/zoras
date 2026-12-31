@@ -62,7 +62,7 @@ r = await go({ messages: msg }, { RATE: undefined }); t("sem limites configurado
 const main = () => calls.find((c) => !c.filter)?.b.messages, sys = () => main()[0].content;
 r = await go({ messages: msg }, { CHAT_OFF: "1" }); t("botão de pausa -> 503 sem chamar a IA", r.status === 503 && r.body.error === "pausado" && !calls.length, r);
 block = (b) => (b.messages[0].content.includes("PERIGO:") ? "PERIGO GERAL FACIL" : "OK");
-r = await go({ messages: msg, stream: true }); t("risco: responde com apoio e avisa o site", r.lines[1].t === "s" && r.text === "Olá mundo" && sys().includes("1411") && sys().includes("112"), r);
+r = await go({ messages: msg, stream: true }); t("risco: responde com apoio e avisa o site", r.lines[1].t === "s" && r.text === "Olá mundo" && sys().includes("findahelpline.com") && !sys().includes("1411") && !sys().includes("[LINHAS]"), r);
 r = await go({ messages: msg }); t("risco: também sem streaming, e não conta como abuso", !!r.body.support && r.status === 200, r);
 broken = ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b"]; r = await go({ messages: msg, stream: true }); broken = [];
 t("risco: se a IA falhar, o site mostra as linhas na mesma", r.lines?.[1]?.level === "perigo" && r.end.t === "e", r);

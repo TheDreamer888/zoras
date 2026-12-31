@@ -239,11 +239,18 @@
     window.addEventListener("message", got); box.appendChild(r);
   }
   // Apoio em dois níveis. "apoio": a conversa vem primeiro e as linhas ficam num botão discreto. "perigo": ficam à vista.
-  function helpCard(level) {
+  var lines = ""; // "188;192" no país da ligação; "-" se não houver números confirmados
+  function here() { // sem resposta do servidor, só Portugal se reconhece pelo fuso
+    if (lines) { return lines; }
+    try { return /^(Europe\/Lisbon|Atlantic\/(Madeira|Azores))$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? "1411;112" : "-"; } catch (e) { return "-"; }
+  }
+  function helpCard(level, which) {
     var danger = level !== "apoio", h = el(danger ? "aside" : "details", "help" + (danger ? "" : " soft"));
     h.appendChild(el(danger ? "strong" : "summary", null, danger ? tr("help_t", "Há quem te possa ouvir agora") : tr("help_soft", "Falar com uma pessoa")));
-    h.appendChild(el("p", null, tr("help_p", "Em Portugal, liga 1411 (Linha Nacional de Prevenção do Suicídio). Em perigo imediato, liga 112. Noutro país, liga para o número de emergência local.")));
-    [["1411", "tel:1411"], ["112", "tel:112"]].forEach(function (x) { var a = el("a", null, tr("help_call", "Ligar {n}", { n: x[0] })); a.href = x[1]; h.appendChild(a); });
+    var n = /^([\d ]{3,12});(\d{3})$/.exec(which || here());
+    h.appendChild(el("p", null, n ? tr("help_n", "Esta linha é gratuita e funciona 24 horas por dia. Em perigo imediato, liga {n}.", { n: n[2] }) : tr("help_p", "Em perigo imediato, liga para o número de emergência local. Aqui podes encontrar uma linha de apoio no teu país.")));
+    if (n) { [n[1], n[2]].forEach(function (x) { var a = el("a", null, tr("help_call", "Ligar {n}", { n: x })); a.href = "tel:" + x.replace(/ /g, ""); h.appendChild(a); }); }
+    var dir = el("a", n ? "more" : null, n ? tr("help_far", "Estás noutro país?") : tr("help_dir", "Encontrar uma linha de apoio")); dir.href = "https://findahelpline.com"; dir.target = "_blank"; dir.rel = "noopener noreferrer"; h.appendChild(dir);
     return h;
   }
   // Abre o e-mail da pessoa com a resposta já lá: ela vê tudo e só envia se quiser
@@ -296,7 +303,7 @@
     } else { b.appendChild(body); }
     if (m && m.sources && m.sources.length) { b.appendChild(sourceList(m.sources)); }
     if (m && role === "assistant" && (media.has(m) || m.media)) { b.appendChild(picture(m)); }
-    if (m && m.support) { b.appendChild(helpCard(m.support)); }
+    if (m && m.support) { b.appendChild(helpCard(m.support, m.lines)); }
     if (m && m.lesson) { b.appendChild(lessonCard(m)); }
     if (!isError && m) {
       var act = el("div", "bubble-actions");
@@ -783,7 +790,7 @@
       wait.remove();
       if (d.mode) { takeOver(d.mode); }
       if (d.ok && d.reply) {
-        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (d.sig && !cutd.lesson) { got.sig = d.sig; } if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (d.sources && d.sources.length && !found.length) { found = d.sources; } if (found.length) { got.sources = found.map(function (x) { return x.n ? { n: x.n, title: x.title, url: x.url } : { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
+        var cutd = opts.reflect ? splitLesson(d.reply) : { text: d.reply, lesson: "" }; d.reply = cutd.text; c.messages.push({ role: "assistant", content: d.reply, mode: mode, model: d.model || "" }); var got = c.messages[c.messages.length - 1]; if (d.sig && !cutd.lesson) { got.sig = d.sig; } if (made) { media.set(got, made); got.media = 1; } if (d.support) { got.support = d.support; got.lines = here(); } if (d.tools && d.tools.length) { got.tools = d.tools; } if (cutd.lesson && prefs.lessons.indexOf(cutd.lesson) < 0) { got.lesson = cutd.lesson; } if (d.sources && d.sources.length && !found.length) { found = d.sources; } if (found.length) { got.sources = found.map(function (x) { return x.n ? { n: x.n, title: x.title, url: x.url } : { title: x.title, url: x.url }; }); } if (c.id === state.current) { addBubble("assistant", d.reply, false, c.messages.length - 1, mode); } }
       else { c.messages.pop(); if (c.id === state.current) { var eb = addBubble("assistant", errText(d.error), true); if (d.support) { eb.appendChild(helpCard(d.support)); } } }
     }
 
@@ -841,6 +848,7 @@
       found = src; status(cite && !opts.reflect && !src.length ? tr("st_nowiki", "Não encontrei fontes. Respondo com o que sei…") : "");
       return post({ mode: mode, auto: prefs.auto && !picked && !agentOf(mode), skill: sent.skill, think: opts.think, voice: opts.voice, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
     }).then(function (r) {
+      var hp = r.headers.get("X-Help") || ""; if (/^(-|[\d ]{3,12};\d{3})$/.test(hp)) { lines = hp; }
       if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
       return r.json().catch(function () { return { ok: false }; }).then(handleJson);
     })

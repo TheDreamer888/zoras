@@ -1,0 +1,12 @@
+{
+  "help_t": "Ngay lúc này có người có thể lắng nghe bạn",
+  "help_n": "Đường dây này miễn phí và hoạt động 24 giờ mỗi ngày. Nếu nguy hiểm tức thì, hãy gọi {n}.",
+  "help_p": "Nếu nguy hiểm tức thì, hãy gọi số khẩn cấp tại nơi bạn ở. Tại đây bạn có thể tìm đường dây hỗ trợ ở nước mình.",
+  "help_dir": "Tìm đường dây hỗ trợ",
+  "help_soft": "Nói chuyện với một người",
+  "help_call": "Gọi {n}",
+  "ai_note": "Bạn đang nói chuyện với AI, không phải con người. AI có thể sai: hãy kiểm tra những điều quan trọng.",
+  "priv_link": "Quyền riêng tư và an toàn",
+  "err_esgotado": "ZoraS đã đạt giới hạn miễn phí hôm nay. Sẽ hoạt động lại vào nửa đêm (UTC).",
+  "help_far": "Bạn đang ở nước khác?"
+}

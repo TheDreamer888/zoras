@@ -1,0 +1,12 @@
+{
+  "help_t": "Joku voi kuunnella sinua juuri nyt",
+  "help_n": "Linja on maksuton ja auki ympäri vuorokauden. Välittömässä vaarassa soita {n}.",
+  "help_p": "Välittömässä vaarassa soita paikalliseen hätänumeroon. Täältä löydät auttavan puhelimen omassa maassasi.",
+  "help_dir": "Etsi auttava puhelin",
+  "help_soft": "Puhu ihmiselle",
+  "help_call": "Soita {n}",
+  "ai_note": "Puhut tekoälylle, et ihmiselle. Se voi erehtyä: tarkista tärkeät asiat.",
+  "priv_link": "Yksityisyys ja turvallisuus",
+  "err_esgotado": "ZoraS on saavuttanut tämän päivän ilmaisrajan. Se toimii taas keskiyöllä (UTC).",
+  "help_far": "Oletko toisessa maassa?"
+}

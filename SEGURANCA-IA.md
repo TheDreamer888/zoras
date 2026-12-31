@@ -9,7 +9,7 @@ O que protege o chat, o que não protege e o que fazer quando algo corre mal. At
 | Ordens escondidas em ficheiros | O texto vai entre marcas com código aleatório e é tratado como dados. Caracteres invisíveis são retirados. | `chat.js` (`wrapFile`), `functions/api/chat.js` |
 | Pedidos perigosos | Um filtro classifica o pedido e as duas mensagens anteriores da pessoa: segue, apoio, perigo ou bloquear. 3 bloqueios numa hora suspendem o acesso. | `screen` |
 | Pessoa em sofrimento | Fala sempre a Zora. Primeiro ouve e pergunta o que aconteceu; as linhas de ajuda ficam num botão discreto. | `CARE.apoio`, `helpCard` |
-| Perigo de vida | A IA indica logo 1411 e 112 dentro de uma resposta calorosa, e o site mostra-os mesmo que o modelo falhe. Nunca conta como abuso. | `CARE.perigo`, `helpCard` |
+| Perigo de vida | A IA indica logo a linha e a emergência do país da ligação (`_lib/ajuda.js`: PT, BR, US, CA, GB, IE, ES, FR, DE; nos outros, findahelpline.com) dentro de uma resposta calorosa, e o site mostra-os mesmo que o modelo falhe. Nunca conta como abuso. | `CARE.perigo`, `helpCard` |
 | Tom | Nunca acusar, insultar, ironizar nem dar sermões, mesmo que a pessoa insulte. Os avisos do site seguem a mesma regra. | `SHARED`, `ERRORS` |
 | Correções | A IA refaz o raciocínio e pode discordar. A lição só vale se a pessoa a guardar, passa pelo filtro e nunca é regra. | `REFLECT`, `lessons` |
 | Plugins de rede | Endereços fixos, parâmetros validados, sem redirecionamentos, 6 segundos no máximo. Um plugin desligado não corre, mesmo que o modelo o peça. | `functions/_lib/tools.js` |

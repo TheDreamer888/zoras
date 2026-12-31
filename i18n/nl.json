@@ -1,0 +1,12 @@
+{
+  "help_t": "Er is nu iemand die naar je kan luisteren",
+  "help_n": "Deze lijn is gratis en 24 uur per dag bereikbaar. Bel bij direct gevaar {n}.",
+  "help_p": "Bel bij direct gevaar het lokale alarmnummer. Hier vind je een hulplijn in jouw land.",
+  "help_dir": "Hulplijn zoeken",
+  "help_soft": "Met een mens praten",
+  "help_call": "Bel {n}",
+  "ai_note": "Je praat met een AI, niet met een mens. Die kan fouten maken: controleer wat belangrijk is.",
+  "priv_link": "Privacy en veiligheid",
+  "err_esgotado": "ZoraS heeft de gratis limiet van vandaag bereikt. Om middernacht (UTC) werkt het weer.",
+  "help_far": "In een ander land?"
+}

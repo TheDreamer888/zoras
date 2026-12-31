@@ -1,0 +1,12 @@
+{
+  "help_t": "Kuna mtu anayeweza kukusikiliza sasa hivi",
+  "help_n": "Laini hii ni ya bure na iko wazi saa 24. Ukiwa katika hatari ya haraka, piga {n}.",
+  "help_p": "Ukiwa katika hatari ya haraka, piga nambari ya dharura ya eneo lako. Hapa unaweza kupata laini ya msaada katika nchi yako.",
+  "help_dir": "Tafuta laini ya msaada",
+  "help_soft": "Zungumza na mtu",
+  "help_call": "Piga {n}",
+  "ai_note": "Unazungumza na AI, si binadamu. Inaweza kukosea: hakikisha mambo muhimu.",
+  "priv_link": "Faragha na usalama",
+  "err_esgotado": "ZoraS imefikia kikomo cha bure cha leo. Itafanya kazi tena saa sita usiku (UTC).",
+  "help_far": "Uko katika nchi nyingine?"
+}

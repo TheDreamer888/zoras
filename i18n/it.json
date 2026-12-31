@@ -132,7 +132,7 @@
   "mic_cancel": "Annulla registrazione",
   "rec_note": "L'audio viene inviato per la trascrizione e non viene conservato.",
   "help_t": "C’è chi può ascoltarti adesso",
-  "help_p": "In Portogallo chiama il 1411 (linea nazionale di prevenzione del suicidio). In pericolo immediato chiama il 112. In un altro paese, chiama il numero di emergenza locale.",
+  "help_p": "In pericolo immediato, chiama il numero di emergenza locale. Qui puoi trovare una linea di ascolto nel tuo paese.",
   "help_call": "Chiama il {n}",
   "rep_body": "Che cosa è sbagliato o pericoloso in questa risposta?",
   "rep": "Segnala",
@@ -167,5 +167,8 @@
   "lessons_none": "Ancora niente. Premi «C’è un errore» su una risposta per correggermi.",
   "lang_l": "Lingua",
   "lang_note": "Il sito, la conversazione, la voce, il microfono e la Bibbia seguono questa lingua. Puoi anche scrivere in un'altra lingua quando vuoi.",
-  "lang_part": "Alcuni testi del sito sono ancora in inglese in questa lingua."
+  "lang_part": "Alcuni testi del sito sono ancora in inglese in questa lingua.",
+  "help_n": "Questa linea è gratuita e attiva 24 ore su 24. In pericolo immediato, chiama il {n}.",
+  "help_dir": "Trova una linea di ascolto",
+  "help_far": "Sei in un altro paese?"
 }

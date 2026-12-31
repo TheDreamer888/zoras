@@ -1,0 +1,12 @@
+{
+  "help_t": "Şu anda seni dinleyebilecek biri var",
+  "help_n": "Bu hat ücretsizdir ve günün 24 saati açıktır. Acil tehlikede {n} numarasını ara.",
+  "help_p": "Acil tehlikede yerel acil durum numarasını ara. Buradan ülkendeki bir destek hattını bulabilirsin.",
+  "help_dir": "Destek hattı bul",
+  "help_soft": "Bir insanla konuş",
+  "help_call": "{n} numarasını ara",
+  "ai_note": "Bir insanla değil, yapay zekâyla konuşuyorsun. Yanılabilir: önemli olanları kontrol et.",
+  "priv_link": "Gizlilik ve güvenlik",
+  "err_esgotado": "ZoraS bugünkü ücretsiz sınıra ulaştı. Gece yarısı (UTC) yeniden çalışacak.",
+  "help_far": "Başka bir ülkede misin?"
+}

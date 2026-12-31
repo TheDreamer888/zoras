@@ -19,6 +19,8 @@ export async function add(env, n) {
   await env.RATE.put(key, String(total), { expirationTtl: 180000 });
   return total;
 }
+// Quantas mensagens houve hoje: com o consumo dá o custo médio de cada uma. Só números, nada sobre quem escreveu ou o quê.
+export const message = (env) => (env.DB ? env.DB.prepare("INSERT INTO mensagens (dia, n) VALUES (?1, 1) ON CONFLICT (dia) DO UPDATE SET n = n + 1").bind(today()).first().catch(() => {}) : Promise.resolve());
 export async function spentToday(env) {
   if (env.DB) return Number((await env.DB.prepare("SELECT n FROM gasto WHERE dia = ?1").bind(today()).first())?.n || 0);
   return parseFloat((await env.RATE.get("neurons:" + today())) || "0");

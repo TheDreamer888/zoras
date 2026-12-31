@@ -71,7 +71,7 @@ O Workers AI dá 10 000 «neurons» grátis por dia e por conta. No plano Worker
 - entre 8 000 e 9 000 só responde a quem pareça estar em perigo;
 - acima de 9 000 não chama a IA; a ajuda continua a aparecer se a mensagem tiver sinais diretos de perigo.
 
-Conta exata com uma base de dados D1 ligada como `DB`: `CREATE TABLE gasto (dia TEXT PRIMARY KEY, n REAL NOT NULL)`. Sem ela usa o KV `RATE`, que é aproximado. `NEURONS_DAY` muda o limite. O travão só vê o consumo do ZoraS, não o de outros projetos da mesma conta.
+Conta exata com uma base de dados D1 ligada como `DB`: `CREATE TABLE gasto (dia TEXT PRIMARY KEY, n REAL NOT NULL)`. A tabela `CREATE TABLE mensagens (dia TEXT PRIMARY KEY, n INTEGER NOT NULL)` conta as mensagens do dia, para saber o custo médio de cada uma. Sem a base de dados usa o KV `RATE`, que é aproximado. `NEURONS_DAY` muda o limite. O travão só vê o consumo do ZoraS, não o de outros projetos da mesma conta.
 
 ## Serviços externos
 

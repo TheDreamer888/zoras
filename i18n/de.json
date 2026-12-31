@@ -132,7 +132,7 @@
   "mic_cancel": "Aufnahme abbrechen",
   "rec_note": "Die Aufnahme wird zur Transkription gesendet und nicht gespeichert.",
   "help_t": "Jemand kann dir jetzt zuhören",
-  "help_p": "In Portugal: 1411 (nationale Linie zur Suizidprävention). Bei unmittelbarer Gefahr: 112. In einem anderen Land: die örtliche Notrufnummer.",
+  "help_p": "Bei unmittelbarer Gefahr ruf die örtliche Notrufnummer an. Hier findest du ein Hilfetelefon in deinem Land.",
   "help_call": "{n} anrufen",
   "rep_body": "Was ist an dieser Antwort falsch oder gefährlich?",
   "rep": "Melden",
@@ -167,5 +167,8 @@
   "lessons_none": "Noch nichts. Tippe bei einer Antwort auf „Da ist ein Fehler“, um mich zu korrigieren.",
   "lang_l": "Sprache",
   "lang_note": "Website, Chat, Stimme, Mikrofon und Bibel folgen dieser Sprache. Du kannst jederzeit auch in einer anderen Sprache schreiben.",
-  "lang_part": "Einige Texte der Website sind in dieser Sprache noch auf Englisch."
+  "lang_part": "Einige Texte der Website sind in dieser Sprache noch auf Englisch.",
+  "help_n": "Diese Nummer ist kostenlos und rund um die Uhr erreichbar. Bei unmittelbarer Gefahr ruf die {n} an.",
+  "help_dir": "Hilfetelefon finden",
+  "help_far": "In einem anderen Land?"
 }

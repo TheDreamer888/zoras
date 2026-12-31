@@ -132,7 +132,7 @@
   "mic_cancel": "Cancel recording",
   "rec_note": "The audio is sent for transcription and is not stored.",
   "help_t": "Someone can listen to you right now",
-  "help_p": "In Portugal, call 1411 (national suicide prevention line). In immediate danger, call 112. In another country, call your local emergency number.",
+  "help_p": "In immediate danger, call your local emergency number. Here you can find a support line in your country.",
   "help_call": "Call {n}",
   "rep_body": "What is wrong or unsafe about this answer?",
   "rep": "Report",
@@ -412,5 +412,8 @@
   "pn_l8d": "A natural voice for the answers. Without it, your device's voice reads them.",
   "lang_l": "Language",
   "lang_note": "The site, the chat, the voice, the microphone and the Bible follow this language. You can also write in another language at any time.",
-  "lang_part": "Some texts on the site are still in English in this language."
+  "lang_part": "Some texts on the site are still in English in this language.",
+  "help_n": "This line is free and open 24 hours a day. In immediate danger, call {n}.",
+  "help_dir": "Find a support line",
+  "help_far": "In another country?"
 }

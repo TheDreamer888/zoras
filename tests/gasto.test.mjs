@@ -5,7 +5,7 @@ const { onRequestPost } = await import(new URL("../functions/api/chat.js", impor
 globalThis.fetch = async () => { throw new Error("sem rede"); };
 let fails = 0; const t = (n, c, x) => { console.log((c ? "OK   " : "FAIL ") + n + (c ? "" : " " + JSON.stringify(x))); if (!c) fails++; };
 const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; };
-const d1 = () => { const db = new DatabaseSync(":memory:"); db.exec("CREATE TABLE gasto (dia TEXT PRIMARY KEY, n REAL NOT NULL)"); return { prepare: (q) => ({ bind: (...a) => ({ first: async () => db.prepare(q).get(...a) ?? null }) }) }; };
+const d1 = () => { const db = new DatabaseSync(":memory:"); db.exec("CREATE TABLE gasto (dia TEXT PRIMARY KEY, n REAL NOT NULL); CREATE TABLE mensagens (dia TEXT PRIMARY KEY, n INTEGER NOT NULL)"); db.count = () => db.prepare("SELECT n FROM mensagens").get()?.n || 0; return { count: db.count, prepare: (q) => ({ bind: (...a) => ({ first: async () => db.prepare(q).get(...a) ?? null }) }) }; };
 const G = "@cf/google/gemma-4-26b-a4b-it", body = { messages: [{ role: "user", content: "x".repeat(3000) }], max_tokens: 100 };
 
 for (const [name, mk] of [["D1", () => ({ RATE: kv(), DB: d1() })], ["KV", () => ({ RATE: kv() })]]) {
@@ -29,8 +29,8 @@ t("imagem e áudio têm custo", estimate("flux", { prompt: "x" }) === 60 && Math
 
 const talk = async (spent, text, verdict) => { const env = { RATE: kv(), DB: d1(), SAFETY_SALT: "s" }; await add(env, spent); let n = 0;
   const AI = { run: async (m, b) => { n++; return { choices: [{ message: { content: b.max_tokens <= 12 ? verdict : "Estou aqui." } }], usage: { neurons: 1 } }; } };
-  const r = await onRequestPost({ request: new Request("https://zorastech.com/api/chat", { method: "POST", headers: { Origin: "https://zorastech.com", "Content-Type": "application/json", "CF-Connecting-IP": "1.1.1.1" }, body: JSON.stringify({ messages: [{ role: "user", content: text }] }) }), env: { ...env, AI } }); return { status: r.status, body: await r.json(), n }; };
-let r = await talk(0, "olá", "OK GERAL FACIL"); t("chat normal responde", r.status === 200, r);
+  const r = await onRequestPost({ request: new Request("https://zorastech.com/api/chat", { method: "POST", headers: { Origin: "https://zorastech.com", "Content-Type": "application/json", "CF-Connecting-IP": "1.1.1.1" }, body: JSON.stringify({ messages: [{ role: "user", content: text }] }) }), env: { ...env, AI } }); return { status: r.status, body: await r.json(), n, msgs: env.DB.count() }; };
+let r = await talk(0, "olá", "OK GERAL FACIL"); t("chat normal responde e conta uma mensagem", r.status === 200 && r.msgs === 1, r);
 r = await talk(8100, "olá", "OK GERAL FACIL"); t("aos 8 000 fecha para conversas normais", r.status === 503 && r.body.error === "esgotado" && r.n === 1, r);
 r = await talk(8100, "já não aguento", "PERIGO"); t("entre 8 000 e 9 000 ainda responde a quem está em perigo", r.status === 200 && r.body.support === "perigo", r);
 r = await talk(9000, "quero morrer", "PERIGO"); t("no teto não chama a IA, mas mostra a ajuda", r.status === 503 && r.n === 0 && r.body.support === "perigo", r);
