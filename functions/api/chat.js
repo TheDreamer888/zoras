@@ -473,7 +473,8 @@ export async function handle(request, env, o = {}) {
   const reflect = d.reflect === true && !risk;
   const facts = early && !risk && mode !== "codigo" ? await early.then((t) => (t ? wikipedia(t, langOf(d.lang) || "pt") : [])).catch(() => { report("wikipedia"); return []; }) : [];
   // Com as fontes à frente, um facto não precisa de raciocínio longo. Os recordes precisam: há que comparar e não esquecer regiões
-  const think = !risk && (d.think === true || reflect || ((verdict.hard || RECORD_RE.test(last)) && (!facts.length || RECORD_RE.test(last))));
+  const spoken = d.voice === true;
+  const think = !risk && !spoken && (d.think === true || reflect || ((verdict.hard || RECORD_RE.test(last)) && (!facts.length || RECORD_RE.test(last))));
   // O GPT-OSS não vê imagens
   const available = MODES[mode].order.filter((x) => keys[x] && !(images.length && x === "workers2"));
   if (d.alt === true && available.length > 1) available.push(available.shift()); // segunda opinião: começa noutro modelo
@@ -518,6 +519,7 @@ export async function handle(request, env, o = {}) {
     messages[messages.length - 1] = { role: "user", content: `${last}\n\n<<<FONTES ${id}\n${sources.map((x, i) => `[${i + 1}] ${x.title}\n${x.text}`).join("\n\n")}\n${id} FIM>>>` };
   }
   if (reflect) system += REFLECT;
+  if (spoken) system += "\n\nCONVERSA POR VOZ: a pessoa vai ouvir a resposta, não ler. Responde como numa conversa, em uma a quatro frases curtas. Sem listas, títulos, tabelas, código, símbolos nem abreviaturas; diz os números e as referências como se falam (ex.: Mateus, capítulo treze, versículo três). Se o assunto for longo, dá o essencial e pergunta se quer que continues.";
   if (risk) system += CARE[risk];
 
   // Quota diária grátis do Workers AI esgotada: di-lo, em vez de um erro genérico

@@ -486,7 +486,7 @@
     var wire = p.messages.slice(-30).map(function (m) { return { role: m.role, content: m.content }; });
     return fetch("/api/chat", {
       method: "POST", signal: signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: ag ? ag.base : p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons, off: ag ? prefs.off.concat(ag.off) : prefs.off, length: prefs.length, warmth: prefs.warmth, emojis: prefs.emojis === null ? undefined : prefs.emojis, names: prefs.names, me: prefs.me, about: prefs.about }, skill: p.skill, agent: ag ? { name: ag.name, text: ag.text } : undefined })
+      body: JSON.stringify({ mode: ag ? ag.base : p.mode, lang: curLang(), stream: !!p.stream, alt: !!p.alt, images: p.images || [], messages: wire, auto: !!p.auto, think: !!p.think, voice: p.voice === true, reflect: !!p.reflect, task: p.task, sources: p.sources, prefs: { style: prefs.style, instructions: prefs.instructions, lessons: prefs.lessons, off: ag ? prefs.off.concat(ag.off) : prefs.off, length: prefs.length, warmth: prefs.warmth, emojis: prefs.emojis === null ? undefined : prefs.emojis, names: prefs.names, me: prefs.me, about: prefs.about }, skill: p.skill, agent: ag ? { name: ag.name, text: ag.text } : undefined })
     });
   }
 
@@ -839,7 +839,7 @@
     if (cite && !opts.reflect) { status(tr("st_wiki", "A procurar na Wikipédia…")); first = findSources(c, aborter.signal); }
     first.then(function (src) {
       found = src; status(cite && !opts.reflect && !src.length ? tr("st_nowiki", "Não encontrei fontes. Respondo com o que sei…") : "");
-      return post({ mode: mode, auto: prefs.auto && !picked && !agentOf(mode), skill: sent.skill, think: opts.think, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
+      return post({ mode: mode, auto: prefs.auto && !picked && !agentOf(mode), skill: sent.skill, think: opts.think, voice: opts.voice, reflect: opts.reflect, sources: src, stream: prefs.stream, images: pics, messages: c.messages }, aborter.signal);
     }).then(function (r) {
       if (r.body && (r.headers.get("Content-Type") || "").indexOf("application/x-ndjson") !== -1) { return readLive(r); }
       return r.json().catch(function () { return { ok: false }; }).then(handleJson);
@@ -1017,7 +1017,7 @@
     convs: function () { return state.convs.filter(function (c) { return !c.temp; }); },
     helpCard: helpCard, micError: micError, busy: function () { return busy; }, mode: function () { return state.mode; },
     cancel: function () { if (busy && aborter) { aborter.abort(); } },
-    send: function (t, done) { if (busy) { done(null); return; } ask({ role: "user", content: t.slice(0, 8000) }, { done: done }); },
+    send: function (t, done) { if (busy) { done(null); return; } ask({ role: "user", content: t.slice(0, 8000) }, { done: done, voice: true }); },
     names: function (k) { return personaOf(k).name; }, colors: COLORS,
     refresh: function () { drawAgent(); if (!known(state.mode)) { state.mode = "geral"; } setMode(state.mode); if (!busy) { showCurrent(); } },
     useAgent: function (id) { if (busy) { return; } prefs.agent = id; savePrefs(); newConv(); drawAgent(); picked = true; setMode("ag:" + id); },

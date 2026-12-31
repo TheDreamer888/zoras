@@ -39,5 +39,6 @@ const ask = async (q, e = {}, p = {}) => (await chat({ env: { AI, ASSETS, SAFETY
 let d = await ask("Explica João 3:16"); t("a passagem verdadeira segue com a pergunta", sys.includes("Porque Deus amou") && sys.includes("nunca cites um versículo de memória") && !d.sig, d);
 await ask("O João 3 vezes ligou-me"); t("um João qualquer não é o evangelho", !sys.includes("PASSAGENS")); await ask("Explica João 3:16", {}, { off: ["biblia"] }); t("Bíblia desligada", !sys.includes("PASSAGENS"));
 await ask("O que é a ética para Kant?"); t("filosofia com objeções", sys.includes("objeção mais forte"));
+{ const r2 = await chat({ env: { AI, SAFETY_SALT: "s", RATE: kv() }, request: new Request("https://zorastech.com/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": "4.4.4.4" }, body: JSON.stringify({ voice: true, messages: [{ role: "user", content: "olá" }] }) }) }); await r2.json(); t("por voz: respostas curtas", sys.includes("CONVERSA POR VOZ")); }
 d = await ask("Olá", { ELEVENLABS_API_KEY: "k" }); t("resposta assinada", d.sig === await sign(E, "Resposta."), d);
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);

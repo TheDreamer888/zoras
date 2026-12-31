@@ -39,7 +39,12 @@
     }).catch(fallback);
   }
   // iPhone e Android só deixam tocar som mais tarde se ele tiver sido desbloqueado num toque
-  function unlock() { audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; var p = audio.play(); if (p) { p.catch(function () { /* sem som para desbloquear */ }); } if (synth) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } }
+  function silence() { // 0,1 s de silêncio em WAV; a segurança do site não deixa usar endereços "data:"
+    var n = 800, b = new DataView(new ArrayBuffer(44 + n)), w = function (o, t) { for (var i = 0; i < t.length; i++) { b.setUint8(o + i, t.charCodeAt(i)); } };
+    w(0, "RIFF"); b.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, "data"); b.setUint32(40, n, true); for (var i = 0; i < n; i++) { b.setUint8(44 + i, 128); }
+    return new Blob([b], { type: "audio/wav" });
+  }
+  function unlock() { if (url) { URL.revokeObjectURL(url); } url = URL.createObjectURL(silence()); audio.src = url; var p = audio.play(); if (p) { p.catch(function () { /* sem som para desbloquear */ }); } if (synth) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } }
   window.ZVoice = { say: say, stop: stop, voices: voices };
 
   /* ---------- conversa por voz ---------- */
