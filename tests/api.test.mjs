@@ -16,7 +16,7 @@ const key = /(zs_[A-Za-z0-9_-]+)/.exec(out)[1];
 const [, id, value] = /put --binding=API_KEYS "([0-9a-f]+)" '(.*)'/.exec(out);
 
 const keys = kv(); keys.m.set(id, value);
-const env = { ANTHROPIC_API_KEY: "k", API_KEYS: keys, RATE: kv() };
+const env = { ANTHROPIC_API_KEY: "k", API_KEYS: keys, SAFETY_SALT: "s", RATE: kv() };
 const call = (auth, e = env, body = { messages: [{ role: "user", content: "oi" }] }, extra = {}) =>
   onRequestPost({ request: new Request("https://zorastech.com/api/v1/chat", { method: "POST", headers: { "content-type": "application/json", ...(auth ? { Authorization: auth } : {}), ...extra }, body: JSON.stringify(body) }), env: e })
     .then(async (r) => ({ status: r.status, body: await r.json() }));

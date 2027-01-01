@@ -1,0 +1,12 @@
+{
+  "help_t": "Ada yang bisa mendengarkanmu sekarang",
+  "help_n": "Saluran ini gratis dan buka 24 jam. Jika dalam bahaya langsung, hubungi {n}.",
+  "help_p": "Jika dalam bahaya langsung, hubungi nomor darurat setempat. Di sini kamu bisa menemukan saluran bantuan di negaramu.",
+  "help_dir": "Cari saluran bantuan",
+  "help_soft": "Bicara dengan seseorang",
+  "help_call": "Hubungi {n}",
+  "ai_note": "Kamu sedang berbicara dengan AI, bukan manusia. AI bisa salah: periksa hal yang penting.",
+  "priv_link": "Privasi dan keamanan",
+  "err_esgotado": "ZoraS telah mencapai batas gratis hari ini. Akan berfungsi lagi pada tengah malam (UTC).",
+  "help_far": "Kamu di negara lain?"
+}

@@ -1,150 +1,247 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt" data-theme="dark" data-mode="geral">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZoraS — IA que conversa, programa e pensa contigo | Chat e API</title>
-<meta name="description" content="Chat de IA em qualquer idioma, sem conta e sem anúncios: conversa, programação, mercado e opiniões. O histórico fica só no teu dispositivo.">
-<meta name="theme-color" content="#1A5C7A">
+<title>ZoraS — Chat de IA grátis, sem conta</title>
+<meta name="description" content="Chat de IA grátis, sem conta e sem anúncios. Conversa, programação, imagens e ficheiros, com o histórico guardado só no teu dispositivo.">
+<meta name="theme-color" content="#0b0f22">
 <link rel="canonical" href="https://zorastech.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icone-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ZoraS">
-<meta property="og:locale" content="pt_PT">
-<meta property="og:title" content="ZoraS — A IA que conversa, programa e pensa contigo">
-<meta property="og:description" content="Chat de IA em qualquer idioma, sem conta e sem anúncios.">
+<meta property="og:title" content="ZoraS — Chat de IA grátis, sem conta">
+<meta property="og:description" content="Chat de IA grátis, sem conta e sem anúncios. Conversa, programação, imagens e ficheiros, com o histórico guardado só no teu dispositivo.">
 <meta property="og:url" content="https://zorastech.com/">
-<meta property="og:image" content="https://zorastech.com/img/og-lancamento.png">
+<meta property="og:image" content="https://zorastech.com/img/og-zoras.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ZoraS","url":"https://zorastech.com/","image":"https://zorastech.com/img/og-lancamento.png","applicationCategory":"CommunicationApplication","operatingSystem":"Any","offers":{"@type":"Offer","name":"Grátis","price":"0","priceCurrency":"EUR"}}</script>
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/chat.css">
+<link rel="stylesheet" href="/painel.css">
 </head>
-<body>
-<a class="skip" href="#main" data-pt="Saltar para o conteúdo" data-en="Skip to content">Saltar para o conteúdo</a>
-<header class="site-head">
-  <div class="wrap head-row">
-    <a class="brand" href="#top"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1A5C7A"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
-    <nav class="site-nav" aria-label="Principal">
-      <a href="/#recursos" data-pt="Recursos" data-en="Features">Recursos</a>
-      <a href="/#assistentes" data-pt="Assistentes" data-en="Assistants">Assistentes</a>
-      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
-      <a href="/api.html">API</a>
-      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
-    </nav>
-    <div class="lang">
-      <select id="lang-select" aria-label="Idioma / Language"></select>
-    </div>
-    <a class="btn sm" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a>
+<body class="chat-page" data-view="home">
+<a class="skip" href="#msg" data-i18n="skip">Saltar para a mensagem</a>
+<div class="shell">
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+<aside class="side" id="side" aria-label="Conversas" data-i18n-aria="convs">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c0bbff"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#0b0f22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+  <button type="button" class="side-item" id="new-chat2"><span data-i18n="new">+ Nova conversa</span></button>
+  <input type="search" id="find" class="find" placeholder="Procurar conversas" aria-label="Procurar conversas" data-i18n-ph="search" data-i18n-aria="search" autocomplete="off">
+  <div class="nav-label" data-i18n="convs">Conversas</div>
+  <nav id="convs" aria-label="Histórico" data-i18n-aria="history"></nav>
+  <div class="side-bottom">
+    <details class="privacy-note">
+      <summary data-i18n="priv_t">Os teus dados ficam aqui</summary>
+      <p data-i18n="priv_p">O histórico vive só neste dispositivo. As mensagens são enviadas aos fornecedores de IA apenas para gerar a resposta. A voz é enviada para transcrição e não é guardada.</p>
+      <label for="terms" data-i18n="terms_l">Nomes para o microfone</label>
+      <input id="terms" type="text" maxlength="400" autocomplete="off" placeholder="Ex.: Sofia, Aveiro, Kubernetes" data-i18n-ph="terms_ph">
+      <button type="button" class="copy" id="wipe" data-i18n="wipe">Apagar tudo</button>
+    </details>
+    <button type="button" class="side-item" data-open-tab="explorar" aria-haspopup="dialog" data-i18n="ag_t1">Explorar</button>
+    <button type="button" class="side-item" data-open-tab="agentes" aria-haspopup="dialog" data-i18n="ag_t2">Nomes e agentes</button>
+    <button type="button" class="side-item" data-open-tab="plugins" aria-haspopup="dialog" data-i18n="pn_t3">Plugins</button>
+    <button type="button" class="side-item" data-open-tab="skills" aria-haspopup="dialog" data-i18n="pn_t4">Skills</button>
+    <button type="button" class="side-item" id="open-settings" aria-haspopup="dialog"><span class="plus" aria-hidden="true">⚙</span> <span data-i18n="settings">Definições</span></button>
+    <div class="lang"><select id="lang-select" aria-label="Idioma / Language"></select></div>
   </div>
-</header>
-<p id="lang-note" class="lang-note" role="status" hidden>Automatic translation is unavailable right now — showing English.</p>
+</aside>
+<main id="main" class="chat-main">
+  <header class="chat-top">
+    <button type="button" class="icon-btn" id="toggle-side" aria-controls="side" aria-expanded="false" aria-label="Conversas" data-i18n-aria="convs">☰</button>
+    <a class="brand top-brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c0bbff"/><path d="M7.5 7.5h9l-9 9h9" fill="none" stroke="#0b0f22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ZoraS</a>
+    <button type="button" class="copy" id="temp" aria-pressed="false" data-i18n="temp">Conversa temporária</button>
+    <button type="button" class="copy" id="export-chat" data-i18n="export">Exportar</button>
+  </header>
+  <div class="chat-col">
+    <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversa" data-i18n-aria="convo">
+      <div class="empty" id="empty">
+        <h1>Olá, eu sou a Zora.</h1>
+        <p class="lede">Escolhe um modo e escreve. A conversa fica só neste dispositivo.</p>
+        <p class="ai-note"><span data-i18n="ai_note">Estás a falar com uma IA, não com uma pessoa. Pode errar: confirma o que for importante.</span></p>
+        <p class="temp-note" id="temp-note" data-i18n="temp_on" hidden>Conversa temporária: não fica guardada e desaparece ao saíres.</p>
+        <div class="suggest" id="suggest"></div>
+      </div>
+    </div>
 
-<main id="main"><span id="top"></span>
-
-  <section class="hero">
-    <div class="wrap hero-center">
-      <span class="badge" data-pt="Sem conta · sem anúncios · em qualquer idioma" data-en="No account · no ads · in any language">Sem conta · sem anúncios · em qualquer idioma</span>
-      <h1 data-pt="A IA que conversa, programa e pensa contigo."
-          data-en="The AI that talks, codes and thinks with you.">A IA que conversa, programa e pensa contigo.</h1>
-      <p class="lede"
-         data-pt="Usa os melhores modelos do mercado, responde na tua língua e guarda o histórico só no teu dispositivo."
-         data-en="Uses the best models on the market, answers in your language and keeps your history only on your device.">Usa os melhores modelos do mercado, responde na tua língua e guarda o histórico só no teu dispositivo.</p>
-      <form class="prompt" id="hero-prompt" novalidate>
-        <label for="hero-q" class="sr" data-pt="Pergunta" data-en="Question">Pergunta</label>
-        <textarea id="hero-q" rows="2" maxlength="2000" data-pt-ph="Pergunta-me qualquer coisa…" data-en-ph="Ask me anything…" placeholder="Pergunta-me qualquer coisa…"></textarea>
-        <div class="prompt-bar">
-          <span data-pt="Enter para abrir no chat" data-en="Enter to open in chat">Enter para abrir no chat</span>
-          <button class="prompt-go" type="submit"><span aria-hidden="true">→</span><span class="sr" data-pt="Abrir no chat" data-en="Open in chat">Abrir no chat</span></button>
+    <div class="modes" role="radiogroup" aria-label="Escolhe com quem falar" data-i18n-aria="modes_l">
+          <button type="button" role="radio" aria-checked="true" data-mode="geral"><i class="orb" aria-hidden="true"></i><span>Zora</span> <span class="role" data-i18n="role_geral">Conversa</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="codigo"><i class="orb" aria-hidden="true"></i><span>Forja</span> <span class="role" data-i18n="role_codigo">Programação</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="mercado"><i class="orb" aria-hidden="true"></i><span>Bússola</span> <span class="role" data-i18n="role_mercado">Mercado</span></button>
+          <button type="button" role="radio" aria-checked="false" data-mode="opiniao"><i class="orb" aria-hidden="true"></i><span>Atena</span> <span class="role" data-i18n="role_opiniao">Opinião</span></button>
         </div>
-      </form>
-      <div class="try">
-        <a href="/chat.html?modo=codigo&amp;q=Explica%20como%20funciona%20JWT%20e%20os%20erros%20mais%20comuns" data-pt="Explica JWT e os erros comuns" data-en="Explain JWT and common mistakes">Explica JWT e os erros comuns</a>
-        <a href="/chat.html?modo=mercado&amp;q=Como%20valido%20uma%20ideia%20de%20SaaS%20antes%20de%20a%20construir%3F" data-pt="Como valido uma ideia de SaaS?" data-en="How do I validate a SaaS idea?">Como valido uma ideia de SaaS?</a>
-        <a href="/chat.html?modo=opiniao&amp;q=Vale%20a%20pena%20aprender%20Rust%20em%202026%3F" data-pt="Vale a pena aprender Rust?" data-en="Is Rust worth learning?">Vale a pena aprender Rust?</a>
+    <form id="chat-form" class="composer" novalidate>
+      <label for="msg" class="sr" data-i18n="msg_l">Mensagem</label>
+      <div class="skill-menu" id="skill-menu" role="listbox" aria-label="Skills" hidden></div>
+      <div class="chips-row" id="chips" hidden></div>
+      <span class="file-tag skill-chip" id="skill-chip" hidden></span>
+      <div class="line">
+        <input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.rs,.cs,.html,.css,.sql,.sh,.yml,.yaml,.xml,.log,.pdf">
+        <button class="tool" type="button" id="attach" aria-label="Anexar imagem ou ficheiro" data-i18n-aria="attach" title="Anexar imagem ou ficheiro" data-i18n-title="attach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.600 8.600a5.500 5.500 0 0 1-7.800-7.800l8.900-8.900a3.700 3.700 0 0 1 5.200 5.200l-8.900 8.900a1.800 1.800 0 0 1-2.600-2.600l8-8"/></svg></button>
+        <button class="tool" type="button" id="cite" aria-pressed="false" aria-label="Procurar fontes na Wikipédia" data-i18n-aria="cite" title="Procurar fontes na Wikipédia" data-i18n-title="cite"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></button>
+        <button class="tool" type="button" id="mic-cancel" aria-label="Cancelar gravação" data-i18n-aria="mic_cancel" title="Cancelar gravação" data-i18n-title="mic_cancel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <textarea id="msg" rows="1" maxlength="8000" placeholder="Escreve a tua mensagem…" aria-describedby="kbd-hint" role="combobox" aria-expanded="false" aria-controls="skill-menu" aria-autocomplete="list"></textarea>
+        <div class="wave" id="wave" aria-hidden="true"></div>
+        <span class="rec-time" id="rec-time" aria-hidden="true"></span>
+        <button class="tool" type="button" id="mic" aria-pressed="false" aria-label="Ditar por voz" hidden><svg class="i-mic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><svg class="i-done" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
+        <button class="tool" type="button" id="talk-open" aria-haspopup="dialog" aria-label="Conversar por voz" data-i18n-aria="tk_open" title="Conversar por voz" data-i18n-title="tk_open" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
+        <button class="send" type="submit" id="send" aria-label="Enviar"><svg class="i-send" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.500"/></svg></button>
       </div>
-    </div>
-  </section>
-
-  <section id="recursos" class="alt">
-    <div class="wrap band">
-      <div class="sec-head">
-        <span class="eyebrow" data-pt="Porquê a ZoraS" data-en="Why ZoraS">Porquê a ZoraS</span>
-        <h2 class="sec-title" data-pt="Feita para ser útil, não para prender." data-en="Built to be useful, not sticky.">Feita para ser útil, não para prender.</h2>
-      </div>
-      <div class="grid">
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3Z"/></svg></span><h3 data-pt="Qualquer idioma" data-en="Any language">Qualquer idioma</h3><p data-pt="Interface em 11 idiomas, com escrita da direita para a esquerda. A IA responde na língua em que lhe escreves." data-en="Interface in 11 languages, including right-to-left scripts. The AI replies in the language you write in.">Interface em 11 idiomas, com escrita da direita para a esquerda. A IA responde na língua em que lhe escreves.</p></article>
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span><h3 data-pt="Os melhores modelos" data-en="The best models">Os melhores modelos</h3><p data-pt="Liga a vários fornecedores de IA e escolhe o que melhor responde, com recurso automático se um falhar." data-en="Connects to several AI providers and picks the one that answers best, with automatic fallback if one fails.">Liga a vários fornecedores de IA e escolhe o que melhor responde, com recurso automático se um falhar.</p></article>
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3 data-pt="Privado por defeito" data-en="Private by default">Privado por defeito</h3><p data-pt="Sem conta e sem anúncios. O histórico fica no teu dispositivo e as chaves de API nunca saem do servidor." data-en="No account, no ads. Your history stays on your device and API keys never leave the server.">Sem conta e sem anúncios. O histórico fica no teu dispositivo e as chaves de API nunca saem do servidor.</p></article>
-        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span><h3 data-pt="Especialistas" data-en="Specialists">Especialistas</h3><p data-pt="Conversa, código, mercado e opinião, cada um com o seu modo e as suas regras, para respostas mais certas." data-en="Conversation, code, market and opinion, each with its own mode and rules, for more accurate answers.">Conversa, código, mercado e opinião, cada um com o seu modo e as suas regras, para respostas mais certas.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section id="assistentes">
-    <div class="wrap band">
-      <div class="sec-head">
-        <span class="eyebrow" data-pt="Assistentes" data-en="Assistants">Assistentes</span>
-        <h2 class="sec-title" data-pt="Quatro especialistas, um só chat." data-en="Four specialists, one chat.">Quatro especialistas, um só chat.</h2>
-        <p class="lede" data-pt="Muda de assistente a qualquer momento, sem perder a conversa." data-en="Switch assistant at any time without losing the conversation.">Muda de assistente a qualquer momento, sem perder a conversa.</p>
-      </div>
-      <div class="grid">
-        <article class="card link"><span class="avatar" aria-hidden="true">Z</span><h3>Zora</h3><p data-pt="Conversa geral, clara e honesta." data-en="General conversation, clear and honest.">Conversa geral, clara e honesta.</p><div class="foot"><a href="/chat.html?modo=geral" data-pt="Falar com a Zora →" data-en="Talk to Zora →">Falar com a Zora →</a></div></article>
-        <article class="card link"><span class="avatar" aria-hidden="true">F</span><h3>Forja</h3><p data-pt="Programação: código completo, segurança e testes." data-en="Programming: complete code, security and tests.">Programação: código completo, segurança e testes.</p><div class="foot"><a href="/chat.html?modo=codigo" data-pt="Falar com a Forja →" data-en="Talk to Forja →">Falar com a Forja →</a></div></article>
-        <article class="card link"><span class="avatar" aria-hidden="true">B</span><h3>Bússola</h3><p data-pt="Mercado e estratégia, factos separados de opiniões." data-en="Market and strategy, facts kept apart from opinions.">Mercado e estratégia, factos separados de opiniões.</p><div class="foot"><a href="/chat.html?modo=mercado" data-pt="Falar com a Bússola →" data-en="Talk to Bússola →">Falar com a Bússola →</a></div></article>
-        <article class="card link"><span class="avatar" aria-hidden="true">A</span><h3>Atena</h3><p data-pt="Opiniões fundamentadas, com os dois lados." data-en="Reasoned opinions, with both sides.">Opiniões fundamentadas, com os dois lados.</p><div class="foot"><a href="/chat.html?modo=opiniao" data-pt="Falar com a Atena →" data-en="Talk to Atena →">Falar com a Atena →</a></div></article>
-      </div>
-    </div>
-  </section>
-  <section id="planos" class="alt">
-    <div class="wrap band">
-      <div class="sec-head">
-        <span class="eyebrow" data-pt="Planos" data-en="Plans">Planos</span>
-        <h2 class="sec-title" data-pt="Começa de graça. Cresce quando precisares." data-en="Start free. Grow when you need to.">Começa de graça. Cresce quando precisares.</h2>
-      </div>
-      <div class="plans">
-        <article class="plan"><h3 data-pt="Grátis" data-en="Free">Grátis</h3><div class="price">0 €</div><p class="sub" data-pt="O chat com os quatro assistentes, sem conta. Disponível agora." data-en="The chat with all four assistants, no account. Available now.">O chat com os quatro assistentes, sem conta. Disponível agora.</p><a class="btn" href="/chat.html" data-pt="Abrir o chat" data-en="Open chat">Abrir o chat</a></article>
-        <article class="plan"><h3>Pro</h3><div class="price" data-pt="Em breve" data-en="Coming soon">Em breve</div><p class="sub" data-pt="Mais mensagens por dia e modelos mais potentes. Entra na lista de espera." data-en="More messages per day and more powerful models. Join the waitlist.">Mais mensagens por dia e modelos mais potentes. Entra na lista de espera.</p><a class="btn ghost" href="/contacto.html?s=pro" data-pt="Lista de espera" data-en="Join waitlist">Lista de espera</a></article>
-        <article class="plan feat"><span class="tag" data-pt="Disponível" data-en="Available">Disponível</span><h3>API</h3><div class="price" data-pt="Por chave" data-en="Per key">Por chave</div><p class="sub" data-pt="Os mesmos assistentes por HTTP, com chave e limite de pedidos próprios." data-en="The same assistants over HTTP, with your own key and rate limit.">Os mesmos assistentes por HTTP, com chave e limite de pedidos próprios.</p><a class="btn" href="/api.html" data-pt="Ver a API" data-en="See the API">Ver a API</a></article>
-        <article class="plan"><h3 data-pt="Empresas" data-en="Enterprise">Empresas</h3><div class="price" data-pt="Sob consulta" data-en="Custom">Sob consulta</div><p class="sub" data-pt="Assistentes à medida, limites dedicados e contrato com fatura." data-en="Custom assistants, dedicated limits and a contract with invoicing.">Assistentes à medida, limites dedicados e contrato com fatura.</p><a class="btn ghost" href="/empresas.html" data-pt="Saber mais" data-en="Learn more">Saber mais</a></article>
-      </div>
-      <p class="note"><a href="/precos.html" data-pt="Comparar todos os planos →" data-en="Compare all plans →">Comparar todos os planos →</a></p>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap band split">
-      <div>
-        <span class="eyebrow" data-pt="Para programadores" data-en="For developers">Para programadores</span>
-        <h2 class="sec-title" data-pt="Um endpoint. Os melhores modelos." data-en="One endpoint. The best models.">Um endpoint. Os melhores modelos.</h2>
-        <p class="lede" data-pt="Chama os assistentes da ZoraS a partir do teu servidor. Respostas completas ou em streaming, com recurso automático entre fornecedores." data-en="Call ZoraS assistants from your server. Full or streamed replies, with automatic fallback between providers.">Chama os assistentes da ZoraS a partir do teu servidor. Respostas completas ou em streaming, com recurso automático entre fornecedores.</p>
-        <p class="hero-actions"><a class="btn" href="/api.html" data-pt="Ler a documentação" data-en="Read the docs">Ler a documentação</a></p>
-      </div>
-      <pre class="code" aria-label="Exemplo"><code>curl https://zorastech.com/api/v1/chat \
-  -H "Authorization: Bearer $ZORAS_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"mode":"codigo","messages":[
-    {"role":"user","content":"Revê este JWT"}]}'</code></pre>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="wrap foot-row">
-    <span>© ZoraS · <span data-pt="Lisboa, Portugal" data-en="Lisbon, Portugal">Lisboa, Portugal</span></span>
-    <nav class="foot-links" aria-label="Rodapé">
-      <a href="/chat.html" data-pt="Chat" data-en="Chat">Chat</a>
-      <a href="/precos.html" data-pt="Preços" data-en="Pricing">Preços</a>
-      <a href="/api.html">API</a>
-      <a href="/empresas.html" data-pt="Empresas" data-en="Enterprise">Empresas</a>
-      <a href="/contacto.html" data-pt="Contacto" data-en="Contact">Contacto</a>
-    </nav>
+    </form>
+    <p class="form-note" id="mic-note" role="status" hidden></p>
+    <p class="sr" id="kbd-hint" data-i18n="kbd">Enter envia. Shift+Enter muda de linha.</p>
+    <p class="form-note fine"><span data-i18n="fine1">As assistentes são IA da ZoraS sobre modelos de terceiros e podem errar. Não partilhes palavras-passe nem chaves.</span> <a id="report" href="mailto:c792389@gmail.com?subject=Chat%20ZoraS%3A%20reportar%20problema" data-i18n="report">Reportar um problema</a> <a href="/privacidade.html" data-i18n="priv_link">Privacidade e segurança</a></p>
   </div>
-</footer>
+</main>
+</div>
+<dialog id="talk" aria-labelledby="talk-name">
+  <h2 id="talk-name"></h2>
+  <button type="button" id="talk-orb"><i aria-hidden="true"></i></button>
+  <p id="talk-state" role="status"></p>
+  <p id="talk-heard" class="talk-heard" aria-live="polite"></p>
+  <div id="talk-help"></div>
+  <button type="button" class="copy" id="talk-close" data-i18n="tk_close">Terminar</button>
+  <p class="form-note"><span data-i18n="tk_ai">Estás a falar com uma IA. O áudio é transcrito e não fica guardado.</span> <span id="talk-src"></span></p>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="settings-form" id="settings-form">
+    <header class="settings-head">
+      <h2 id="settings-title" data-i18n="settings">Definições</h2>
+      <button type="submit" class="copy" id="settings-close" aria-label="Fechar definições" data-i18n-aria="set_close_aria" data-i18n="set_close">Fechar</button>
+    </header>
+    <div class="tabs" role="tablist" aria-orientation="vertical" aria-labelledby="settings-title">
+      <button type="button" role="tab" id="tb-explorar" data-tab="explorar" aria-controls="tab-explorar" aria-selected="false" data-i18n="ag_t1">Explorar</button>
+      <button type="button" role="tab" id="tb-agentes" data-tab="agentes" aria-controls="tab-agentes" aria-selected="false" data-i18n="ag_t2">Nomes e agentes</button>
+      <button type="button" role="tab" id="tb-aparencia" data-tab="aparencia" aria-controls="tab-aparencia" aria-selected="true" data-i18n="lg_look">Aparência</button>
+      <button type="button" role="tab" id="tb-conversa" data-tab="conversa" aria-controls="tab-conversa" aria-selected="false" data-i18n="pn_t2">Conversa</button>
+      <button type="button" role="tab" id="tb-plugins" data-tab="plugins" aria-controls="tab-plugins" aria-selected="false" data-i18n="pn_t3">Plugins</button>
+      <button type="button" role="tab" id="tb-skills" data-tab="skills" aria-controls="tab-skills" aria-selected="false" data-i18n="pn_t4">Skills</button>
+      <button type="button" role="tab" id="tb-uso" data-tab="uso" aria-controls="tab-uso" aria-selected="false" data-i18n="pn_t5">Uso</button>
+      <button type="button" role="tab" id="tb-dados" data-tab="dados" aria-controls="tab-dados" aria-selected="false" data-i18n="pn_t6">Memória e dados</button>
+      <button type="button" role="tab" id="tb-ligacoes" data-tab="ligacoes" aria-controls="tab-ligacoes" aria-selected="false" data-i18n="pn_t7">Ligações e DNS</button>
+    </div>
+    <div class="panes">
+    <section role="tabpanel" id="tab-explorar" aria-labelledby="tb-explorar" hidden>
+      <h3 data-i18n="ag_t1">Explorar</h3>
+      <p class="lead" data-i18n="ag_l1">Agentes prontos a conversar. Podes usar um como está ou mudar o nome, a luz e o que faz.</p>
+      <ul class="tiles" id="ready"></ul>
+    </section>
+    <section role="tabpanel" id="tab-agentes" aria-labelledby="tb-agentes" hidden>
+      <h3 data-i18n="ag_t2">Nomes e agentes</h3>
+      <h4 data-i18n="ag_h1">Que nome queres dar às assistentes?</h4>
+      <p class="form-note" data-i18n="ag_h1n">Deixa em branco para manter o nome original.</p>
+      <div class="names" id="names"></div>
+      <h4 data-i18n="ag_h2">Os teus agentes</h4>
+      <p class="form-note" data-i18n="ag_h2n">O que estiver a uso aparece como quinta bolinha no chat.</p>
+      <ul class="tiles" id="agents"></ul>
+      <div class="settings-actions"><button type="button" class="copy" id="ag-new" data-i18n="ag_new">Criar um agente</button></div>
+      <div class="ag-edit" id="ag-edit" hidden>
+        <h4 id="ag-title"></h4>
+        <label for="ag-name" data-i18n="pn_name">Nome</label><input type="text" id="ag-name" maxlength="30" autocomplete="off">
+        <label for="ag-about" data-i18n="ag_f1">Numa frase, para que serve</label><input type="text" id="ag-about" maxlength="120" autocomplete="off">
+        <label for="ag-text" data-i18n="ag_f2">O que deve fazer e como deve falar</label><textarea id="ag-text" rows="6" maxlength="2000"></textarea>
+        <span class="lab" data-i18n="ag_f3">Luz</span><div class="swatches" id="ag-colors" role="radiogroup" aria-label="Luz" data-i18n-aria="ag_f3"></div>
+        <label for="ag-base" data-i18n="ag_f4">Especialidade</label>
+        <select id="ag-base"><option value="geral" data-i18n="role_geral">Conversa</option><option value="codigo" data-i18n="role_codigo">Programação</option><option value="mercado" data-i18n="role_mercado">Mercado</option><option value="opiniao" data-i18n="role_opiniao">Opinião</option></select>
+        <span class="lab" data-i18n="ag_f5">Ferramentas que pode usar</span><div class="tool-list" id="ag-tools"></div>
+        <label for="ag-skill" data-i18n="ag_f6">Juntar uma skill às instruções</label><select id="ag-skill"></select>
+        <label for="ag-start" data-i18n="ag_f7">Sugestões para começar, uma por linha (até 3)</label><textarea id="ag-start" rows="3" maxlength="370"></textarea>
+        <div class="settings-actions"><button type="button" class="copy primary" id="ag-save" data-i18n="ag_save">Guardar agente</button><button type="button" class="copy" id="ag-cancel" data-i18n="ag_cancel">Cancelar</button></div>
+      </div>
+      <p class="form-note" id="ag-msg" role="status"></p>
+    </section>
+    <section role="tabpanel" id="tab-aparencia" aria-labelledby="tb-aparencia">
+      <h3 data-i18n="lg_look">Aparência</h3>
+      <label for="pref-lang" data-i18n="lang_l">Idioma</label>
+      <select id="pref-lang" class="lang-pick"></select>
+      <p class="form-note" data-i18n="lang_note">O site, a conversa, a voz, o microfone e a Bíblia seguem este idioma. Também podes escrever noutro idioma a qualquer momento.</p>
+      <p class="form-note" id="lang-part" data-i18n="lang_part" hidden>Alguns textos do site ainda estão em inglês neste idioma.</p>
+      <label for="pref-theme" data-i18n="theme">Tema</label>
+      <select id="pref-theme"><option value="auto" data-i18n="th_auto">Automático</option><option value="light" data-i18n="th_light">Claro</option><option value="dark" data-i18n="th_dark">Escuro</option></select>
+      <label for="pref-font" data-i18n="font">Letra das respostas</label>
+      <select id="pref-font"><option value="serif" data-i18n="f_serif">Com serifa (leitura)</option><option value="sans" data-i18n="f_sans">Sem serifa</option></select>
+      <label for="pref-size" data-i18n="size">Tamanho do texto</label>
+      <select id="pref-size"><option value="normal" data-i18n="s_normal">Normal</option><option value="large" data-i18n="s_large">Grande</option><option value="xlarge" data-i18n="s_xl">Muito grande</option></select>
+    
+    </section>
+    <section role="tabpanel" id="tab-conversa" aria-labelledby="tb-conversa" hidden>
+      <h3 data-i18n="pn_t2">Conversa</h3>
+      <label for="pn-me" data-i18n="ag_me">Como queres que te trate?</label><input type="text" id="pn-me" maxlength="30" autocomplete="off">
+      <label for="pn-about" data-i18n="ag_ab">O que deve saber sobre ti</label><textarea id="pn-about" maxlength="500" rows="3" placeholder="Ex.: Sou estudante e programo no telemóvel." data-i18n-ph="ag_abph"></textarea>
+      <div class="group" role="radiogroup" aria-labelledby="l-style"><h4 id="l-style" data-i18n="style">Estilo de resposta</h4><div class="choices" id="pn-style"></div></div>
+      <div class="group" role="radiogroup" aria-labelledby="l-length"><h4 id="l-length" data-i18n="pn_len">Tamanho das respostas</h4><div class="choices small" id="pn-length"></div></div>
+      <div class="group" role="radiogroup" aria-labelledby="l-warmth"><h4 id="l-warmth" data-i18n="pn_tone">Tom</h4><div class="choices small" id="pn-warmth"></div></div>
+      <div class="row"><span data-i18n="pn_emojis">Emojis nas respostas</span><span id="pn-emojis"></span></div>
+      <label for="pn-voice" data-i18n="tk_voice">Voz que lê as respostas</label><select id="pn-voice"></select>
+      <label for="pn-rate" data-i18n="tk_rate">Velocidade da voz</label><select id="pn-rate"><option value="0.8" data-i18n="tk_r1">Mais lenta</option><option value="1" data-i18n="tk_r2">Normal</option><option value="1.2" data-i18n="tk_r3">Mais rápida</option></select>
+
+      <label for="pref-mode" data-i18n="mode_def">Assistente por defeito</label>
+      <select id="pref-mode"><option value="geral" data-i18n="role_geral" data-i18n-pre="Zora · ">Zora · Conversa</option><option value="codigo" data-i18n="role_codigo" data-i18n-pre="Forja · ">Forja · Programação</option><option value="mercado" data-i18n="role_mercado" data-i18n-pre="Bússola · ">Bússola · Mercado</option><option value="opiniao" data-i18n="role_opiniao" data-i18n-pre="Atena · ">Atena · Opinião</option></select>
+      <label class="check"><input type="checkbox" id="pref-auto"> <span data-i18n="chk_auto">Escolher a assistente certa conforme a conversa</span></label>
+      <label for="pref-instr" data-i18n="instr">Instruções personalizadas</label>
+      <textarea id="pref-instr" maxlength="600" rows="4" placeholder="Ex.: Trata-me por tu. Dá exemplos em Python. Resume no fim." data-i18n-ph="instr_ph"></textarea>
+      <p class="form-note" data-i18n="instr_note">Seguidas por todas as assistentes, até 600 caracteres. Nunca anulam as regras de segurança, e não coloques aqui palavras-passe nem chaves.</p>
+      <label class="check"><input type="checkbox" id="pref-enter"> <span data-i18n="chk_enter">Enter envia (desligado: Ctrl+Enter envia e Enter muda de linha)</span></label>
+      <label class="check"><input type="checkbox" id="pref-stream"> <span data-i18n="chk_stream">Respostas em tempo real</span></label>
+    
+    </section>
+    <section role="tabpanel" id="tab-plugins" aria-labelledby="tb-plugins" hidden>
+      <h3 data-i18n="pn_t3">Plugins</h3>
+      <p class="lead" data-i18n="pn_pl">O que a IA pode usar além do que já sabe. Desliga o que não quiseres: deixa mesmo de ser usado.</p>
+      <ul class="cards" id="plugins"></ul>
+    </section>
+    <section role="tabpanel" id="tab-skills" aria-labelledby="tb-skills" hidden>
+      <h3 data-i18n="pn_t4">Skills</h3>
+      <p class="lead" data-i18n="pn_sk">Modos de trabalhar que escolhes para uma tarefa. No chat, escreve / para abrir a lista.</p>
+      <ul class="cards two" id="skills"></ul>
+      <details class="new" id="skill-new"><summary data-i18n="pn_new">Criar uma skill</summary>
+        <label for="skill-name" data-i18n="pn_name">Nome</label>
+        <input type="text" id="skill-name" maxlength="60" autocomplete="off">
+        <label for="skill-text" data-i18n="pn_inst">Instruções</label>
+        <textarea id="skill-text" maxlength="1500" rows="5" placeholder="Ex.: Revê o meu texto. Corrige os erros, mantém o meu estilo e explica as três correções mais importantes." data-i18n-ph="pn_instph"></textarea>
+        <div class="settings-actions"><button type="button" class="copy" id="skill-save" data-i18n="pn_save">Guardar skill</button> <span class="form-note" id="skill-msg" role="status"></span></div>
+      </details>
+    </section>
+    <section role="tabpanel" id="tab-uso" aria-labelledby="tb-uso" hidden>
+      <h3 data-i18n="pn_t5">Uso</h3>
+      <p class="lead" data-i18n="pn_us">Contado a partir do histórico deste dispositivo. Nada disto é enviado.</p>
+      <div id="usage"></div>
+    </section>
+    <section role="tabpanel" id="tab-dados" aria-labelledby="tb-dados" hidden>
+      <h3 data-i18n="pn_t6">Memória e dados</h3>
+      <h4 data-i18n="lg_lessons">O que me ensinaste</h4>
+      <ul id="lessons" class="lessons"></ul>
+    
+      <h4 data-i18n="lg_data">Os teus dados</h4>
+      <p class="form-note" data-i18n="data_note">O histórico e estas definições ficam só neste dispositivo.</p>
+      <div class="settings-actions">
+        <button type="button" class="copy" id="export-all" data-i18n="export_all">Descarregar tudo (JSON)</button>
+        <button type="button" class="copy" id="reset-prefs" data-i18n="reset">Repor definições</button>
+      </div>
+    
+    </section>
+    <section role="tabpanel" id="tab-ligacoes" aria-labelledby="tb-ligacoes" hidden>
+      <h3 data-i18n="pn_t7">Ligações e DNS</h3>
+      <p class="lead" data-i18n="pn_li">O que está mesmo ligado neste servidor.</p>
+      <p id="link-sum" role="status"></p>
+      <h4 data-i18n="pn_req">Obrigatório para a IA funcionar</h4>
+      <ul class="cards" id="link-req"></ul>
+      <h4 data-i18n="pn_opts">Opcional</h4>
+      <ul class="cards" id="link-opt"></ul>
+      <h4 data-i18n="pn_dns">Verificar o DNS de um domínio</h4>
+      <div class="dns"><input type="text" id="dns-name" placeholder="exemplo.pt" aria-label="Domínio" data-i18n-aria="pn_dom" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="253"><button type="button" class="copy" id="dns-go" data-i18n="pn_go">Verificar</button></div>
+      <p class="form-note" data-i18n="pn_dnsn">Consulta só dados públicos e não muda nada.</p>
+    </section>
+    </div>
+  </form>
+</dialog>
 <script src="/i18n.js" defer></script>
-<script src="/app.js" defer></script>
+<script src="/graficos.js" defer></script>
+<script src="/chat.js" defer></script>
+<script src="/voz.js" defer></script>
+<script src="/painel.js" defer></script>
 </body>
 </html>
+

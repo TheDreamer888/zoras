@@ -1,0 +1,22 @@
+Textos bíblicos usados pela ZoraS
+
+pt/  Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles.
+     https://sites.google.com/site/biblialivre/
+     Licença Creative Commons Atribuição 3.0 Brasil: https://creativecommons.org/licenses/by/3.0/br/
+     Alterações: convertida de USFX para JSON, sem notas nem títulos de secção. O texto dos versículos não foi mudado.
+
+en/  World English Bible, domínio público. https://worldenglish.bible/
+     Aqui só estão os 66 livros comuns às duas traduções.
+
+Domínio público, segundo a coleção de origem:
+es/  Reina-Valera 1909          de/  Lutero 1912                 it/  Riveduta (Luzzi) 1924
+nl/  Statenvertaling            ro/  Cornilescu corrigida        pl/  Bíblia de Gdańsk
+cs/  Bíblia de Kralice          hu/  Károli                      sv/  Bíblia sueca de 1917
+da/  Bíblia dinamarquesa (AT 1931, NT 1907)                      no/  Bíblia norueguesa 1906/1930
+fi/  Bíblia finlandesa 1933/38  ru/  Sinodal                     vi/  Cadman 1934
+fil/ Ang Dating Biblia          zh/  União Chinesa (simplificado) ja/  Kougo
+ko/  Coreana Revista (a Sociedade Bíblica Coreana regista o fim dos direitos em 31 de dezembro de 2011)
+     Alterações em todas: convertidas para JSON, sem notas nem marcas técnicas; corrigidos caracteres estragados do ficheiro
+     (apóstrofos em italiano, ő e ű em húngaro). A numeração é a de cada tradução.
+
+Origem dos ficheiros: https://github.com/seven1m/open-bibles

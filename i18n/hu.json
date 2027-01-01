@@ -1,0 +1,12 @@
+{
+  "help_t": "Van, aki most meghallgat",
+  "help_n": "Ez a vonal ingyenes, és a nap 24 órájában hívható. Közvetlen veszélyben hívd a {n} számot.",
+  "help_p": "Közvetlen veszélyben hívd a helyi segélyhívó számot. Itt találsz segélyvonalat az országodban.",
+  "help_dir": "Segélyvonal keresése",
+  "help_soft": "Beszélgetés egy emberrel",
+  "help_call": "{n} hívása",
+  "ai_note": "Mesterséges intelligenciával beszélsz, nem emberrel. Tévedhet: ellenőrizd, ami fontos.",
+  "priv_link": "Adatvédelem és biztonság",
+  "err_esgotado": "A ZoraS elérte a mai ingyenes keretet. Éjfélkor (UTC) újra működik.",
+  "help_far": "Másik országban vagy?"
+}

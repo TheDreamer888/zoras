@@ -1,0 +1,12 @@
+{
+  "help_t": "Hi ha qui et pot escoltar ara mateix",
+  "help_n": "Aquesta línia és gratuïta i atén les 24 hores. En perill immediat, truca al {n}.",
+  "help_p": "En perill immediat, truca al número d’emergències local. Aquí pots trobar una línia d’ajuda al teu país.",
+  "help_dir": "Buscar una línia d’ajuda",
+  "help_soft": "Parlar amb una persona",
+  "help_call": "Truca al {n}",
+  "ai_note": "Estàs parlant amb una IA, no amb una persona. Es pot equivocar: comprova el que sigui important.",
+  "priv_link": "Privacitat i seguretat",
+  "err_esgotado": "ZoraS ha arribat al límit gratuït d’avui. Torna a funcionar a mitjanit (UTC).",
+  "help_far": "Ets en un altre país?"
+}

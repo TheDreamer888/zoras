@@ -6,11 +6,17 @@
 (function () {
   "use strict";
   var LANGS = [
-    ["pt", "Português", "pt-PT"], ["en", "English", "en-US"], ["es", "Español", "es-ES"], ["fr", "Français", "fr-FR"],
-    ["de", "Deutsch", "de-DE"], ["it", "Italiano", "it-IT"], ["ar", "العربية", "ar-SA"], ["zh", "中文", "zh-CN"],
-    ["ja", "日本語", "ja-JP"], ["hi", "हिन्दी", "hi-IN"], ["ru", "Русский", "ru-RU"]
+    ["pt", "Português (Portugal)", "pt-PT"], ["pt-br", "Português (Brasil)", "pt-BR"], ["en", "English", "en-US"], ["es", "Español", "es-ES"],
+    ["fr", "Français", "fr-FR"], ["de", "Deutsch", "de-DE"], ["it", "Italiano", "it-IT"], ["nl", "Nederlands", "nl-NL"], ["ca", "Català", "ca-ES"],
+    ["ro", "Română", "ro-RO"], ["pl", "Polski", "pl-PL"], ["cs", "Čeština", "cs-CZ"], ["sk", "Slovenčina", "sk-SK"], ["hu", "Magyar", "hu-HU"],
+    ["hr", "Hrvatski", "hr-HR"], ["sv", "Svenska", "sv-SE"], ["da", "Dansk", "da-DK"], ["no", "Norsk", "nb-NO"], ["fi", "Suomi", "fi-FI"],
+    ["el", "Ελληνικά", "el-GR"], ["uk", "Українська", "uk-UA"], ["ru", "Русский", "ru-RU"], ["bg", "Български", "bg-BG"], ["tr", "Türkçe", "tr-TR"],
+    ["ar", "العربية", "ar-SA"], ["he", "עברית", "he-IL"], ["fa", "فارسی", "fa-IR"], ["ur", "اردو", "ur-PK"], ["hi", "हिन्दी", "hi-IN"],
+    ["bn", "বাংলা", "bn-BD"], ["ta", "தமிழ்", "ta-IN"], ["th", "ไทย", "th-TH"], ["vi", "Tiếng Việt", "vi-VN"], ["id", "Bahasa Indonesia", "id-ID"],
+    ["ms", "Bahasa Melayu", "ms-MY"], ["fil", "Filipino", "fil-PH"], ["sw", "Kiswahili", "sw-KE"], ["zh", "中文（简体）", "zh-CN"], ["ja", "日本語", "ja-JP"], ["ko", "한국어", "ko-KR"]
   ];
-  var RTL = { ar: 1 };
+  var RTL = { ar: 1, he: 1, fa: 1, ur: 1 };
+  var SAME = { nb: "no", nn: "no", tl: "fil", iw: "he", "in": "id" }; // códigos antigos ou regionais que os navegadores ainda usam
   var KEY = "zoras.lang";
   var TR_KEY = "zoras.tr.";
   var ATTRS = [["data-i18n-ph", "placeholder"], ["data-i18n-aria", "aria-label"], ["data-i18n-title", "title"]];
@@ -20,7 +26,9 @@
   var cur = "pt", fallback = false, token = 0;
 
   function pick(tag) {
-    tag = String(tag || "").toLowerCase().split("-")[0];
+    tag = String(tag || "").toLowerCase();
+    if (codes.indexOf(tag) !== -1) { return tag; }
+    tag = tag.split("-")[0]; tag = SAME[tag] || tag;
     return codes.indexOf(tag) !== -1 ? tag : "";
   }
   function detect() {
@@ -39,7 +47,7 @@
   }
   function raw(key) {
     var v = dicts[cur] && dicts[cur][key];
-    if (typeof v !== "string") { v = dicts.en && dicts.en[key]; }
+    if (typeof v !== "string" && cur !== "pt-br") { v = dicts.en && dicts.en[key]; }
     return typeof v === "string" ? v : undefined;
   }
   function t(key, pt, vars) {
@@ -117,8 +125,10 @@
     });
     var note = document.getElementById("lang-note");
     if (note) { note.hidden = !fallback; }
-    var sel = document.getElementById("lang-select");
-    if (sel) { sel.value = cur; }
+    selects().forEach(function (sel) { sel.value = cur; });
+    // Tradução incompleta: di-lo, em vez de deixar textos em inglês sem explicação
+    var part = document.getElementById("lang-part");
+    if (part) { part.hidden = cur === "pt" || cur === "pt-br" || !dicts.en || Object.keys(dicts.en).every(function (k) { return typeof (dicts[cur] || {})[k] === "string"; }); }
     setDoc(fallback ? "en" : cur);
     if (fallback) { root.setAttribute("dir", "ltr"); }
     listeners.forEach(function (fn) { try { fn(cur); } catch (e) { /* um ouvinte não parte os outros */ } });
@@ -145,15 +155,16 @@
     });
   }
 
+  function selects() { return [].slice.call(document.querySelectorAll("#lang-select, .lang-pick")); }
   function buildSelect() {
-    var sel = document.getElementById("lang-select");
-    if (!sel) { return; }
-    LANGS.forEach(function (l) {
-      var o = document.createElement("option");
-      o.value = l[0]; o.textContent = l[1]; o.lang = l[0];
-      sel.appendChild(o);
+    selects().forEach(function (sel) {
+      LANGS.forEach(function (l) {
+        var o = document.createElement("option");
+        o.value = l[0]; o.textContent = l[1]; o.lang = l[0];
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () { set(sel.value, true); });
     });
-    sel.addEventListener("change", function () { set(sel.value, true); });
   }
 
   window.ZI18N = {

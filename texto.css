@@ -1,0 +1,5 @@
+/* Páginas de texto corrido */
+.texto { max-width: 68ch; margin: 0 auto; padding: 32px 20px 80px; line-height: 1.65; }
+.texto h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 20px 0 14px; }
+.texto h2 { font-size: 1.25rem; margin: 36px 0 8px; }
+.texto li { margin: 8px 0; } .texto a { color: var(--accent); }

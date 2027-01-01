@@ -1,0 +1,12 @@
+{
+  "help_t": "Někdo tě může hned teď vyslechnout",
+  "help_n": "Tato linka je bezplatná a funguje 24 hodin denně. Při bezprostředním nebezpečí volej {n}.",
+  "help_p": "Při bezprostředním nebezpečí volej místní tísňovou linku. Tady najdeš linku pomoci ve své zemi.",
+  "help_dir": "Najít linku pomoci",
+  "help_soft": "Mluvit s člověkem",
+  "help_call": "Zavolat {n}",
+  "ai_note": "Mluvíš s umělou inteligencí, ne s člověkem. Může se mýlit: důležité věci si ověř.",
+  "priv_link": "Soukromí a bezpečnost",
+  "err_esgotado": "ZoraS dnes vyčerpala bezplatný limit. Znovu začne fungovat o půlnoci (UTC).",
+  "help_far": "Jsi v jiné zemi?"
+}

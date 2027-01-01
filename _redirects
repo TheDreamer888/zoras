@@ -1,11 +1,21 @@
-# Páginas removidas na reformulação para SaaS de IA (301 permanente)
-/lancamento /chat.html 301
-/lancamento.html /chat.html 301
+# O chat é a página inicial. Endereços antigos (301 permanente; os parâmetros ?q= e ?modo= mantêm-se)
+/chat / 301
+/chat.html / 301
+/precos / 301
+/precos.html / 301
+/api / 301
+/api.html / 301
+/empresas / 301
+/empresas.html / 301
+/contacto / 301
+/contacto.html / 301
+/lancamento / 301
+/lancamento.html / 301
 /vibeguard / 301
 /vibeguard.html / 301
 /zapagent / 301
 /zapagent.html / 301
-/5-falhas-apps-ia /chat.html?modo=codigo 301
-/5-falhas-apps-ia.html /chat.html?modo=codigo 301
+/5-falhas-apps-ia /?modo=codigo 301
+/5-falhas-apps-ia.html /?modo=codigo 301
 /termux / 301
 /termux/* / 301

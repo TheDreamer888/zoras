@@ -1,0 +1,12 @@
+{
+  "help_t": "Netko te može saslušati upravo sada",
+  "help_n": "Ova je linija besplatna i dostupna 24 sata dnevno. U neposrednoj opasnosti nazovi {n}.",
+  "help_p": "U neposrednoj opasnosti nazovi lokalni broj za hitne slučajeve. Ovdje možeš pronaći liniju za pomoć u svojoj zemlji.",
+  "help_dir": "Pronađi liniju za pomoć",
+  "help_soft": "Razgovaraj s osobom",
+  "help_call": "Nazovi {n}",
+  "ai_note": "Razgovaraš s umjetnom inteligencijom, a ne s osobom. Može pogriješiti: provjeri ono što je važno.",
+  "priv_link": "Privatnost i sigurnost",
+  "err_esgotado": "ZoraS je dosegnula današnje besplatno ograničenje. Ponovno radi u ponoć (UTC).",
+  "help_far": "U drugoj si zemlji?"
+}

@@ -8,7 +8,8 @@ export function originOk(request) {
   const origin = request.headers.get("Origin");
   if (!origin) return false;
   if (ORIGINS.includes(origin)) return true;
-  const host = new URL(request.url).hostname;
+  const here = new URL(request.url), host = here.hostname;
+  if (here.protocol === "https:" && origin === here.origin) return true; // a própria página (ex.: endereço de teste das Pages)
   return (host === "localhost" || host === "127.0.0.1") && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 
@@ -18,20 +19,20 @@ export async function sha256(text) {
 }
 
 // Identificador estável e pseudónimo (hash do IP com sal). Nunca guarda o IP.
-// Falha fechada: sem o KV "RATE" (limites) o serviço fica indisponível, e sem CF-Connecting-IP não há identificador partilhado.
+// Falha fechada: sem o KV "RATE" (limites) ou sem o segredo SAFETY_SALT o serviço fica indisponível, e sem CF-Connecting-IP não há identificador partilhado.
 export async function identify(request, env) {
-  if (!env.RATE) return { fail: json(503, { ok: false, error: "indisponivel" }) };
+  if (!env.RATE || !env.SAFETY_SALT) return { fail: json(503, { ok: false, error: "indisponivel" }) };
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) return { fail: json(400, { ok: false, error: "cliente" }) };
-  return { uid: "u_" + (await sha256(ip + (env.SAFETY_SALT || "zoras"))) };
+  return { uid: "u_" + (await sha256(ip + env.SAFETY_SALT)) };
 }
 
 // Limite por minuto num namespace (ex.: "chat", "voz"). Sem o KV "RATE" nega (nunca desliga o limite).
-export async function limited(env, uid, scope, max) {
+export async function limited(env, uid, scope, max, span = 60000) {
   if (!env.RATE) return true;
-  const key = `r:${scope}:${uid}:${Math.floor(Date.now() / 60000)}`;
+  const key = `r:${scope}:${uid}:${Math.floor(Date.now() / span)}`;
   const n = parseInt((await env.RATE.get(key)) || "0", 10) + 1;
-  await env.RATE.put(key, String(n), { expirationTtl: 120 });
+  await env.RATE.put(key, String(n), { expirationTtl: Math.ceil(span / 1000) + 60 });
   return n > max;
 }
 

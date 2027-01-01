@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ZoraS: execução isolada</title><script>
+/* Corre dentro de um iframe sem origem, sem rede, sem armazenamento e sem acesso à página do chat (ver _headers). */
+(function () {
+  "use strict";
+  addEventListener("message", function start(e) {
+    if (e.source !== parent || !e.data || typeof e.data.code !== "string") { return; }
+    removeEventListener("message", start);
+    if (e.data.kind === "html") { document.open(); document.write(e.data.code); document.close(); return; }
+    // JavaScript: num worker, para um ciclo infinito não prender nada; pára ao fim de 5 segundos
+    var src = "var L=0;function s(v){try{return typeof v==='string'?v:v instanceof Error?String(v):typeof v==='function'?String(v):JSON.stringify(v,null,1)||String(v)}catch(e){return String(v)}}" +
+      "['log','info','warn','error','table','debug'].forEach(function(k){console[k]=function(){if(L++<300)postMessage({t:k,x:[].map.call(arguments,s).join(' ').slice(0,4000)})}});" +
+      "onmessage=async function(e){try{var r=await (0,eval)('(async()=>{'+e.data+'\\n})()');postMessage({t:'end',x:r===undefined?'':s(r)})}catch(x){postMessage({t:'error',x:String(x)});postMessage({t:'end',x:''})}}";
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" }))), end = function (note) { clearTimeout(t); w.terminate(); parent.postMessage({ sandbox: 1, t: "end", x: note }, "*"); };
+    var t = setTimeout(function () { end("tempo"); }, 5000);
+    w.onmessage = function (m) { if (m.data.t === "end") { if (m.data.x) { parent.postMessage({ sandbox: 1, t: "log", x: m.data.x }, "*"); } end(""); } else { parent.postMessage({ sandbox: 1, t: m.data.t, x: m.data.x }, "*"); } };
+    w.onerror = function (x) { parent.postMessage({ sandbox: 1, t: "error", x: x.message || "erro" }, "*"); end(""); };
+    w.postMessage(e.data.code);
+  });
+  parent.postMessage({ sandbox: 1, t: "ready" }, "*");
+})();
+</script></head><body></body></html>

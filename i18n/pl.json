@@ -1,0 +1,12 @@
+{
+  "help_t": "Ktoś może cię teraz wysłuchać",
+  "help_n": "Ta linia jest bezpłatna i czynna całą dobę. W bezpośrednim niebezpieczeństwie zadzwoń pod {n}.",
+  "help_p": "W bezpośrednim niebezpieczeństwie zadzwoń pod lokalny numer alarmowy. Tutaj znajdziesz telefon wsparcia w swoim kraju.",
+  "help_dir": "Znajdź telefon wsparcia",
+  "help_soft": "Porozmawiaj z człowiekiem",
+  "help_call": "Zadzwoń: {n}",
+  "ai_note": "Rozmawiasz z AI, nie z człowiekiem. Może się mylić: sprawdzaj to, co ważne.",
+  "priv_link": "Prywatność i bezpieczeństwo",
+  "err_esgotado": "ZoraS osiągnęła dzisiejszy darmowy limit. Znów zadziała o północy (UTC).",
+  "help_far": "Jesteś w innym kraju?"
+}

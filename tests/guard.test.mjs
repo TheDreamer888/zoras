@@ -1,6 +1,6 @@
 const root = new URL("../", import.meta.url).href;
 const load = (f) => import(root + "functions/api/" + f);
-const chat = await load("chat.js"), translate = await load("translate.js"), transcribe = await load("transcribe.js"), lead = await load("lead.js");
+const chat = await load("chat.js"), transcribe = await load("transcribe.js");
 
 const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; };
 globalThis.fetch = async () => Response.json({ ok: true });
@@ -9,13 +9,11 @@ const t = (name, cond, extra) => { console.log((cond ? "OK   " : "FAIL ") + name
 
 const base = { "content-type": "application/json", Origin: "https://zorastech.com", "CF-Connecting-IP": "2.2.2.2" };
 const mk = (path, headers, body) => new Request("https://zorastech.com/api/" + path, { method: "POST", headers, body, duplex: "half" });
-const env = () => ({ RATE: kv(), LEADS: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) }, ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "k", DEEPL_API_KEY: "k" });
+const env = () => ({ SAFETY_SALT: "s", RATE: kv(), ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "k" });
 const stream = (size) => new ReadableStream({ start(c) { c.enqueue(new Uint8Array(size).fill(97)); c.close(); } });
-const endpoints = { chat, translate, transcribe, lead };
+const endpoints = { chat, transcribe };
 const payload = {
   chat: { messages: [{ role: "user", content: "oi" }] },
-  translate: { lang: "es", strings: ["Hello"] },
-  lead: { name: "Ana", email: "ana@example.com", service: "pro", message: "Olá, quero saber mais." },
 };
 
 for (const [name, mod] of Object.entries(endpoints)) {
@@ -34,10 +32,6 @@ for (const [name, mod] of Object.entries(endpoints)) {
   t(`${name}: Content-Length excessivo -> 413`, (await run({ ...hdr, "content-length": "9000000" }, body)) === 413);
 }
 
-// Limite por minuto do formulário de contacto
-const e = env(); let last = 0;
-for (let i = 0; i < 7; i++) last = (await lead.onRequestPost({ request: mk("lead", base, JSON.stringify(payload.lead)), env: e })).status;
-t("lead: limite por minuto -> 429", last === 429, last);
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");
 process.exit(fails ? 1 : 0);

@@ -1,0 +1,12 @@
+{
+  "help_t": "May maaaring makinig sa iyo ngayon",
+  "help_n": "Libre ang linyang ito at bukas 24 oras. Kung may agarang panganib, tumawag sa {n}.",
+  "help_p": "Kung may agarang panganib, tumawag sa lokal na emergency number. Dito ka makakahanap ng helpline sa iyong bansa.",
+  "help_dir": "Maghanap ng helpline",
+  "help_soft": "Makipag-usap sa isang tao",
+  "help_call": "Tawagan ang {n}",
+  "ai_note": "AI ang kausap mo, hindi tao. Maaari itong magkamali: suriin ang anumang mahalaga.",
+  "priv_link": "Privacy at kaligtasan",
+  "err_esgotado": "Naabot na ng ZoraS ang libreng limitasyon ngayong araw. Gagana ulit ito sa hatinggabi (UTC).",
+  "help_far": "Nasa ibang bansa ka ba?"
+}

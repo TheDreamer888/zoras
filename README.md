@@ -1,86 +1,109 @@
 # ZoraS
 
-**ZoraS** — SaaS de inteligência artificial (chat com quatro assistentes, API, planos Grátis/Pro/Team/Empresas). Site estático com funções das Pages. Publicado em <https://zorastech.com> nas Cloudflare Pages.
+Chat de IA grátis, sem conta e sem anúncios: https://zorastech.com. O chat é a página inicial.
 
-## Características
+## O que faz
 
-- HTML/CSS/JS puros, sem build nem dependências.
-- 11 idiomas: PT, EN, ES, FR, DE, IT, AR (da direita para a esquerda), ZH, JA, HI, RU. Deteção do idioma do browser, seletor no cabeçalho e escolha guardada (ver «Idiomas e APIs» abaixo).
-- Modo claro/escuro automático.
-- Responsivo (mobile-first), `prefers-reduced-motion`, skip link, foco visível, landmarks e `aria-live` no formulário.
-- SEO: `title`/`description`, canonical, Open Graph, Twitter Card, JSON-LD, `sitemap.xml`, `robots.txt`.
-- Segurança: CSP estrita, HSTS e restantes cabeçalhos em `_headers`.
-- Desempenho: sem frameworks, CSS/JS pequenos, cache definida por tipo de ficheiro.
-- Chat IA (`/chat`): quatro assistentes (Zora, Forja, Bússola, Atena), conversas guardadas no dispositivo, voz, Parar/Regenerar e **Definições** (tema, letra, tamanho, assistente por defeito, estilo de resposta, instruções personalizadas, Enter/Ctrl+Enter, respostas em tempo real (beta), exportar e repor), tudo guardado só no dispositivo. Ver `SEGURANCA-IA.md`.
+- Quatro assistentes: Zora (conversa), Forja (programação), Bússola (mercado) e Atena (opinião).
+- A assistente certa acende sozinha conforme o objetivo da mensagem. Se a pessoa escolher uma, fica essa.
+- Pensa mais nas perguntas difíceis e faz contas, datas e contagens com ferramentas exatas.
+- «Há um erro»: refaz o raciocínio, corrige-se ou mantém a resposta, e propõe uma lição que a pessoa pode guardar.
+- Fontes da Wikipédia, opcionais, pedidas pelo navegador da pessoa.
+- Plugins que se ligam e desligam: calculadora, calendário, contador, gráficos, câmbio (Frankfurter), meteorologia (MET Norway), DNS (Cloudflare), Wikipédia e voz.
+- Agentes: 8 prontos em «Explorar» e agentes próprios, com nome, luz, instruções, ferramentas e skill. Cada assistente pode ter outro nome, ou todas o mesmo.
+- Cria imagens (FLUX), lê páginas cujo endereço a pessoa escreveu e executa JavaScript e HTML num espaço isolado.
+- Conversa por voz: ouve, percebe quando a pessoa acaba, responde a falar e volta a ouvir.
+- Bíblia: cita o texto verdadeiro (20 traduções livres ou de domínio público; créditos em `biblia/LICENCA.txt`). Nos idiomas sem tradução usa a inglesa e di-lo.
+- Skills: modos de trabalhar prontos ou criados pela pessoa. Abrem com `/` no chat.
+- Gráficos na conversa e no painel de uso.
+- Definições em separadores, com o estado real das ligações do servidor.
+- Compara a resposta com a de outro modelo, lado a lado.
+- Lê imagens, ficheiros de texto e PDF (o PDF é lido no dispositivo). As imagens não ficam guardadas.
+- Conversa temporária, procurar, editar, regenerar, ouvir e exportar.
+- O histórico fica só no dispositivo. 40 idiomas à escolha para a conversa, a voz e o microfone. A interface está completa em português e inglês; nos outros há textos ainda em inglês, e o site avisa. Instala-se como app.
+
+Não pesquisa na internet em geral e não lê PDF digitalizados.
 
 ## Estrutura
 
 ```
-index.html            landing do produto (planos, API)
-precos.html           planos: Grátis, Pro, Team, API, Empresas
-api.html              documentação da API pública
-empresas.html         página para empresas
-contacto.html         formulário (lista de espera, chave de API, empresas)
-functions/api/v1/chat.js API pública autenticada por chave (POST /api/v1/chat)
-tools/new-api-key.mjs  gera uma chave de API e o comando para a registar
-schema.sql           tabela D1 "leads" do formulário
-style.css, app.js     estilos e comportamento
-favicon.svg, img/     ícone e imagens Open Graph
-chat.html/css/js      chat de IA com barra lateral de conversas (inspirada no workspace Aegis; ver CRESCIMENTO.md)
-functions/api/chat.js proxy seguro para Anthropic/OpenAI/Gemini (moderação, limites, bloqueio de segredos)
-SEGURANCA-IA.md       medidas de segurança da IA, fontes e variáveis de ambiente
-functions/api/transcribe.js transcrição de voz no servidor (OpenAI), com nomes próprios
-functions/api/translate.js tradução da página inicial (DeepL, Google ou IA), só no servidor
-functions/_lib/langs.js lista de idiomas aceites (partilhada)
-i18n.js, i18n/*.json  idioma, deteção, RTL e dicionários do chat (escritos à mão)
-functions/_lib/guard.js origem, identificador anónimo e limites partilhados
-functions/api/lead.js função das Pages que recebe os pedidos do formulário
-_headers              cabeçalhos de segurança e cache
-.well-known/          security.txt
-DNS-SEGURANCA.md      guia de DNS
+index.html, chat.css, chat.js   o chat
+privacidade.html, texto.css      privacidade e segurança
+vendor/pdfjs/                   PDF.js da Mozilla, só carrega com um PDF
+style.css, fonts/               cores, luz por assistente e letra (Hanken Grotesk, licença OFL)
+i18n.js, i18n/                  idiomas
+functions/api/chat.js           servidor do chat (POST /api/chat)
+functions/api/v1/chat.js        API por chave (fechada sem o KV API_KEYS)
+painel.js, painel.css           definições, plugins, skills, uso e ligações
+sandbox.html                    onde corre o código (CSP própria em `_headers`)
+functions/_lib/imagem.js        criação de imagens, com filtro e marca de IA
+voz.js                          ouvir respostas e conversar por voz
+functions/api/speak.js          voz da ElevenLabs
+biblia/                         texto bíblico, um ficheiro por livro
+graficos.js                     gráficos em SVG
+functions/api/status.js         o que está ligado (só sim ou não)
+functions/api/transcribe.js     voz para texto (Whisper do Workers AI ou OpenAI; se falhar, ditado do navegador)
+functions/_lib/                 origem, limites, idiomas e ferramentas exatas (tools.js)
+_headers, _redirects            segurança (CSP) e endereços antigos
 ```
 
-## Desenvolvimento local
+## Configurar nas Cloudflare Pages
+
+| Nome | Tipo | Para quê |
+|---|---|---|
+| `AI` | binding Workers AI | os modelos (obrigatório, se não houver chaves externas) |
+| `RATE` | binding KV | limites por pessoa (obrigatório: sem ele o chat responde 503) |
+| `SAFETY_SALT` | segredo | texto aleatório que protege o identificador de cada pessoa (obrigatório: sem ele o chat responde 503) |
+| `DAY_LIMIT` | variável, opcional | mensagens por pessoa e por dia (80 por omissão) |
+| `CHAT_OFF` | variável, opcional | `1` pausa o chat |
+| `GLOBAL_DAY_LIMIT` | variável, opcional | respostas por dia no total, só com chaves pagas (500 por omissão) |
+| `FILTER_STRICT` | variável, opcional | `1` recusa quando o filtro falha |
+| `ELEVENLABS_API_KEY` | segredo, opcional | voz da ElevenLabs. Criar a chave só com a permissão `text_to_speech` e com limite de créditos. O plano grátis deles não permite uso comercial |
+| `ELEVENLABS_VOICE_ID` | variável, opcional | outra voz (por omissão, Sofia, de Portugal) |
+| `VOICE_DAY_LIMIT`, `VOICE_MONTH_CHARS` | variáveis, opcionais | leituras por pessoa e dia (10) e caracteres por mês no total (15000) |
+| `IMAGE_DAY_LIMIT` | variável, opcional | imagens por pessoa e por dia (8 por omissão) |
+| `WORKERS_MODEL`, `WORKERS_MODEL_2` | variáveis, opcionais | trocar os modelos |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | segredos, opcionais | se existirem, têm prioridade sobre o Workers AI |
+
+O Workers AI dá 10 000 «neurons» grátis por dia e por conta. No plano Workers Free a IA para no limite; **no Workers Paid o que passar é cobrado**. Por isso o ZoraS tem um travão próprio (`functions/_lib/gasto.js`):
+
+- aos 8 000 o chat fecha para conversas normais e volta à meia-noite UTC;
+- entre 8 000 e 9 000 só responde a quem pareça estar em perigo;
+- acima de 9 000 não chama a IA; a ajuda continua a aparecer se a mensagem tiver sinais diretos de perigo.
+
+Conta exata com uma base de dados D1 ligada como `DB`: `CREATE TABLE gasto (dia TEXT PRIMARY KEY, n REAL NOT NULL)`. A tabela `CREATE TABLE mensagens (dia TEXT PRIMARY KEY, n INTEGER NOT NULL)` conta as mensagens do dia, para saber o custo médio de cada uma. Sem a base de dados usa o KV `RATE`, que é aproximado. `NEURONS_DAY` muda o limite. O travão só vê o consumo do ZoraS, não o de outros projetos da mesma conta.
+
+## Serviços externos
+
+Nenhum precisa de chave. O servidor só fala com estes endereços, escritos no código.
+
+| Serviço | Para quê | Se falhar |
+|---|---|---|
+| `api.frankfurter.dev` | câmbio | a IA diz que não conseguiu consultar |
+| `api.met.no` | meteorologia (dados MET Norway, CC BY 4.0: manter o nome à vista) | idem |
+| `cloudflare-dns.com` | DNS público | idem |
+| `*.wikipedia.org` | fontes, pedidas pelo navegador da pessoa | responde sem fontes |
+
+## DNS
+
+Para o site abrir, o domínio só precisa de estar ligado ao projeto nas Cloudflare Pages. Os registos de proteção estão em `DNS-SEGURANCA.md`. No chat, em Definições, «Ligações e DNS» verifica qualquer domínio.
+
+## Testes
 
 ```bash
-python -m http.server 8080
-# abrir http://localhost:8080
+node --test tests/*.test.mjs
 ```
 
-Os cabeçalhos de `_headers` e a função `/api/lead` só funcionam nas Pages (ou com `npx wrangler pages dev .`).
-
-Testes do proxy do chat (moderação, segredos, instruções, fallback entre fornecedores, limites), com fornecedores simulados e sem chaves:
+Com a IA real, contra um site publicado (gasta cerca de 30 mensagens da quota do dia):
 
 ```bash
-node tests/chat.test.mjs
-node tests/translate.test.mjs
-node tests/api.test.mjs
+node avaliacao/avaliar.mjs https://zoras-teste.pages.dev
 ```
 
-## Idiomas e APIs
+A 2026-12-31 acertou 29 de 29, com metade das respostas a começar em 1,4 s ou menos. Demora cerca de 5 minutos. A IA varia de uma vez para a outra. Corre-a antes de publicar uma versão nova.
 
-- **Interface**: `i18n.js` deteta o idioma (escolha guardada > `navigator.languages` > inglês) e põe `lang` e `dir` (`rtl` em árabe) no `<html>`. O seletor fica no cabeçalho do site e do chat.
-- **Chat**: o texto vem de `i18n/<código>.json` (português é o texto original; os outros 10 foram escritos à mão pela assistente, convém uma revisão por falantes nativos). As assistentes **respondem no idioma em que escreves**, qualquer que seja, e a voz usa o idioma da interface como dica.
-- **Página inicial**: PT e EN são estáticos. Nos outros idiomas o texto passa por `POST /api/translate` e fica guardado no browser. Sem nenhum fornecedor configurado, mostra-se inglês com um aviso.
-- **Páginas de preços, API, empresas e contacto**: PT e EN estáticos, restantes idiomas pela mesma tradução da página inicial. `<title>` e metadados ficam só em português.
-- **Chaves, só no servidor** (Cloudflare Pages > Settings > Variables, como segredos): `DEEPL_API_KEY` (as chaves gratuitas acabam em `:fx`; sem hindi), `GOOGLE_TRANSLATE_API_KEY`, e para o chat e o último recurso da tradução `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`. Ordem da tradução: DeepL, Google, modelo de IA. Cada pedido tem validação, verificação de origem e limite por minuto.
-- **KV `RATE` obrigatório** (binding no projeto Pages): `/api/chat`, `/api/translate`, `/api/transcribe` e `/api/lead` guardam aí os contadores por minuto. Sem o binding respondem **503** (falham fechadas, nunca sem limite). Pedidos de browser têm de trazer um Origin válido (zorastech.com, ou localhost em desenvolvimento), senão 403; sem CF-Connecting-IP respondem 400 (não há identificador partilhado). O corpo é lido com limite real de tamanho (413 se exceder, mesmo em chunked): 200 KB no chat, 60 KB na tradução, 20 KB no contacto e ~5 MB no áudio.
-- Não há chaves no cliente nem no repositório. Os testes usam fornecedores simulados: o comportamento com chaves reais ainda tem de ser confirmado após configurar as variáveis.
-
-## API pública e planos
-
-- `POST /api/v1/chat` (documentada em `/api.html`) usa a mesma lógica do chat (`handle()` em `functions/api/chat.js`), com `Authorization: Bearer zs_…`, sem verificação de origem (só servidor a servidor, sem CORS) e limite por minuto **por chave**.
-- As chaves vivem num namespace KV com o binding `API_KEYS`: a chave é `sha256(chave)` (primeiros 32 hex) e o valor `{"name","rpm","revoked","created"}`. O texto da chave nunca é guardado. Sem o binding, a API responde 503.
-- Emitir: `node tools/new-api-key.mjs "nome-do-cliente" 60` imprime a chave (mostrar uma só vez) e o comando `wrangler kv key put --binding=API_KEYS …`. Revogar: pôr `"revoked": true` no registo.
-- Formulário `/contacto.html` → `POST /api/lead` → D1 (binding `LEADS`, esquema em `schema.sql`; interesses: `pro`, `team`, `api`, `empresas`, `outro`). Sem o binding, o site propõe copiar a mensagem para email.
-- **Ainda não existe**: contas de utilizador, pagamentos e subscrições. Pro e Team são lista de espera e os preços em `precos.html` são previstos; a API em beta tem chaves emitidas à mão.
-- Escolha de modelo por assistente: `ANTHROPIC_MODEL_CODIGO`, `OPENAI_MODEL_MERCADO`, etc. (ver `CRESCIMENTO.md`).
-- **Redirecionamentos**: o ficheiro `_redirects` envia com 301 as páginas antigas (`/lancamento`, `/vibeguard`, `/zapagent`, `/5-falhas-apps-ia`, `/termux/*`) para o chat ou a página inicial.
-
-## Publicar
-
-`git push` na branch `main`. As Cloudflare Pages publicam sozinhas.
+As medidas de segurança e o que fazer num incidente estão em `SEGURANCA-IA.md`.
 
 ## Cuidado
 
-O `_headers` é o que aplica a segurança nas Pages. Não o apagues. A CSP bloqueia estilos e scripts inline: usa sempre ficheiros externos.
+A CSP do `_headers` bloqueia estilos e scripts inline: usa sempre ficheiros externos. Nunca ponhas chaves no código.

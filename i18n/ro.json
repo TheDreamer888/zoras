@@ -1,0 +1,12 @@
+{
+  "help_t": "Cineva te poate asculta chiar acum",
+  "help_n": "Această linie este gratuită și deschisă 24 de ore din 24. În pericol imediat, sună la {n}.",
+  "help_p": "În pericol imediat, sună la numărul local de urgență. Aici poți găsi o linie de sprijin în țara ta.",
+  "help_dir": "Găsește o linie de sprijin",
+  "help_soft": "Vorbește cu o persoană",
+  "help_call": "Sună la {n}",
+  "ai_note": "Vorbești cu o inteligență artificială, nu cu o persoană. Poate greși: verifică ce este important.",
+  "priv_link": "Confidențialitate și siguranță",
+  "err_esgotado": "ZoraS a atins limita gratuită de azi. Funcționează din nou la miezul nopții (UTC).",
+  "help_far": "Ești în altă țară?"
+}

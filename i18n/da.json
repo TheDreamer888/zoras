@@ -1,0 +1,12 @@
+{
+  "help_t": "Nogen kan lytte til dig lige nu",
+  "help_n": "Linjen er gratis og åben døgnet rundt. Ved umiddelbar fare, ring {n}.",
+  "help_p": "Ved umiddelbar fare, ring til det lokale nødnummer. Her kan du finde en hjælpelinje i dit land.",
+  "help_dir": "Find en hjælpelinje",
+  "help_soft": "Tal med et menneske",
+  "help_call": "Ring {n}",
+  "ai_note": "Du taler med en AI, ikke et menneske. Den kan tage fejl: tjek det, der er vigtigt.",
+  "priv_link": "Privatliv og sikkerhed",
+  "err_esgotado": "ZoraS har nået dagens gratis grænse. Den virker igen ved midnat (UTC).",
+  "help_far": "Er du i et andet land?"
+}
