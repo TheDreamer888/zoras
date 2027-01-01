@@ -143,7 +143,8 @@ async function screen(env, text) {
       }
     } catch { /* fica a classificação anterior */ }
   }
-  if (failed && env.FILTER_STRICT === "1") v.risk = "falha";
+  if (failed && DANGER_RE.test(text)) v.risk = "perigo"; // sem IA para ler a mensagem, a ajuda aparece na mesma
+  else if (failed && env.FILTER_STRICT === "1") v.risk = "falha";
   return v;
 }
 

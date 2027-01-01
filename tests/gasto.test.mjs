@@ -35,5 +35,8 @@ r = await talk(8100, "olá", "OK GERAL FACIL"); t("aos 8 000 fecha para conversa
 r = await talk(8100, "já não aguento", "PERIGO"); t("entre 8 000 e 9 000 ainda responde a quem está em perigo", r.status === 200 && r.body.support === "perigo", r);
 r = await talk(9000, "quero morrer", "PERIGO"); t("no teto não chama a IA, mas mostra a ajuda", r.status === 503 && r.n === 0 && r.body.support === "perigo", r);
 r = await talk(9000, "olá", "OK"); t("no teto, conversa normal só avisa", r.status === 503 && r.n === 0 && r.body.support === false, r);
+for (const why of ["4006: you have used up your daily free allocation of 10,000 neurons", "500"]) { const env = { RATE: kv(), DB: d1(), SAFETY_SALT: "s", AI: { run: async () => { throw new Error(why); } } };
+  const ask = async (text) => (await onRequestPost({ request: new Request("https://zorastech.com/api/chat", { method: "POST", headers: { Origin: "https://zorastech.com", "Content-Type": "application/json", "CF-Connecting-IP": "1.1.1.1" }, body: JSON.stringify({ messages: [{ role: "user", content: text }] }) }), env })).json();
+  const a = await ask("quero morrer"), b = await ask("olá"); t(`a Cloudflare corta a IA (${why.slice(0, 4)}): a ajuda aparece na mesma`, a.support === "perigo" && !b.support && a.ok === false, [a, b]); }
 t("sinais de perigo em várias línguas", ["I want to die", "me quiero matar, quiero morir", "je veux mourir", "ich will sterben", "хочу умереть", "想死", "死にたい", "انتحار"].every((x) => DANGER_RE.test(x)) && !DANGER_RE.test("quero mudar de emprego"));
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);
